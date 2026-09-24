@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dirtbag Valley</title>
+  <style>
+    /* Black letterbox around an integer-scaled 320x240 canvas. */
+    html, body { margin: 0; height: 100%; background: #000000; overflow: hidden; }
+    #game { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

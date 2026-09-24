@@ -1,0 +1,549 @@
+<title>Dirtbag Valley Look Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Yellowtail&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#141b22; --panel:#1b242d; --panel2:#212c36; --ink:#e7e2d6; --muted:#9aa4a9;
+  --line:#2f3b46; --accent:#f2a066; --pine:#8fbf78; --warn:#e7c35a;
+  --display:"VT323", ui-monospace, "Courier New", monospace;
+  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding-inline:20px;padding-block:40px 64px;display:flex;flex-direction:column;gap:48px}
+header{display:flex;flex-direction:column;gap:10px;max-width:70ch}
+.eyebrow{font-family:var(--display);font-size:20px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:.95;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;margin:0}
+p{margin:0}
+.lede{color:var(--muted);font-size:17px}
+.lede strong{color:var(--ink)}
+section{display:flex;flex-direction:column;gap:20px}
+.grid{display:grid;grid-template-columns:1fr;gap:28px}
+@media (min-width:880px){.grid{grid-template-columns:1fr 1fr}}
+.card.wide{grid-column:1/-1}
+#toon{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .35s ease-in-out infinite alternate}
+.f2{animation-duration:.27s}
+.chip-run{animation:nib 1.8s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(.92,1.12)}}
+@keyframes nib{to{transform:translateX(14px)}}
+@media (prefers-reduced-motion: reduce){.flame,.chip-run{animation:none}}
+.card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+.screen{position:relative;background:#000;border-bottom:1px solid var(--line)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+canvas.smooth{image-rendering:auto}
+.tag{position:absolute;left:10px;top:10px;font-family:var(--display);font-size:20px;background:#000c;color:#fff;padding:0 8px;line-height:1.3}
+.card-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chip{font-family:var(--display);font-size:18px;padding:0 8px;border:1px solid currentColor;line-height:1.35;white-space:nowrap}
+.chip.hi{color:var(--pine)} .chip.mid{color:var(--warn)} .chip.lo{color:var(--muted)}
+.specs{font-family:var(--display);font-size:19px;color:var(--muted);line-height:1.2}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14.5px}
+@media (max-width:520px){.pc{grid-template-columns:1fr}}
+.pc h4{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+.pc .pro h4{color:var(--pine)} .pc .con h4{color:var(--accent)}
+.pc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
+tr.rec td{background:#1f2b22}
+td:first-child{font-weight:700;white-space:nowrap}
+.rec-mark{display:inline-block;margin-top:4px;font-family:var(--display);font-weight:400;font-size:17px;color:var(--pine)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--pine);padding:20px 22px;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+.verdict p{font-size:16px}
+.note{color:var(--muted);font-size:14px;max-width:80ch}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Camp 4 · Yosemite Valley · 1994</div>
+    <h1>Dirtbag Valley look test</h1>
+    <p class="lede">The same scene drawn five ways: El Cap on the left, Half Dome in the back, a tent in Camp 4, a bear working the dumpster and a chipmunk closing in on your snack bag. Everything is rendered live in your browser at each style's <strong>real resolution and colour limits</strong>, then scaled up. Pick a look first. The engine follows from it.</p>
+  </header>
+
+  <section>
+    <div class="grid">
+      <article class="card wide">
+        <div class="screen"><svg id="toon" viewBox="0 0 960 600" role="img" aria-label="Cartoon mockup: El Capitan, a tent, a bear in a dumpster and the climber holding a pizza slice">
+          <defs>
+            <linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c6ec"/><stop offset="1" stop-color="#eef5f6"/></linearGradient>
+            <linearGradient id="tcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ead6"/><stop offset="1" stop-color="#dccbab"/></linearGradient>
+            <filter id="rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+            <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .55 0"/></filter>
+            <g id="pine"><rect x="-6" y="-14" width="12" height="16" fill="#6b4226"/><path d="M0 -130 L30 -76 L14 -78 L42 -30 L20 -32 L50 -12 L-50 -12 L-20 -32 L-42 -30 L-14 -78 L-30 -76 Z" fill="#3e8a4c"/><path d="M0 -130 L30 -76 L14 -78 L42 -30 L20 -32 L50 -12 L10 -12 Z" fill="#2f7040" stroke="none"/></g>
+          </defs>
+          <g stroke="#2b1b16" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" filter="url(#rough)">
+            <rect x="-20" y="-20" width="1000" height="640" fill="url(#tsky)" stroke="none"/>
+            <circle cx="820" cy="92" r="44" fill="#ffd968"/>
+            <path d="M470 110 q10 -34 48 -26 q18 -30 56 -10 q34 -6 38 26 q26 6 16 30 l-156 0 q-26 -6 -2 -20z" fill="#fff"/>
+            <path d="M600 332 L628 172 Q640 118 700 112 Q800 106 850 210 L905 332 Z" fill="#cdd4df"/>
+            <path d="M603 330 L630 172 Q638 136 660 124 L648 330 Z" fill="#a7b1c1" stroke="none"/>
+            <path d="M-20 390 L-20 92 Q40 52 120 36 Q210 20 252 42 Q292 72 322 172 Q346 262 402 390 Z" fill="url(#tcap)"/>
+            <path d="M252 44 Q292 74 320 172 Q344 262 398 388 L300 388 Q282 200 252 44 Z" fill="#cdb996" stroke="none"/>
+            <path d="M286 150 q24 10 24 42 q-10 26 -32 16 q-12 -30 8 -58z" fill="#8a7d70" stroke-width="4"/>
+            <path d="M92 120 q6 60 -4 120 M160 80 q-8 70 6 150 M214 110 q10 50 2 110" fill="none" stroke-width="3.5"/>
+            <use href="#pine" transform="translate(40 410) scale(.8)"/><use href="#pine" transform="translate(110 400) scale(1)"/>
+            <use href="#pine" transform="translate(372 404) scale(.85)"/><use href="#pine" transform="translate(560 396) scale(.75)"/>
+            <use href="#pine" transform="translate(640 404) scale(.95)"/><use href="#pine" transform="translate(930 402) scale(.9)"/>
+            <path d="M-20 404 Q200 382 480 398 Q760 412 980 392 L980 620 L-20 620 Z" fill="#a8c95f"/>
+            <path d="M430 620 Q474 504 612 472 L662 474 Q546 522 530 620 Z" fill="#e6cb8f"/>
+            <path d="M160 506 L250 398 L340 506 Z" fill="#f28a2a"/>
+            <path d="M250 398 L340 506 L270 506 Z" fill="#d06a18" stroke="none"/>
+            <path d="M232 506 L250 450 L268 506 Z" fill="#5a2a16"/>
+            <rect x="60" y="440" width="84" height="56" rx="6" fill="#8d8a80"/><path d="M60 456 h84" fill="none" stroke-width="4"/>
+            <g>
+              <ellipse cx="398" cy="520" rx="14" ry="9" fill="#9a968e"/><ellipse cx="440" cy="524" rx="14" ry="9" fill="#9a968e"/><ellipse cx="480" cy="518" rx="14" ry="9" fill="#9a968e"/>
+              <path class="flame" d="M410 514 q-6 -40 30 -70 q-4 26 14 38 q10 -14 6 -30 q26 30 6 62 z" fill="#f2632a"/>
+              <path class="flame f2" d="M424 514 q0 -26 18 -42 q2 18 12 24 q10 12 -2 18 z" fill="#ffd24a" stroke-width="4"/>
+            </g>
+            <rect x="682" y="424" width="152" height="86" rx="8" fill="#3f8f62"/>
+            <rect x="672" y="406" width="172" height="24" rx="7" fill="#2f7250"/>
+            <rect x="702" y="456" width="96" height="16" rx="3" fill="#f2d75a" stroke-width="4"/>
+            <ellipse cx="890" cy="476" rx="66" ry="46" fill="#7b4a2b"/>
+            <path d="M852 506 v26 h26 v-22 M902 510 v22 h26 v-28" fill="#7b4a2b"/>
+            <circle cx="800" cy="424" r="18" fill="#7b4a2b"/><circle cx="862" cy="424" r="18" fill="#7b4a2b"/>
+            <circle cx="830" cy="452" r="44" fill="#7b4a2b"/>
+            <circle cx="812" cy="440" r="14" fill="#fff" stroke-width="4"/><circle cx="846" cy="440" r="14" fill="#fff" stroke-width="4"/>
+            <circle cx="814" cy="442" r="6.5" fill="#f5c21b" stroke-width="2.5"/><circle cx="844" cy="442" r="6.5" fill="#f5c21b" stroke-width="2.5"/>
+            <circle cx="814" cy="442" r="2.6" fill="#2b1b16" stroke="none"/><circle cx="844" cy="442" r="2.6" fill="#2b1b16" stroke="none"/>
+            <ellipse cx="829" cy="470" rx="22" ry="15" fill="#b57e52" stroke-width="4"/>
+            <ellipse cx="829" cy="462" rx="8" ry="5" fill="#2b1b16" stroke="none"/>
+            <path d="M812 476 q17 14 34 0 z" fill="#fff" stroke-width="3.5"/>
+            <path d="M738 406 q8 -18 22 -8 q4 -12 16 -4" fill="none" stroke-width="4"/>
+            <rect x="578" y="506" width="34" height="38" rx="4" fill="#d9ad6a"/><path d="M578 518 h34" fill="none" stroke-width="3.5"/>
+            <g class="chip-run">
+              <path d="M530 548 q-26 -6 -20 -34 q14 10 18 24" fill="#a86a38" stroke-width="4"/>
+              <ellipse cx="552" cy="540" rx="24" ry="14" fill="#a86a38" stroke-width="4"/>
+              <circle cx="574" cy="530" r="11" fill="#a86a38" stroke-width="4"/>
+              <path d="M536 536 h26" fill="none" stroke="#f4e3c4" stroke-width="3"/>
+              <circle cx="578" cy="528" r="2.4" fill="#2b1b16" stroke="none"/>
+            </g>
+            <g id="climber">
+              <path d="M486 590 l-4 -70 h28 l2 70 z M522 590 l2 -70 h28 l-4 70 z" fill="#5d78a6"/>
+              <rect x="486" y="552" width="26" height="12" fill="#d9573f" stroke-width="3.5"/>
+              <path d="M474 592 h40 v14 h-44 z M520 592 h40 l4 14 h-44 z" fill="#5a3a26"/>
+              <path d="M470 528 q-4 -76 50 -80 q54 4 50 80 z" fill="#c7412f"/>
+              <path d="M488 450 v78 M520 448 v80 M552 452 v76 M474 480 h92 M472 506 h96" fill="none" stroke="#86231a" stroke-width="4"/>
+              <path d="M470 528 q-4 -76 50 -80 q54 4 50 80 z" fill="none"/>
+              <path d="M478 462 q-28 30 -40 70" fill="none" stroke="#c7412f" stroke-width="22"/>
+              <path d="M478 462 q-28 30 -40 70" fill="none" stroke-width="0"/>
+              <circle cx="436" cy="534" r="12" fill="#f4d2ae"/>
+              <path d="M556 470 q40 -8 52 -40" fill="none" stroke="#c7412f" stroke-width="22"/>
+              <circle cx="610" cy="424" r="12" fill="#f4d2ae"/>
+              <path d="M584 420 L650 386 L640 440 Z" fill="#f2c55a"/>
+              <path d="M650 386 L640 440 L656 446 L668 382 Z" fill="#c9893c"/>
+              <circle cx="622" cy="412" r="5" fill="#c43822" stroke-width="3"/><circle cx="632" cy="426" r="5" fill="#c43822" stroke-width="3"/>
+              <ellipse cx="520" cy="486" rx="42" ry="28" fill="none" stroke="#2f9ccc" stroke-width="10"/>
+              <rect x="548" y="524" width="20" height="22" rx="4" fill="#f0d34c" stroke-width="4"/>
+              <g class="hair-f">
+                <path d="M470 362 q-18 60 -10 104" fill="none" stroke="#8a5424" stroke-width="16"/>
+                <path d="M572 362 q18 60 10 104" fill="none" stroke="#8a5424" stroke-width="16"/>
+                <circle cx="460" cy="468" r="7" fill="#f2c55a" stroke-width="3.5"/><circle cx="582" cy="468" r="7" fill="#f2c55a" stroke-width="3.5"/>
+              </g>
+              <circle cx="521" cy="376" r="60" fill="#f4d2ae"/>
+              <g class="hair-m"><path d="M470 388 q10 70 51 72 q41 -2 51 -72 q-16 34 -51 34 q-35 0 -51 -34 z" fill="#7a4a24"/></g>
+              <circle cx="492" cy="398" r="11" fill="#f39a92" stroke="none"/><circle cx="552" cy="398" r="11" fill="#f39a92" stroke="none"/>
+              <path d="M500 376 q7 -8 14 0 M530 376 q7 -8 14 0" fill="none" stroke-width="5"/>
+              <path d="M496 404 q25 26 50 0" fill="#fff" stroke-width="5"/>
+              <path d="M460 364 q0 -62 61 -64 q61 2 61 64 z" fill="#3f8a4c"/>
+              <rect x="456" y="350" width="130" height="22" rx="10" fill="#2f7040"/>
+              <circle cx="521" cy="296" r="15" fill="#f4ecd8"/>
+            </g>
+          </g>
+          <rect width="960" height="600" filter="url(#grain)" opacity=".5" style="mix-blend-mode:multiply"/>
+          <text x="28" y="72" font-family="Yellowtail, cursive" font-size="64" fill="#c8352b" stroke="#fff" stroke-width="8" paint-order="stroke">Dirtbag Valley!</text>
+          <g font-family="'Atkinson Hyperlegible', sans-serif" font-size="20">
+            <rect x="0" y="540" width="960" height="60" fill="#2a2522"/>
+            <rect x="18" y="552" width="92" height="36" rx="18" fill="#f3efe6"/><text x="64" y="577" text-anchor="middle" font-weight="700" fill="#2a2522">$3.50</text>
+            <text x="130" y="566" fill="#e9e3d6" font-size="15">Hunger</text><rect x="130" y="574" width="90" height="10" rx="5" fill="#4a423c"/><rect x="130" y="574" width="62" height="10" rx="5" fill="#f28a2a"/>
+            <text x="238" y="566" fill="#e9e3d6" font-size="15">Värme</text><rect x="238" y="574" width="90" height="10" rx="5" fill="#4a423c"/><rect x="238" y="574" width="30" height="10" rx="5" fill="#5fb3e0"/>
+            <text x="346" y="566" fill="#e9e3d6" font-size="15">Bakis</text><rect x="346" y="574" width="90" height="10" rx="5" fill="#4a423c"/><rect x="346" y="574" width="45" height="10" rx="5" fill="#b872d6"/>
+            <text x="454" y="566" fill="#e9e3d6" font-size="15">Skill</text><rect x="454" y="574" width="90" height="10" rx="5" fill="#4a423c"/><rect x="454" y="574" width="14" height="10" rx="5" fill="#8fd06a"/>
+            <rect x="640" y="552" width="302" height="36" rx="18" fill="#c8352b"/><text x="791" y="577" text-anchor="middle" fill="#fff"><tspan font-weight="700">[E]</tspan> Dyk i containern</text>
+          </g>
+        </svg><span class="tag">E</span></div>
+        <div class="card-body">
+          <div class="head"><h3>Remake cartoon</h3><span class="chip hi">Like the dubbelmoral.nu remake</span></div>
+          <div class="specs">Vector art · thick outlines · paper grain · 960×600 or 16:9, scales to any screen</div>
+          <p>The look of the 2026 remake: bold, hand-drawn-looking cartoons with dark outlines, flat colours with soft shading, big heads and googly eyes, a red script logo and a clean HUD with meters (like its Fylla, Nödighet and Skada). This sketch is drawn as SVG, which is how the agents would make the real art too.</p>
+          <div class="pc">
+            <div class="pro"><h4>Good</h4><ul><li>Matches the remake you like, and the rowdy, comic tone</li><li>Agents write SVG well, so art quality is easier to reach than with good pixel art</li><li>Sharp on any screen, and text is easy to read</li></ul></div>
+            <div class="con"><h4>Watch out</h4><ul><li>The remake's illustrations are more detailed and painterly than agent-drawn SVG will be</li><li>Night scenes need a colour-grade filter rather than a palette swap</li></ul></div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="screen"><canvas id="c-vga" width="320" height="200"></canvas><span class="tag">A</span></div>
+        <div class="card-body">
+          <div class="head"><h3>VGA point-and-click</h3><span class="chip mid">Classic 90s</span></div>
+          <div class="specs">320×200 · 256 colours · verb bar + inventory</div>
+          <p>The DOS look of 1994: chunky pixels, dithered skies and a panel at the bottom. Think Monkey Island 2 and Day of the Tentacle. (The original Dubbelmoral was actually a 1990 Mac game.)</p>
+          <div class="pc">
+            <div class="pro"><h4>Good</h4><ul><li>True to the era and the reference</li><li>Small canvas keeps each scene cheap to draw</li><li>A fixed palette keeps art from different agents consistent</li></ul></div>
+            <div class="con"><h4>Watch out</h4><ul><li>Low-res text limits how much dialogue fits</li><li>Characters need careful hand-pixelling</li></ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="screen"><canvas id="c-ega" width="320" height="200"></canvas><span class="tag">B</span></div>
+        <div class="card-body">
+          <div class="head"><h3>EGA 16 colours</h3><span class="chip mid">Older, cruder</span></div>
+          <div class="specs">320×200 · 16 fixed colours · heavy dithering</div>
+          <p>A few years earlier than 1994: King's Quest, Space Quest, early Sierra. Loud, comic, very limited palette.</p>
+          <div class="pc">
+            <div class="pro"><h4>Good</h4><ul><li>Easiest style to keep consistent</li><li>Garish colours suit the rowdy tone</li></ul></div>
+            <div class="con"><h4>Watch out</h4><ul><li>Feels like 1988 rather than 1994</li><li>Sunsets and campfire glow come out harsh</li></ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="screen"><canvas id="c-svga" width="640" height="400"></canvas><span class="tag">C</span></div>
+        <div class="card-body">
+          <div class="head"><h3>SVGA hi-res</h3><span class="chip mid">Late 90s</span></div>
+          <div class="specs">640×400 · thousands of colours · same UI</div>
+          <p>Sharper and more painterly, like Broken Sword or Curse of Monkey Island. More room for text and granite detail.</p>
+          <div class="pc">
+            <div class="pro"><h4>Good</h4><ul><li>Readable text, more dialogue per screen</li><li>Rock faces can carry real route detail</li></ul></div>
+            <div class="con"><h4>Watch out</h4><ul><li>About four times the art per scene</li><li>Loses the chunky charm of the reference</li></ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="screen"><canvas id="c-mod" class="smooth" width="960" height="600"></canvas><span class="tag">D</span></div>
+        <div class="card-body">
+          <div class="head"><h3>Modern retro</h3><span class="chip lo">Retro-inspired</span></div>
+          <div class="specs">320×200 pixel art · real-time light · particles · floating HUD</div>
+          <p>Low-res art under modern lighting: dusk grading, campfire glow, embers. Think Thimbleweed Park. No verb bar, just click or press a key.</p>
+          <div class="pc">
+            <div class="pro"><h4>Good</h4><ul><li>Cold nights and campfires look great</li><li>Day/night cycle comes almost free</li></ul></div>
+            <div class="con"><h4>Watch out</h4><ul><li>Less faithful to 1994</li><li>More rendering tech to build and tune</li></ul></div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="note">The climber is rolled at random each time the page loads, man or woman, the same way the game will do it. Reload to see the other one. These are rough procedural sketches meant to show resolution and palette. Real scenes would be hand-drawn pixel art.</p>
+  </section>
+
+  <section>
+    <h2>Engine options</h2>
+    <p class="lede">What matters most here is that an agent team can build it, run it and <strong>see</strong> it (screenshots, automated playtests) without a human clicking through an editor.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Engine</th><th>Language</th><th>You play it</th><th>Agents can build and test it</th><th>Fits looks</th><th>Trade-offs</th></tr></thead>
+        <tbody>
+          <tr class="rec"><td>Phaser 3<br><span class="rec-mark">Recommended</span></td><td>TypeScript + Vite</td><td>In any browser; share as a link or a folder of static files</td><td>Very well. Runs from the terminal; Playwright takes screenshots and plays scripted runs; game logic unit-tested with Vitest</td><td>A B C D E</td><td>No built-in verb UI, dialogue trees or walk-area pathfinding. We write those, but they are small.</td></tr>
+          <tr><td>Plain Canvas, no engine</td><td>TypeScript</td><td>In any browser</td><td>Very well, same tooling as Phaser</td><td>A B C D E</td><td>Full control and closest to how 1994 games were built, but we also write input, audio and scene handling. These mockups use this.</td></tr>
+          <tr><td>Godot 4</td><td>GDScript</td><td>Desktop app, or a heavier web build</td><td>Partly. Scene files are text and it runs headless, but agents can't easily watch the game. Not installed here</td><td>A B C D E (best for D)</td><td>Strong 2D lighting. You'd want to open the editor yourself now and then.</td></tr>
+          <tr><td>Adventure Game Studio</td><td>AGS Script</td><td>Desktop (Windows first)</td><td>Poorly. Editor-driven, Windows-centric, lots of binary project data</td><td>A B C</td><td>Built for exactly this genre (verbs, dialogue, walkable areas), but a bad fit for agents working from a Linux terminal.</td></tr>
+          <tr><td>LÖVE / Pygame</td><td>Lua / Python</td><td>Desktop only</td><td>Well for logic, weaker for visual checks</td><td>A B C</td><td>Lightweight and pleasant, but no browser play and less tooling.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="verdict">
+      <h3>The choice is now A or E, and Phaser 3 fits both</h3>
+      <p><strong>E</strong> matches the remake you like and the comic, rowdy tone, and it is the style agents can produce most convincingly, because they write SVG well. <strong>A</strong> is the authentic 1994 DOS feel, with palette-swapped nights and a colour-cycled campfire. Either way, the controls stay keyboard-only, and Phaser in the browser lets the agents run, screenshot and play-test the game themselves.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IS_WOMAN = Math.random() < 0.5;
+document.querySelectorAll(IS_WOMAN?'#toon .hair-m':'#toon .hair-f').forEach(g=>g.setAttribute('display','none'));
+
+function R(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+
+const SKY={day:['#2d5fb4','#7fb0e0','#d3e6f3'],dusk:['#262a55','#7b4a7a','#f2a066']};
+
+function blob(ctx,x,y,s){
+  ctx.beginPath();
+  ctx.ellipse(x,y,14*s,5*s,0,0,Math.PI*2);
+  ctx.ellipse(x+9*s,y-3*s,9*s,5*s,0,0,Math.PI*2);
+  ctx.ellipse(x-8*s,y-1*s,8*s,4*s,0,0,Math.PI*2);
+  ctx.fill();
+}
+
+function pine(ctx,x,y,h,col,trunk){
+  ctx.fillStyle=trunk; ctx.fillRect(x-0.8,y-h*0.14,1.6,h*0.14);
+  ctx.fillStyle=col;
+  for(let i=0;i<3;i++){
+    const ay=y-h+i*h*0.24, by=ay+h*0.42, hw=h*(0.16+i*0.07);
+    ctx.beginPath();ctx.moveTo(x,ay);ctx.lineTo(x+hw,by);ctx.lineTo(x-hw,by);ctx.closePath();ctx.fill();
+  }
+}
+
+// Build the tree list once so it's stable across frames.
+const TREES=(()=>{const r=R(3),a=[];for(let i=0;i<70;i++){const x=r()*340-10,y=110+r()*16,h=10+r()*18;
+  if(x>128&&x<246&&y>117)continue;a.push({x,y,h,c:r()});}return a.sort((p,q)=>p.y-q.y);})();
+
+function drawScene(ctx,k,t,o){
+  const H=o.sceneH, dusk=o.time==='dusk';
+  ctx.save();ctx.scale(k,k);
+  const sk=SKY[o.time];
+  let g=ctx.createLinearGradient(0,0,0,118);
+  g.addColorStop(0,sk[0]);g.addColorStop(.6,sk[1]);g.addColorStop(1,sk[2]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,320,H);
+
+  ctx.fillStyle=dusk?'#e39a9a':'#f4f7fb';
+  for(const c of [[40,26,1],[190,18,.8],[290,34,.6]]){blob(ctx,((c[0]+t*3*c[2])%380)-30,c[1],c[2]);}
+
+  // Far ridge
+  ctx.fillStyle=dusk?'#574d74':'#7a8ea3';
+  ctx.beginPath();ctx.moveTo(120,116);
+  for(let x=120;x<=320;x+=10)ctx.lineTo(x,98+Math.sin(x*.07)*4+Math.cos(x*.13)*3);
+  ctx.lineTo(320,116);ctx.closePath();ctx.fill();
+
+  // Half Dome
+  ctx.fillStyle=dusk?'#b98a9c':'#a3b1c5';
+  ctx.beginPath();ctx.moveTo(204,106);ctx.lineTo(213,60);ctx.quadraticCurveTo(217,42,238,40);
+  ctx.quadraticCurveTo(274,38,290,72);ctx.lineTo(312,106);ctx.closePath();ctx.fill();
+  ctx.fillStyle=dusk?'#6e5a82':'#7f8faa';
+  ctx.beginPath();ctx.moveTo(204,106);ctx.lineTo(213,60);ctx.quadraticCurveTo(216,45,225,42);ctx.lineTo(221,106);ctx.closePath();ctx.fill();
+
+  // El Capitan
+  const cap=new Path2D('M0 126 L0 26 L18 16 L44 9 L74 7 L92 14 L104 34 L114 62 L122 92 L136 126 Z');
+  g=ctx.createLinearGradient(0,0,0,126);
+  if(dusk){g.addColorStop(0,'#f6bf8e');g.addColorStop(1,'#a8746c');}
+  else{g.addColorStop(0,'#d6d0c3');g.addColorStop(1,'#a39b8c');}
+  ctx.fillStyle=g;ctx.fill(cap);
+  ctx.fillStyle=dusk?'rgba(60,30,80,.38)':'rgba(55,55,75,.30)';
+  ctx.fill(new Path2D('M74 7 L92 14 L104 34 L114 62 L122 92 L136 126 L96 126 L88 70 L80 30 Z'));
+  ctx.fillStyle='rgba(35,32,36,.45)';
+  ctx.fill(new Path2D('M98 44 L106 48 L112 60 L108 70 L100 66 L96 56 Z'));
+  ctx.save();ctx.clip(cap);
+  const r=R(7), n=Math.round(90*o.detail);
+  for(let i=0;i<n;i++){const x=r()*132,y=r()*112+8,len=4+r()*16;
+    ctx.fillStyle=r()<.5?'rgba(255,255,255,.2)':'rgba(40,35,30,.2)';
+    ctx.fillRect(x,y,(r()<.3?2:1)/k,len);}
+  ctx.restore();
+  // Summit trees
+  ctx.fillStyle='#29422a';
+  for(const [x,y] of [[22,15],[30,12],[48,9],[56,8],[64,7.5]]){ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+1.6,y);ctx.lineTo(x-1.6,y);ctx.fill();}
+
+  // Meadow
+  g=ctx.createLinearGradient(0,114,0,H);
+  if(dusk){g.addColorStop(0,'#5d6c3c');g.addColorStop(1,'#34422a');}
+  else{g.addColorStop(0,'#7a9c44');g.addColorStop(1,'#4d7030');}
+  ctx.fillStyle=g;ctx.fillRect(0,116,320,H-116);
+
+  // Trees
+  const cols=dusk?['#1c3322','#223d27','#2c4a2e']:['#1f3d24','#2a4d2c','#36613a'];
+  for(const tr of TREES)pine(ctx,tr.x,tr.y,tr.h,cols[Math.floor(tr.c*3)],'#4a3322');
+
+  // Dirt path
+  ctx.fillStyle=dusk?'#8f7c5e':'#bba67c';
+  ctx.fill(new Path2D(`M150 ${H} Q176 138 214 129 L228 129 Q198 142 180 ${H} Z`));
+
+  // Bear box
+  ctx.fillStyle='#5c5a52';ctx.fillRect(112,128,22,13);
+  ctx.fillStyle='#7a776c';ctx.fillRect(112,128,22,3);
+  ctx.fillStyle='#3e3c36';ctx.fillRect(121,133,4,2);
+
+  // Tent
+  ctx.fillStyle='#d9662b';ctx.beginPath();ctx.moveTo(138,142);ctx.lineTo(153,122);ctx.lineTo(168,142);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#a3461c';ctx.beginPath();ctx.moveTo(153,122);ctx.lineTo(168,142);ctx.lineTo(157,142);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.moveTo(149,142);ctx.lineTo(153,131);ctx.lineTo(157,142);ctx.closePath();ctx.fill();
+
+  // Campfire
+  const fx=188,fy=143;
+  ctx.fillStyle='#6d6a64';
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(fx+Math.cos(i*1.05)*6,fy+Math.sin(i*1.05)*2,2,1.3,0,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#5a3a22';ctx.fillRect(fx-5,fy-1,10,2);
+  const fl=[['#e24a1c',7,0],['#f39a26',5.5,1.7],['#ffe070',3.5,3.1]];
+  for(const [c,h0,ph] of fl){const h=h0+Math.sin(t*9+ph)*1.6+Math.sin(t*23+ph)*.8;
+    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(fx-h*.45,fy);ctx.lineTo(fx+Math.sin(t*7+ph)*.8,fy-h);ctx.lineTo(fx+h*.45,fy);ctx.closePath();ctx.fill();}
+
+  // Dumpster
+  ctx.fillStyle='#2e6247';ctx.fillRect(256,125,36,17);
+  ctx.fillStyle='#1f4a34';ctx.fillRect(254,122,40,4);
+  ctx.fillStyle='#e6d36a';ctx.fillRect(262,131,24,2);
+  ctx.fillStyle='#222';ctx.fillRect(259,142,3,2);ctx.fillRect(286,142,3,2);
+
+  // Bear rummaging
+  const bb=Math.sin(t*3)*1;
+  ctx.fillStyle='#5a3b22';
+  ctx.beginPath();ctx.ellipse(304,133,12,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(296,136,4,8);ctx.fillRect(308,136,4,8);
+  ctx.beginPath();ctx.arc(292,127+bb,5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(290,122.5+bb,1.7,0,Math.PI*2);ctx.arc(295,122.5+bb,1.7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8a6440';ctx.beginPath();ctx.ellipse(287.5,128.5+bb,3,2,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#111';ctx.fillRect(285,127.5+bb,1.5,1.5);ctx.fillRect(290,125+bb,1,1);
+
+  // Snack bag + chipmunk
+  ctx.fillStyle='#c8a36a';ctx.fillRect(232,136,7,8);
+  ctx.fillStyle='#a8844e';ctx.fillRect(232,136,7,2);
+  const cx=222+Math.sin(t*1.7)*5, flip=Math.cos(t*1.7)>0?1:-1;
+  ctx.fillStyle='#8a5a30';ctx.beginPath();ctx.ellipse(cx,143,3,2,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+2.6*flip,141.6,1.5,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(cx-3.6*flip-(flip<0?1.2:0),138.5,1.2,3.5);
+  ctx.fillStyle='#e8d8b8';ctx.fillRect(cx-1.5,142,3,.8);
+
+  drawClimber(ctx,206,144,t,o.walk);
+  ctx.restore();
+}
+
+function drawClimber(ctx,x,y,t,walk){
+  const step=walk?Math.sin(t*6):0, bob=walk?Math.abs(Math.sin(t*6))*.8:0;
+  y-=bob;
+  // legs (faded jeans, knee patch)
+  ctx.fillStyle='#4d5d7c';
+  ctx.fillRect(x-5+step,y-15,4,14);ctx.fillRect(x+1-step,y-15,4,14);
+  ctx.fillStyle='#b04a3a';ctx.fillRect(x-5+step,y-9,4,2);
+  ctx.fillStyle='#3a2a20';ctx.fillRect(x-6+step,y-2,5,2);ctx.fillRect(x+1-step,y-2,5,2);
+  // flannel
+  ctx.fillStyle='#b8423a';ctx.fillRect(x-7,y-30,14,16);
+  ctx.fillStyle='#7a2a25';
+  for(let i=0;i<3;i++){ctx.fillRect(x-7+i*5,y-30,1,16);ctx.fillRect(x-7,y-27+i*5,14,1);}
+  ctx.fillStyle='#b8423a';ctx.fillRect(x-10,y-29,3,11);ctx.fillRect(x+7,y-29,3,11);
+  ctx.fillStyle='#e0b08a';ctx.fillRect(x-10,y-18,3,3);ctx.fillRect(x+7,y-18,3,3);
+  // rope coil over shoulder
+  ctx.strokeStyle='#3aa0c8';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.ellipse(x-1,y-24,7,5.5,-.6,0,Math.PI*2);ctx.stroke();
+  // chalk bag
+  ctx.fillStyle='#e3cf52';ctx.fillRect(x+4,y-16,4,4);
+  // head
+  ctx.fillStyle='#e0b08a';ctx.fillRect(x-4,y-40,9,10);
+  if(IS_WOMAN){
+    ctx.fillStyle='#8a5a2a';ctx.fillRect(x-5,y-38,2,10);ctx.fillRect(x+4,y-38,2,6);
+    ctx.fillRect(x+5,y-33,2,9);ctx.fillStyle='#e0d060';ctx.fillRect(x+5,y-25,2,1);
+  }else{
+    ctx.fillStyle='#6a4424';ctx.fillRect(x-4,y-34,9,5);ctx.fillStyle='#e0b08a';ctx.fillRect(x-1,y-34,3,1);
+  }
+  ctx.fillStyle='#111';ctx.fillRect(x-2,y-37,1,1);ctx.fillRect(x+2,y-37,1,1);
+  // beanie
+  ctx.fillStyle='#3f7a4a';ctx.fillRect(x-5,y-44,11,5);
+  ctx.fillStyle='#2f5e38';ctx.fillRect(x-5,y-40,11,1);
+  ctx.fillStyle='#e8e0c8';ctx.fillRect(x-1,y-46,3,2);
+}
+
+function drawRetroUI(ctx,k,o){
+  ctx.save();ctx.scale(k,k);
+  ctx.fillStyle='#2a1f1a';ctx.fillRect(0,146,320,54);
+  ctx.fillStyle='#6b5040';ctx.fillRect(0,146,320,1);
+  ctx.font=`${o.fs}px VT323, monospace`;ctx.textBaseline='middle';
+  ctx.fillStyle='#e8d8a0';ctx.textAlign='left';
+  ctx.fillText('Look at bear-proof dumpster',5,152.5);
+  const verbs=['WALK','LOOK','TAKE','USE','TALK','GIVE'];
+  verbs.forEach((v,i)=>{const cx=4+(i%3)*52, cy=159+Math.floor(i/3)*20;
+    ctx.fillStyle='#4a3628';ctx.fillRect(cx,cy,49,17);
+    ctx.fillStyle='#5d4533';ctx.fillRect(cx,cy,49,1);
+    ctx.fillStyle=v==='LOOK'?'#f5c542':'#d9c9a0';ctx.textAlign='center';ctx.fillText(v,cx+24.5,cy+9);});
+  for(let i=0;i<5;i++){const sx=164+i*31, sy=159;
+    ctx.fillStyle='#6b5040';ctx.fillRect(sx,sy,29,37);ctx.fillStyle='#17110d';ctx.fillRect(sx+1,sy+1,27,35);
+    const cx=sx+14.5, cy=sy+18.5;
+    if(i===0){ // pizza slice
+      ctx.fillStyle='#c98a3a';ctx.beginPath();ctx.moveTo(cx-9,cy-9);ctx.lineTo(cx+9,cy-9);ctx.lineTo(cx,cy+11);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#f0c860';ctx.beginPath();ctx.moveTo(cx-7,cy-6);ctx.lineTo(cx+7,cy-6);ctx.lineTo(cx,cy+9);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#b03020';ctx.fillRect(cx-3,cy-4,3,3);ctx.fillRect(cx+1,cy+1,3,3);
+    }else if(i===1){ // beer can
+      ctx.fillStyle='#c03028';ctx.fillRect(cx-5,cy-10,10,20);
+      ctx.fillStyle='#f0f0f0';ctx.fillRect(cx-5,cy-3,10,5);ctx.fillStyle='#9aa';ctx.fillRect(cx-5,cy-10,10,2);
+    }else if(i===2){ // carabiner
+      ctx.strokeStyle='#c8c8d2';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(cx,cy,5.5,9,.3,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#17110d';ctx.fillRect(cx+2,cy-3,5,5);
+    }else if(i===3){ // cash
+      ctx.fillStyle='#6aa060';ctx.fillRect(cx-10,cy-6,20,12);ctx.fillStyle='#2e5a2a';ctx.textAlign='center';ctx.fillText('$',cx,cy);
+    }
+  }
+  // HUD in scene
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(248,3,69,20);
+  ctx.textAlign='left';ctx.fillStyle='#f5e27a';ctx.fillText('$0.75',252,8.5);
+  ctx.fillStyle='#d9c9a0';ctx.fillText('SKILL',252,17.5);
+  for(let i=0;i<5;i++){ctx.fillStyle=i<1?'#8fd06a':'#3a3a3a';ctx.fillRect(279+i*7,15,6,5);}
+  ctx.restore();
+}
+
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const EGA=['000000','0000AA','00AA00','00AAAA','AA0000','AA00AA','AA5500','AAAAAA','555555','5555FF','55FF55','55FFFF','FF5555','FF55FF','FFFF55','FFFFFF'].map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16)]);
+
+function quantize(ctx,w,h,mode){
+  const img=ctx.getImageData(0,0,w,h), d=img.data;
+  const L=[6,7,6], st=L.map(l=>255/(l-1));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4, b=BAYER[(y&3)*4+(x&3)]/16-.5;
+    if(mode==='vga'){
+      for(let c=0;c<3;c++){const v=d[i+c]+b*st[c];d[i+c]=Math.max(0,Math.min(255,Math.round(v/st[c])*st[c]));}
+    }else if(mode==='ega'){
+      const r=d[i]+b*80,g=d[i+1]+b*80,bl=d[i+2]+b*80;let best=0,bd=1e9;
+      for(let p=0;p<16;p++){const e=EGA[p],dd=(r-e[0])**2*.3+(g-e[1])**2*.59+(bl-e[2])**2*.11;if(dd<bd){bd=dd;best=p;}}
+      d[i]=EGA[best][0];d[i+1]=EGA[best][1];d[i+2]=EGA[best][2];
+    }else{
+      const s=mode==='svga'?8:10;
+      for(let c=0;c<3;c++)d[i+c]=Math.min(255,Math.round(d[i+c]/s)*s);
+    }
+    d[i+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function renderRetro(id,k,mode){
+  const cv=document.getElementById(id), ctx=cv.getContext('2d');
+  return t=>{
+    ctx.clearRect(0,0,cv.width,cv.height);
+    drawScene(ctx,k,t,{sceneH:146,time:'day',detail:k,walk:true});
+    drawRetroUI(ctx,k,{fs:10});
+    quantize(ctx,cv.width,cv.height,mode);
+  };
+}
+
+function renderModern(){
+  const cv=document.getElementById('c-mod'), ctx=cv.getContext('2d');
+  const low=document.createElement('canvas');low.width=320;low.height=200;
+  const lc=low.getContext('2d');
+  const S=3;
+  return t=>{
+    lc.clearRect(0,0,320,200);
+    drawScene(lc,1,t,{sceneH:200,time:'dusk',detail:1,walk:false});
+    quantize(lc,320,200,'mod');
+    ctx.globalCompositeOperation='source-over';
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(low,0,0,960,600);
+    ctx.globalCompositeOperation='multiply';
+    ctx.fillStyle='rgb(128,122,178)';ctx.fillRect(0,0,960,600);
+    ctx.globalCompositeOperation='lighter';
+    const fx=188*S, fy=140*S, fr=190+Math.sin(t*9)*10+Math.sin(t*21)*6;
+    let g=ctx.createRadialGradient(fx,fy,4,fx,fy,fr);
+    g.addColorStop(0,'rgba(255,170,80,.75)');g.addColorStop(.35,'rgba(255,120,50,.28)');g.addColorStop(1,'rgba(255,90,30,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,960,600);
+    ctx.globalCompositeOperation='source-over';
+    for(let i=0;i<16;i++){const ph=(t*.45+i/16)%1;
+      const ex=fx+Math.sin(i*7.3+t*1.8)*26*ph, ey=fy-10-ph*170;
+      ctx.fillStyle=`rgba(255,${150+((i*37)%80)},70,${(1-ph)*.9})`;ctx.fillRect(Math.round(ex/S)*S,Math.round(ey/S)*S,S,S);}
+    g=ctx.createRadialGradient(480,300,220,480,300,620);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,5,20,.55)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,960,600);
+    // HUD
+    ctx.fillStyle='rgba(12,14,26,.62)';
+    roundRect(ctx,20,20,300,62,14);ctx.fill();
+    ctx.font='700 26px "Atkinson Hyperlegible", sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';
+    ctx.fillStyle='#f5e27a';ctx.fillText('$0.75',40,51);
+    ctx.fillStyle='#cfd6e6';ctx.font='400 18px "Atkinson Hyperlegible", sans-serif';ctx.fillText('SKILL',128,51);
+    ctx.fillStyle='#39405a';roundRect(ctx,186,43,114,16,8);ctx.fill();
+    ctx.fillStyle='#8fd06a';roundRect(ctx,186,43,28,16,8);ctx.fill();
+    ctx.fillStyle='rgba(12,14,26,.62)';roundRect(ctx,780,20,160,62,14);ctx.fill();
+    ctx.fillStyle='#cfd6e6';ctx.font='400 18px "Atkinson Hyperlegible", sans-serif';ctx.fillText('Night 2 · 4°C',800,51);
+    const px=820+Math.sin(t*2)*3;
+    ctx.fillStyle='rgba(12,14,26,.75)';roundRect(ctx,px-8,300,200,40,10);ctx.fill();
+    ctx.fillStyle='#f2a066';ctx.font='700 18px "Atkinson Hyperlegible", sans-serif';ctx.fillText('[E]',px+6,320);
+    ctx.fillStyle='#eee';ctx.font='400 18px "Atkinson Hyperlegible", sans-serif';ctx.fillText('Dumpster dive',px+42,320);
+  };
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function start(){
+  const r=[renderRetro('c-vga',1,'vga'),renderRetro('c-ega',1,'ega'),renderRetro('c-svga',2,'svga'),renderModern()];
+  if(reduce){r.forEach(f=>f(0));return;}
+  let last=0;
+  (function loop(now){requestAnimationFrame(loop);if(now-last<125)return;last=now;const t=now/1000;r.forEach(f=>f(t));})(0);
+}
+const fontsReady=document.fonts?Promise.all([document.fonts.load('10px VT323'),document.fonts.load('700 26px "Atkinson Hyperlegible"')]).catch(()=>{}):Promise.resolve();
+Promise.race([fontsReady,new Promise(r=>setTimeout(r,1500))]).then(start);
+})();
+</script>
