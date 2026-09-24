@@ -1,0 +1,141 @@
+// Yosemite Village: the Village Store and its recycling point (screen 0), Degnan's Deli and the
+// dumpster behind it (screen 1). Reached by the map; the Lodge between it and Camp 4 comes in M2.
+
+import type { Location } from '../schema';
+import { strings } from '../strings';
+
+export const yosemiteVillage: Location = {
+  id: 'yosemite_village',
+  name: strings.loc_yosemite_village,
+  mapName: 'Village',
+  mapX: 196,
+  mapY: 84,
+  screens: 2,
+  bg: ['bg_yosemite_village_0', 'bg_yosemite_village_1'],
+  bgNight: ['bg_yosemite_village_0_night', 'bg_yosemite_village_1_night'],
+  groundY: 150,
+  exits: [],
+  props: [
+    {
+      gfx: 'npc_tourist_cart', x: 248, y: 108, anim: 'idle',
+      when: { phase: ['morning', 'afternoon', 'evening'] },
+    },
+  ],
+  hotspots: [
+    // Screen 0: the Village Store.
+    {
+      id: 'village_store_door',
+      name: 'Village Store',
+      x: 40, y: 90, w: 120, h: 60,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_village_store_door' },
+        { verb: 'buy', label: 'Go shopping', store: 'village_store' },
+        {
+          // Odd job: the stock boy never shows up after payday. Afternoons only: you arrive
+          // from Camp 4 at noon, work, and still have the evening for a dive or Degnan's.
+          verb: 'use', label: 'Stock shelves for $2.50',
+          cost: { phase: 1 },
+          when: { phase: ['afternoon'], notFlag: 'today_store_shift' },
+          effect: { money: 250, karma: 1, dirtbag: 0, setFlag: 'today_store_shift', tally: 'shifts_worked' },
+        },
+        {
+          verb: 'take', label: 'Pocket a dented can of beans',
+          when: { notFlag: 'today_store_pocketed' },
+          effect: {
+            give: [{ item: 'canned_beans', n: 1 }], dirtbag: 2, karma: 0, heat: 5,
+            setFlag: 'today_store_pocketed',
+          },
+        },
+      ],
+    },
+    {
+      id: 'village_recycling',
+      name: 'Recycling bins',
+      x: 188, y: 122, w: 44, h: 28,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_village_recycling' },
+        { verb: 'give', label: 'Return cans for 5 cents each', store: 'village_store' },
+      ],
+    },
+    {
+      // Tourists with full shopping carts and no idea where their car is.
+      id: 'village_tourists',
+      name: 'Tourists with shopping carts',
+      x: 248, y: 110, w: 56, h: 40,
+      when: { phase: ['morning', 'afternoon', 'evening'] },
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_village_tourists' },
+        {
+          verb: 'use', label: 'Carry their groceries to the car',
+          when: { notFlag: 'today_village_carried' },
+          effect: { money: 125, karma: 2, dirtbag: 0, setFlag: 'today_village_carried' },
+        },
+        {
+          verb: 'talk', label: 'Sell them a "real climber" photo',
+          when: { notFlag: 'today_village_carried' },
+          effect: { money: 150, dirtbag: 2, karma: 0, setFlag: 'today_village_carried' },
+        },
+      ],
+    },
+    // Screen 1: Degnan's and the dumpster out back.
+    {
+      id: 'degnans_door',
+      name: "Degnan's Deli",
+      x: 350, y: 96, w: 110, h: 54,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_degnans_door' },
+        { verb: 'buy', label: 'Order at the counter', store: 'degnans' },
+      ],
+    },
+    {
+      id: 'degnans_dumpster',
+      name: 'Dumpster behind Degnan\'s',
+      x: 516, y: 118, w: 48, h: 32,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_degnans_dumpster' },
+        {
+          // In daylight people see you, but the bears are asleep.
+          verb: 'dive', label: 'Dive the dumpster',
+          cost: { phase: 1 },
+          when: { phase: ['morning', 'afternoon'] },
+          effect: {
+            dirtbag: 3, karma: 0, tally: 'dumpster_dives',
+            chance: [
+              { p: 0.5, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
+              { p: 0.3, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 14 }] } },
+              { p: 0.3, effect: { money: 50 } }, // change in a sandwich wrapper
+              { p: 0.35, effect: { heat: 10 } },
+            ],
+          },
+        },
+        {
+          // After dinner there is more food, fewer rangers, and bears.
+          verb: 'dive', label: 'Dive the dumpster',
+          cost: { phase: 1 },
+          when: { phase: ['evening', 'night'] },
+          effect: {
+            dirtbag: 4, karma: 0, tally: 'dumpster_dives',
+            chance: [
+              { p: 0.7, effect: { give: [{ item: 'day_old_bagel', n: 2 }] } },
+              { p: 0.5, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 14 }] } },
+              { p: 0.3, effect: { money: 50 } },
+              { p: 0.1, effect: { heat: 10 } },
+              { p: 0.35, effect: { event: 'chase_bear' } },
+            ],
+          },
+        },
+        {
+          verb: 'use', label: 'Haul the trash out for the staff',
+          cost: { phase: 1 },
+          when: { phase: ['afternoon', 'evening'], notFlag: 'today_degnans_helped' },
+          effect: {
+            money: 150, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
+            setFlag: 'today_degnans_helped',
+          },
+        },
+      ],
+    },
+  ],
+};

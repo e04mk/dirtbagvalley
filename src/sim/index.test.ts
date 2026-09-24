@@ -1,9 +1,11 @@
 // Unit tests for the sim core: determinism, purity, clamping, the clock and the end of the run.
 
 import { describe, expect, it } from 'vitest';
-import { apply, isOver, newRun, score, availableActions } from './index';
+import { apply, campLocation, isOver, newRun, score, availableActions } from './index';
 import type { Action, GameState } from './types';
-import * as tuning from './tuning';
+import { defaultTuning as tuning } from './tuning';
+import { area } from '../data/area';
+import { dailyHeatDrop } from './time';
 
 // Applies a list of actions and returns the final state.
 function play(state: GameState, actions: Action[]): GameState {
@@ -26,11 +28,23 @@ describe('newRun', () => {
     expect(isOver(state)).toBeNull();
   });
 
+  it('carries the area intro dialogue for the engine to open', () => {
+    expect(newRun(1).introDialogue).toBe(area.introDialogue ?? null);
+  });
+
   it('gives the same climber for the same seed and both genders over many seeds', () => {
     expect(newRun(42)).toEqual(newRun(42));
     const genders = new Set<string>();
     for (let seed = 0; seed < 50; seed++) genders.add(newRun(seed).player.gender);
     expect(genders).toEqual(new Set(['m', 'f']));
+  });
+
+  it('uses per-run tuning overrides without changing other runs', () => {
+    const hungry = apply(newRun(1, { hungerPerPhase: 20 }), { type: 'wait' }).state;
+    const normal = apply(newRun(1), { type: 'wait' }).state;
+    expect(hungry.stats.hunger).toBe(tuning.startHunger + 20);
+    expect(normal.stats.hunger).toBe(tuning.startHunger + tuning.hungerPerPhase);
+    expect(newRun(1, { startWarmth: 50 }).stats.warmth).toBe(50);
   });
 
   it('is plain data that survives a JSON round trip', () => {
@@ -61,6 +75,26 @@ describe('apply', () => {
     expect(state.stats.karma).toBe(0);
   });
 
+  it('charges a hotspot cost, passes its time, and refuses when you are broke', () => {
+    const buy: Action = { type: 'effect', effect: { give: [{ item: 'top_ramen', n: 1 }] }, cost: { money: 50, phase: 1 } };
+    const bought = apply(newRun(1), buy).state;
+    expect(bought.stats.money).toBe(300);
+    expect(bought.items.top_ramen).toBe(1);
+    expect(bought.phase).toBe('afternoon');
+    const broke = apply(newRun(1), { ...buy, cost: { money: 1000 } });
+    expect(broke.state.items.top_ramen).toBeUndefined();
+    expect(broke.events).toEqual([{ type: 'rejected', reason: 'no_money' }]);
+  });
+
+  it('walks to a neighbour for free but travels by map for time', () => {
+    const walked = apply(newRun(1), { type: 'walk', to: 'swan_slab' });
+    expect(walked.state.location).toBe('swan_slab');
+    expect(walked.state.phase).toBe('morning');
+    expect(walked.events).toEqual([{ type: 'moved', to: 'swan_slab' }]);
+    expect(campLocation(walked.state)).toBe('camp4');
+    expect(apply(newRun(1), { type: 'travel', to: 'swan_slab' }).state.phase).toBe('afternoon');
+  });
+
   it('never takes more items than you have', () => {
     const { state, events } = apply(newRun(1), { type: 'effect', effect: { take: [{ item: 'beanie', n: 5 }] } });
     expect(state.items.beanie).toBeUndefined();
@@ -81,6 +115,16 @@ describe('time', () => {
     expect(state.stats.hunger).toBe(tuning.startHunger + 4 * tuning.hungerPerPhase);
   });
 
+  it('clears today_ flags at dawn and keeps the others', () => {
+    let state = apply(newRun(1), { type: 'effect', effect: { setFlag: 'today_pizza' } }).state;
+    state = apply(state, { type: 'effect', effect: { setFlag: 'met_lasse' } }).state;
+    state = play(state, [{ type: 'wait' }, { type: 'wait' }]);
+    expect(state.flags.today_pizza).toBe(true);
+    const dawn = apply(state, { type: 'sleep' });
+    expect(dawn.state.flags).toEqual({ met_lasse: true });
+    expect(dawn.events).toContainEqual({ type: 'flag_cleared', flag: 'today_pizza' });
+  });
+
   it('costs more warmth on a night without shelter', () => {
     const evening = play(newRun(1), [{ type: 'wait' }, { type: 'wait' }]);
     const cold = apply(evening, { type: 'sleep' });
@@ -98,14 +142,14 @@ describe('time', () => {
 
   it('ends the run with snow after the night of day 30', () => {
     let state = newRun(5);
-    for (let day = 1; day < tuning.totalDays; day++) state = play(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
-    expect(state.day).toBe(tuning.totalDays);
+    for (let day = 1; day < area.seasonDays; day++) state = play(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
+    expect(state.day).toBe(area.seasonDays);
     expect(isOver(state)).toBeNull();
     state = play(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
     expect(state.phase).toBe('night');
     const last = apply(state, { type: 'wait' });
-    expect(isOver(last.state)).toBe('snow');
-    expect(last.events).toContainEqual({ type: 'run_over', cause: 'snow' });
+    expect(isOver(last.state)).toBe('season_end');
+    expect(last.events).toContainEqual({ type: 'run_over', cause: 'season_end' });
     expect(apply(last.state, { type: 'wait' }).events).toEqual([{ type: 'rejected', reason: 'run_over' }]);
   });
 });
@@ -121,6 +165,17 @@ describe('the body', () => {
   it('sends you to the clinic at zero warmth and evicts you at max heat', () => {
     expect(isOver(apply(newRun(1), { type: 'effect', effect: { warmth: -100 } }).state)).toBe('clinic');
     expect(isOver(apply(newRun(1), { type: 'effect', effect: { heat: 100 } }).state)).toBe('evicted');
+  });
+});
+
+describe('ranger heat', () => {
+  it('cools every morning, faster with karma, up to a limit', () => {
+    const base = tuning.heatDropPerDay;
+    expect(dailyHeatDrop(newRun(1))).toBe(base);
+    const nice = apply(newRun(1), { type: 'effect', effect: { karma: tuning.karmaPerExtraHeatDrop } }).state;
+    expect(dailyHeatDrop(nice)).toBe(base + Math.min(1, tuning.maxKarmaHeatDrop));
+    const saint = apply(newRun(1), { type: 'effect', effect: { karma: 1000 } }).state;
+    expect(dailyHeatDrop(saint)).toBe(base + tuning.maxKarmaHeatDrop);
   });
 });
 

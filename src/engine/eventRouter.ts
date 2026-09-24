@@ -1,0 +1,83 @@
+// Turns what the sim says happened into things the player sees: short messages, a dialogue,
+// a chase or the end screen. The only place that reacts to SimEvents in general.
+
+import type { SimEvent, GameState } from '../sim';
+import { items, threats } from '../data';
+import { onSimEvents } from './session';
+import { present, presentNow } from './presentQueue';
+import { flash } from './flash';
+import { t } from '../ui/strings';
+
+function itemName(id: string): string {
+  return items.find(item => item.id === id)?.name ?? id;
+}
+
+function handle(event: SimEvent, state: GameState, quiet: Set<string>): void {
+  switch (event.type) {
+    case 'stashed':
+      flash(t('flash_stashed', { n: event.n, item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'unstashed':
+      flash(t('flash_unstashed', { n: event.n, item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'raid':
+      flash(t(`flash_raid_${event.by}`, { n: event.n, item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'item_gained':
+      if (quiet.has(event.item)) break;
+      flash(t('flash_item_gained', { n: event.n, item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'item_lost':
+      if (quiet.has(event.item)) break;
+      flash(t('flash_item_lost', { n: event.n, item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'rejected':
+      flash(t(`reason_${event.reason}`));
+      break;
+    case 'night_cold':
+      flash(t('flash_night_cold', { n: event.warmthLost }));
+      break;
+    case 'collapsed':
+      flash(t('flash_collapsed'));
+      break;
+    case 'dialogue':
+      present({ scene: 'Dialogue', modal: 'dialogue', data: { id: event.id } });
+      break;
+    case 'chase_over': {
+      const threat = threats.find(candidate => candidate.id === event.threat);
+      const text = event.success ? threat?.escapeText ?? t('chase_escaped') : threat?.caughtText ?? t('chase_caught');
+      flash(text);
+      break;
+    }
+    case 'chase_start':
+      presentNow({ scene: 'Chase', modal: 'chase', data: { threat: event.threat, difficulty: event.difficulty, length: event.length } });
+      break;
+    case 'run_over':
+      // Shown after anything already waiting, like the chase that ended the run.
+      present({ scene: 'End', modal: 'end', data: { cause: event.cause, state } });
+      break;
+    default:
+      break;
+  }
+}
+
+// A run can open with a dialogue (the area's intro: waking up in Camp 4).
+export function presentIntro(state: GameState): void {
+  if (state.introDialogue) present({ scene: 'Dialogue', modal: 'dialogue', data: { id: state.introDialogue } });
+}
+
+export function installEventRouter(): void {
+  onSimEvents((events, state, newRun) => {
+    if (newRun) {
+      presentIntro(state);
+      return;
+    }
+    // Moving food into or out of the bear box, or losing it to a raid, has its own message;
+    // the plain "-2 TOP RAMEN" that comes with it would only repeat it.
+    const quiet = new Set<string>();
+    for (const event of events) {
+      if (event.type === 'stashed' || event.type === 'unstashed' || event.type === 'raid') quiet.add(event.item);
+    }
+    for (const event of events) handle(event, state, quiet);
+  });
+}

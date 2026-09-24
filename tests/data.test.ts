@@ -1,7 +1,9 @@
 // Validates everything in src/data against docs/contracts.md: ids, references, coordinates and text fit.
 // Kinds of data that do not exist yet are reported as skipped, never as passed.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadGameData, type Row } from './helpers/game-data';
+import { conditionsAndEffects, loadGameData, type Row } from './helpers/game-data';
 import { barkMaxChars, charsPerLine, textFitProblems } from './helpers/text-fit';
 
 const data = loadGameData();
@@ -17,27 +19,9 @@ const itemIds = new Set(data.items.map((item) => item.id));
 const dialogueIds = new Set(data.dialogues.map((dialogue) => dialogue.id));
 const voiceIds = new Set(data.voices.map((voice) => voice.id));
 
-// Every condition and effect in the data, with a label saying where it was found.
-function conditionsAndEffects(): { where: string; condition?: Row; effect?: Row }[] {
-  const found: { where: string; condition?: Row; effect?: Row }[] = [];
-  for (const location of data.locations) {
-    for (const hotspot of location.hotspots ?? []) {
-      const where = `${location.id}/${hotspot.id}`;
-      found.push({ where, condition: hotspot.when });
-      for (const action of hotspot.actions ?? []) {
-        found.push({ where: `${where}/${action.verb}`, condition: action.when, effect: action.effect });
-      }
-    }
-  }
-  for (const dialogue of data.dialogues) {
-    for (const [nodeId, node] of Object.entries<Row>(dialogue.nodes)) {
-      for (const choice of node.choices ?? []) {
-        found.push({ where: `${dialogue.id}/${nodeId}`, condition: choice.when, effect: choice.effect });
-      }
-    }
-  }
-  return found;
-}
+// The artist's sprite list (contracts section 3), or empty before `npm run art` has run.
+const manifestPath = join(import.meta.dirname, '..', 'public', 'assets', 'gfx', 'manifest.json');
+const gfxManifest: Row[] = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : [];
 
 describe('data files', () => {
   it('src/data has modules to validate', () => {
@@ -86,6 +70,22 @@ describe.skipIf(data.locations.length === 0)('locations', () => {
       const hotspotIds = (location.hotspots ?? []).map((hotspot: Row) => hotspot.id);
       const duplicates = hotspotIds.filter((id: string, index: number) => hotspotIds.indexOf(id) !== index);
       if (duplicates.length > 0) problems.push(`${location.id}: duplicate hotspots ${duplicates}`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('has props inside the world view whose animation exists once the sprite is drawn', () => {
+    const problems: string[] = [];
+    for (const location of data.locations) {
+      for (const prop of location.props ?? []) {
+        const where = `${location.id} prop ${prop.gfx}`;
+        const sprite = gfxManifest.find((entry) => entry.id === prop.gfx);
+        const width = sprite?.frameW ?? sprite?.w ?? 0;
+        if (prop.x < 0 || prop.x + width > location.screens * screenWidth) problems.push(`${where}: x outside the location`);
+        if (prop.y < 0 || prop.y + (sprite?.h ?? 0) > worldHeight) problems.push(`${where}: y outside 0..${worldHeight}`);
+        // A sprite not drawn yet is fine (the engine shows a placeholder), a missing animation is not.
+        if (sprite && prop.anim && !(prop.anim in (sprite.anims ?? {}))) problems.push(`${where}: no anim "${prop.anim}"`);
+      }
     }
     expect(problems).toEqual([]);
   });
@@ -196,7 +196,7 @@ describe.skipIf(data.dialogues.length === 0)('dialogues', () => {
 describe('references and text', () => {
   it('conditions and effects only name items that exist', () => {
     const problems: string[] = [];
-    for (const { where, condition, effect } of conditionsAndEffects()) {
+    for (const { where, condition, effect } of conditionsAndEffects(data)) {
       if (condition?.hasItem && !itemIds.has(condition.hasItem)) problems.push(`${where}: hasItem "${condition.hasItem}"`);
       if (condition?.phase?.some((phase: string) => !phases.includes(phase))) problems.push(`${where}: bad phase`);
       for (const entry of [...(effect?.give ?? []), ...(effect?.take ?? [])]) {
@@ -225,8 +225,11 @@ describe('references and text', () => {
     expect(problems).toEqual([]);
   });
 
-  it.skipIf(Object.keys(data.strings).length === 0)('UI strings fit in one box', () => {
-    const problems = Object.entries(data.strings).flatMap(([key, text]) =>
+  it.skipIf(Object.keys(data.strings).length === 0)('UI strings fit in one box (end-screen texts: see data-endings.test.ts)', () => {
+    // End-screen texts are checked against their own boxes in data-endings.test.ts.
+    const endingKeys = new Set(data.endings.flatMap((ending) =>
+      ['headlineId', 'textId', 'captionId', 'addressId'].map((field) => ending[field]).filter(Boolean)));
+    const problems = Object.entries(data.strings).filter(([key]) => !endingKeys.has(key)).flatMap(([key, text]) =>
       textFitProblems(text).map((problem) => `strings.${key}: ${problem}`));
     expect(problems).toEqual([]);
   });

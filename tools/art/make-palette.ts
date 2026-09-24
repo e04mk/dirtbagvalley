@@ -44,7 +44,8 @@ const TRANSPARENT = '#000011';
 const NIGHT_FIXED: Record<string, string> = {
   '#CCFFFF': '#000033', '#DDDDDD': '#666699', '#EEEEEE': '#666699', '#BBBBBB': '#333366',
   '#CCCCCC': '#333366', '#999999': '#333366', '#888888': '#333366', '#FFFFFF': '#9999CC',
-  '#FFFFCC': '#666699', '#99CCFF': '#FFCC66', // window panes glow warm at night
+  '#FFFFCC': '#666699', '#CCCCFF': '#333366', '#9999CC': '#666699', // distant ridges
+  '#99CCFF': '#FFCC66', // window panes glow warm at night
 };
 
 // Light sources keep their colour at night.

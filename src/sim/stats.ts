@@ -1,5 +1,5 @@
 // Changing player stats: every change goes through here so values stay inside their ranges
-// (tuning.statRanges) and the engine gets a 'stat_changed' event for each one.
+// (statRanges in tuning.ts) and the engine gets a 'stat_changed' event for each one.
 
 import type { GameState, SimEvent, StatName } from './types';
 import { statRanges } from './tuning';

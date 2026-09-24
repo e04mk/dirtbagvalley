@@ -1,0 +1,25 @@
+# icon_beanie: the beanie in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #FFFFFF
+  c #339933
+  d #006633
+frame 0
+................
+.......aa.......
+......abba......
+......abba......
+....aaaacaaaa...
+...accccccccca..
+..accccccccccca.
+..accccccccccca.
+.accccccccccccca
+.accccccccccccca
+.addddddddddddda
+.addddddddddddda
+.adcdcdcdcdcdcda
+.addddddddddddda
+.addddddddddddda
+..aaaaaaaaaaaaa.

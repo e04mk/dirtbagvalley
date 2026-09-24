@@ -1,0 +1,178 @@
+// One-off helper: draws the people with the cut-out generator and writes them as .px text sprites
+// in art/sprites/. The .px files are the source after that; rerunning this OVERWRITES hand edits.
+// Usage: npx tsx tools/art/gen-people.ts
+import { writeFileSync } from 'node:fs';
+import { Layer, outlinedPart } from './layer';
+import { drawPerson, headPosition, type Look } from './people/person';
+import { drawHuddle } from './people/huddle';
+import { IDLE, WALK, RUN, JUMP, CLIMB } from './people/poses';
+import { formatPx } from './px';
+import { palette } from './palette';
+
+// One letter per colour, so the .px files are easy to read and touch up.
+const LEGEND: Record<string, string> = {
+  '#000000': 'k', '#FFCC99': 's', '#CC3333': 'r', '#990000': 'p', '#6699CC': 'j', '#CC6633': 'o',
+  '#663300': 'b', '#996633': 'h', '#339933': 'g', '#006633': 'G', '#FFFFFF': 'w', '#CC9966': 'e',
+  '#993333': 'm', '#FFCC33': 'y', '#00CCCC': 'c', '#FFCC00': 't',
+};
+
+// The climber's frames start at canvas row 5 (42 px tall); tall people need the whole canvas.
+const CLIMBER_FRAME_TOP = 5;
+
+const CLIMBER_CLOTHES = {
+  skin: '#FFCC99', top: '#CC3333', plaid: '#990000', pants: '#6699CC', patch: '#CC6633', shoes: '#663300',
+  hair: '#996633', hat: { kind: 'beanie', colour: '#339933', band: '#006633' }, chalkBag: true, rope: true,
+} as const;
+
+const CLIMBER_MAN: Look = { ...CLIMBER_CLOTHES, hat: { ...CLIMBER_CLOTHES.hat }, hairStyle: 'short', beard: '#663300' };
+const CLIMBER_WOMAN: Look = { ...CLIMBER_CLOTHES, hat: { ...CLIMBER_CLOTHES.hat }, hairStyle: 'braid' };
+
+function writeClimber(id: string, look: Look, description: string): void {
+  const poses = [...IDLE, ...WALK, ...RUN, ...JUMP, ...CLIMB];
+  const frames = poses.map((pose) => drawPerson(look, pose, CLIMBER_FRAME_TOP));
+  const anims = {
+    idle: { fps: 2, frames: [0, 1] },
+    walk: { fps: 9, frames: [2, 3, 4, 5, 6, 7] },
+    run: { fps: 14, frames: [8, 9, 10, 11, 12, 13] },
+    jump: { fps: 8, frames: [14, 15, 16, 17] },
+    jump_crouch: { fps: 1, frames: [14] },
+    jump_rise: { fps: 1, frames: [15] },
+    jump_tuck: { fps: 1, frames: [16] },
+    jump_fall: { fps: 1, frames: [17] },
+    climb: { fps: 6, frames: [18, 19, 20, 21] },
+  };
+  const comments = [
+    `${id}: ${description}. Faces right; the bottom row is the shoe soles (foot anchor, bottom centre).`,
+    'Frames: 0-1 idle, 2-7 walk, 8-13 run, 14-17 jump (crouch, rise, tuck, fall), 18-21 climb.',
+    'Started by tools/art/gen-people.ts; hand edits welcome (rerunning that script overwrites them).',
+  ];
+  writeFileSync(`art/sprites/${id}.px`, formatPx(frames, LEGEND, anims, comments, palette().colors));
+  console.log(`wrote art/sprites/${id}.px (${frames.length} frames)`);
+}
+
+const LASSE: Look = {
+  skin: '#FFCC99', top: '#CCCC99', yoke: '#996633', pants: '#3366CC', shoes: '#663300', hair: '#FFFF99', hairStyle: 'short',
+  hat: { kind: 'beanie', colour: '#0066CC', band: '#FFCC00' }, beard: '#FFFF99',
+};
+
+// A fat American tourist: Hawaiian shirt, shorts with white socks, cap, camcorder, fanny pack.
+const TOURIST_US: Look = {
+  body: 'fat', skin: '#FFCC99', cheeks: true, top: '#33CCCC', flowers: ['#FFFF66', '#FF6633', '#FFFFFF'], shortSleeves: true,
+  pants: '#CCCC99', shorts: true, socks: true, shoes: '#FFFFFF', hat: { kind: 'cap', colour: '#CC0000' },
+  hairStyle: 'bald', hair: '#996633', camcorder: true, fannyPack: '#FF3399', seed: 7,
+};
+
+// A tall thin German tourist: bucket hat, glasses, fleece, shorts, socks in sandals, backpack, map.
+const TOURIST_DE: Look = {
+  body: 'tall', skin: '#FFCCCC', top: '#009966', zip: '#006633', pants: '#996633', shorts: true, socks: true, sandals: true,
+  shoes: '#663300', hat: { kind: 'bucket', colour: '#CCCC99' }, glasses: true, hair: '#CCCC99', hairStyle: 'short',
+  backpack: { colour: '#CC6633', flap: '#993300' }, map: true,
+};
+
+// His wife: perm, pink visor, pink top with a white yoke, white slacks, turquoise fanny pack.
+const TOURIST_US_WIFE: Look = {
+  body: 'fat', skin: '#FFCC99', cheeks: true, top: '#FF99CC', yoke: '#FFFFFF', pants: '#FFFFFF', shoes: '#FFFFFF',
+  hairStyle: 'perm', hair: '#CC9933', hat: { kind: 'visor', colour: '#FF3399' }, fannyPack: '#33CCCC',
+};
+
+/** A supermarket cart piled with groceries: wire basket, handle, wheels. Handle on the left. */
+function shoppingCart(): Layer {
+  const cart = new Layer(24, 22);
+  cart.blit(outlinedPart(24, 22, (part) => {
+    part.rect(2, 3, 3, 12, '#CC0000'); // cereal box
+    part.rect(6, 1, 5, 14, '#FFCC00'); // a 24-pack standing on end
+    part.rect(12, 4, 7, 11, '#CC9966'); // paper grocery bag
+    part.rect(13, 2, 2, 2, '#339900'); // celery out of the bag
+  }), 0, 0);
+  // The wire basket: grey frame and grid over the bottom of the load.
+  cart.rect(1, 9, 21, 1, '#888888');
+  cart.rect(2, 16, 19, 1, '#888888');
+  for (let x = 2; x < 22; x += 3) cart.rect(x, 10, 1, 6, '#888888');
+  cart.line(1, 9, 3, 16, '#888888');
+  cart.line(22, 9, 20, 16, '#888888');
+  cart.rect(0, 6, 1, 4, '#888888'); // the handle
+  cart.rect(0, 6, 3, 1, '#CC0000');
+  cart.rect(3, 17, 17, 1, '#888888'); // the bottom rack
+  for (const x of [3, 18]) cart.rect(x, 20, 2, 2, '#000000'); // wheels
+  cart.line(4, 17, 4, 19, '#888888');
+  cart.line(19, 17, 19, 19, '#888888');
+  return cart;
+}
+
+/** The tourist couple with their shopping cart, a single 56×42 prop with a 2-frame idle. */
+function writeCartCouple(): void {
+  const husband: Look = { ...TOURIST_US, camcorder: false };
+  const frames = IDLE.map((pose, index) => {
+    const frame = new Layer(56, 42);
+    // She stands behind the cart, facing him; he pushes from the left.
+    frame.blit(drawPerson(TOURIST_US_WIFE, IDLE[1 - index], CLIMBER_FRAME_TOP), 32, 0, true);
+    frame.blit(shoppingCart(), 20, 20);
+    frame.blit(drawPerson(husband, pose, CLIMBER_FRAME_TOP), 0, 0);
+    return frame;
+  });
+  const comments = [
+    'npc_tourist_cart: the American couple with a loaded shopping cart (Village Store, screen 0).',
+    'One prop, feet on the bottom row. Frames 0-1 idle. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync('art/sprites/npc_tourist_cart.px', formatPx(frames, LEGEND, { idle: { fps: 2, frames: [0, 1] } }, comments, palette().colors));
+  console.log('wrote art/sprites/npc_tourist_cart.px (2 frames)');
+}
+
+/**
+ * The headlamp overlay: one frame for each climber frame (both variants share the body), with just
+ * the elastic band, the lamp on the forehead and the flat battery at the back. The engine draws it
+ * over the climber in the evening and at night.
+ */
+function writeHeadlampOverlay(): void {
+  const poses = [...IDLE, ...WALK, ...RUN, ...JUMP, ...CLIMB];
+  const frames = poses.map((pose) => {
+    const frame = drawPerson(CLIMBER_MAN, pose, CLIMBER_FRAME_TOP);
+    const overlay = new Layer(frame.width, frame.height);
+    const { left, top } = headPosition(CLIMBER_MAN, pose, CLIMBER_FRAME_TOP);
+    overlay.rect(left, top + 1, 8, 1, '#333333'); // the elastic band over the beanie
+    overlay.rect(left + 8, top, 3, 4, '#000000'); // lamp housing
+    overlay.rect(left + 8, top + 1, 1, 2, '#888888');
+    overlay.rect(left + 9, top + 1, 1, 2, '#FFFF66'); // the lit lens (stays bright at night)
+    overlay.rect(left - 2, top + 1, 3, 4, '#000000'); // the flat 4.5 V battery at the back
+    overlay.rect(left - 1, top + 2, 1, 2, '#CC6633');
+    return overlay;
+  });
+  const comments = [
+    'climber_headlamp: overlay for climber_m and climber_f, frame for frame (same size, same frame numbers).',
+    'Only the band, the lamp and the battery; everything else is transparent. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync('art/sprites/climber_headlamp.px', formatPx(frames, LEGEND, {}, comments, palette().colors));
+  console.log(`wrote art/sprites/climber_headlamp.px (${frames.length} frames)`);
+}
+
+/** Benighted on the slab: the climber huddled on a ledge, 2 frames (still, shivering). */
+function writeBenighted(): void {
+  const frames = [drawHuddle(false), drawHuddle(true)];
+  const comments = [
+    'fx_benighted: the climber huddled on a granite ledge at night, headlamp on. Shown on the benighted event.',
+    'Frames: 0 still, 1 shivering. The ledge is the bottom 6 rows. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync('art/sprites/fx_benighted.px', formatPx(frames, LEGEND, { shiver: { fps: 5, frames: [0, 1, 0, 0, 1, 1] } }, comments, palette().colors));
+  console.log('wrote art/sprites/fx_benighted.px (2 frames)');
+}
+
+/** NPCs get idle (2 frames) and walk (6 frames). */
+function writeNpc(id: string, look: Look, frameTop: number, description: string): void {
+  const frames = [...IDLE, ...WALK].map((pose) => drawPerson(look, pose, frameTop));
+  const anims = { idle: { fps: 2, frames: [0, 1] }, walk: { fps: 8, frames: [2, 3, 4, 5, 6, 7] } };
+  const comments = [
+    `${id}: ${description}. Faces right; the bottom row is the shoe soles (foot anchor, bottom centre).`,
+    'Frames: 0-1 idle, 2-7 walk. Started by tools/art/gen-people.ts; rerunning it overwrites hand edits.',
+  ];
+  writeFileSync(`art/sprites/${id}.px`, formatPx(frames, LEGEND, anims, comments, palette().colors));
+  console.log(`wrote art/sprites/${id}.px (${frames.length} frames)`);
+}
+
+writeNpc('npc_lasse', LASSE, CLIMBER_FRAME_TOP, 'Lasse from Göteborg: blond beard, blue and yellow beanie, sweater with a yoke');
+writeNpc('npc_tourist_us', TOURIST_US, CLIMBER_FRAME_TOP, 'American tourist: Hawaiian shirt, camcorder, fanny pack, socks');
+writeNpc('npc_tourist_de', TOURIST_DE, 0, 'German tourist: bucket hat, glasses, socks in sandals, backpack, map');
+writeCartCouple();
+writeHeadlampOverlay();
+writeBenighted();
+writeClimber('climber_m', CLIMBER_MAN, 'the climber, man: beard, beanie, flannel, patched jeans, chalk bag, rope');
+writeClimber('climber_f', CLIMBER_WOMAN, 'the climber, woman: braid, beanie, flannel, patched jeans, chalk bag, rope');

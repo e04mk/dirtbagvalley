@@ -1,0 +1,26 @@
+# icon_water_jug: the water jug in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #3366CC
+  c #CCFFFF
+  d #FFFFFF
+  e #6699CC
+frame 0
+................
+......aaaa......
+.....abbbba.....
+...aaabbbbaaa...
+..acccccccccca..
+..acccccccddca..
+..acccccccddca..
+..acccccccccca..
+..aceeeeeeeeca..
+..aceeeeeeeeca..
+..aceeeeeeeeca..
+..aceeeeeeeeca..
+..aceeeeeeeeca..
+..acccccccccca..
+...aaaaaaaaaa...
+................

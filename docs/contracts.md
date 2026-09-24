@@ -77,7 +77,9 @@ Strings   Record<string, string>   // all UI text
 `window.__dv` exists in dev builds and in e2e builds:
 ```ts
 { seed(n), state(): GameState, act(a: Action), goto(locationId), give(itemId, n?), setStat(k, v),
-  press(key), screenshotReady(): Promise<void>, skipChase(success: boolean) }
+  press(key, holdMs?): Promise<void>, screenshotReady(): Promise<void>, skipChase(success: boolean),
+  paletteReport() /* off-palette pixel count */, view() /* what is on screen, incl. climber x */,
+  keys /* the game's key map */ }
 ```
 
 ## 6. High score
@@ -129,3 +131,264 @@ type Effect = { money?: number; hunger?: number; warmth?: number; hangover?: num
   setFlag?: string; clearFlag?: string; event?: string };   // event: a named sim event (e.g. 'chase_bear')
 ```
 Money is stored in **cents** (`350` = $3.50) to avoid rounding errors.
+
+## 8. Sim API as built in M0 (accepted from systems)
+
+`src/sim/types.ts` is the source of truth; this is the summary.
+
+**GameState:** `{ seed, rng, player: {name, gender}, day, phase, stats /* money in cents */, items:
+Record<itemId, count>, flags, location, tally /* counters for the end-screen story */, collapses,
+fines, climb: {wallId, multiplier, pitchesClimbed, summited}, over }`.
+
+**Action** (M0 set): `wait`, `sleep`, `travel {to}`, `effect {effect, cost?}` (runs a data `Effect` from a
+hotspot; `cost` is the `HotspotAction.cost`: money is charged first and the action is rejected with
+`'no_money'` if you can't afford it, and `cost.phase` passes after the effect), `chase_result`, `crux_result`, and `debug_set_stat`, `debug_give`, `debug_goto` (used only by
+`window.__dv`, so debug changes also go through `apply`).
+
+**SimEvent** (tagged on `type`): `phase_advanced`, `day_started`, `stat_changed`, `item_gained`,
+`item_lost`, `flag_set`, `flag_cleared`, `named` (from `Effect.event`), `moved`, `night_cold`,
+`collapsed`, `chase_start`, `crux_start`, `dialogue`, `rejected`, `run_over`.
+
+**EndCause:** `'summit' | 'snow' | 'evicted' | 'clinic'`.
+
+**Effect order:** stat and item changes apply first, then `phases` passes time, so the night sees the
+new stats. Taking more of an item than you have takes all of it; money stops at 0.
+
+**Item ids the sim relies on:** `climbing_shoes`, `chalk_bag`, `beanie` (the start kit), plus
+`sleeping_bag` and `tent` (shelter). Content must use these exact ids.
+
+**Swedish name lists** are player-facing text and move to `src/data/names.ts` (content) in M1; they
+sit in `src/sim/names.ts` for M0 only.
+
+## 9. Data conventions from M0 (accepted from content)
+
+`src/data/schema.ts` is the source of truth; these are now part of the contract.
+- **`Npc.places?: {location, x, when?}[]`** says where an NPC stands (Lasse: `camp4`, x 470).
+- **`DialogueNode.say?: string`** is the one voiced exclamation that opens a conversation (TASK 3.13).
+- **Look text** is a one-node dialogue with id `look_<hotspotId>` and speaker `'player'`. The engine
+  shows looks with the same dialogue runner as conversations.
+- **`PartnerDef { unlock: Condition, demand, quirk }`** and **`Requirement { label, item?, count?, partner? }`**.
+- **Daily flags:** any flag whose name starts with `today_` is cleared by the sim at dawn, which makes a
+  deed once-per-day without extra fields. Other flags last the whole run.
+- **`Location.props?: { gfx: GfxId, x, y, anim?: string }[]`** is animated scenery drawn from data (so no
+  scene has a location-specific `if`). `x` is location-wide and `x, y` is the sprite's top-left corner.
+  First use: Camp 4's fire, `{ gfx: 'fx_campfire', x: 183, y: 137, anim: 'burn' }`.
+- **Hotspot `x, y`** is the top-left corner (sprites still anchor at the foot, see section 3).
+- **Money:** money paid goes in `cost.money`, money received in `effect.money`.
+- **Score visibility:** every effect lists both `dirtbag` and `karma`, even when one is 0.
+- **Dialogue:** it always starts at node `'start'`; `next: 'end'` closes it. Speaker `'player'` uses
+  voice `player_m` or `player_f` by gender (`playerVoiceId(gender)` in `src/data/voices.ts`).
+
+**Font glyph set (from qa).** The 6×8 font covers printable ASCII, `åäöÅÄÖ` and the arrows
+`←→↑↓▲`. Nothing else (no `¢`, no curly quotes): the data test rejects text with missing glyphs.
+
+**String keys (from qa).** Keys in `src/data/strings.ts` are `snake_case` (`money_format`,
+`hint_walk`, `loc_camp4`). `tests/strings-used.test.ts` checks that every key the engine looks up exists.
+
+## 10. Additions from engine and systems (M0)
+
+**File formats (artist → engine), as built:**
+- `art/palette.json`: `colors[256]` (hex, Mac system order); `night` and optional `nightByLocation` map a
+  palette index to a palette index; `cycle` is a list of `{name, indices, speedMs}`.
+- `font.json`: `{cellW, cellH, columns, chars}`.
+- Manifest `anims`: `{ <name>: { frames: number[], fps } }`.
+
+**Debug hook extras:** `paletteReport()`, `view()`, `keys` and `press(key, holdMs?)` are now listed in
+section 5. QA's tests depend on them, so don't change them without a contract update.
+
+**Sim additions** (added to section 8):
+- Action `walk {to}`: walking off a screen edge into a neighbouring location. It costs no time and
+  emits only `moved`. `travel` (the map) costs time.
+- `GameState.camp` (starts `'camp4'`) and `campLocation(state)`, so the camp strip follows the player
+  when they are evicted.
+
+**E2E runs** start the dev server with HMR off; `DV_PORT` picks the port, so parallel runs don't
+fight over 5173.
+
+**Decided for M1 (multi-area rule, TASK.md 11.1):** EndCause `'snow'` is renamed `'season_end'`; the
+area data supplies the ending text (in Yosemite: the first snow). Systems, engine, content and qa change
+it together in M1. The start location, season length, start money and currency, and the start kit move
+to area data in M1; the campsite limit, nightly fee and threat list in M2; `climb.wallId` becomes
+`goalRouteId` in M3. Balance numbers stay in `src/sim/tuning.ts`.
+
+## 11. M1 decisions (lead)
+
+M1 is the vertical slice (TASK.md section 8): **Camp 4, Swan Slab and Yosemite Village** (the Village
+Store with its recycling point, and Degnan's with the dumpster behind it). These settle the interfaces
+so the five agents can work in parallel. Propose changes to the lead.
+
+**Area data (TASK.md 11.1).** `src/data/area.ts` exports one `Area` (Yosemite), and the sim reads its
+start and season from it instead of `tuning.ts`:
+```ts
+Area { id: 'yosemite', name, startLocation: 'camp4', campLocation: 'camp4', startDate: '1994-09-01',
+       seasonDays: 30, seasonEnd: { cause: 'season_end', textId /* a strings key, e.g. 'end_snow' */ },
+       startMoney: 350, currency: { symbol: '$', format: 'money_format' }, startKit: string[] }
+```
+`EndCause 'snow'` becomes `'season_end'` in this milestone (everyone updates together). The Swedish
+name lists move to `src/data/names.ts`.
+
+**New Effect fields.**
+- `chance?: { p: number; effect: Effect }[]`: each entry is rolled on its own with the seeded RNG
+  (`p` is 0–1), and on success its `effect` runs. It is how dives, booty and random raids are written.
+- `event: 'chase_<threat>'` (for example `'chase_bear'`) makes the sim emit
+  `chase_start { threat, difficulty, length }`. The difficulty and length come from `src/data/threats.ts`.
+
+**New Actions.**
+- `use_item { item }`: eat, drink or use something from the pack (food: `-hunger` by its calories;
+  items with `warmth` give warmth).
+- `buy { store, item }`: charges the price from `Store.stock` and gives the item. It is rejected with
+  `'no_money'` or `'closed'` (store hours).
+- `sell { store, item, n }`: for can returns. `Store.buys?: {itemId, price}[]` lists what a store takes
+  back (the Village Store: `empty_can` at 5¢).
+- `climb_crag { crag }`: costs `Crag.phaseCost` and is rejected if `Crag.needs` are not met. Skill
+  gain = `(skillCap − skill) × cragGainRate` (a `tuning.ts` value); the gain is 0 once skill ≥ cap. Booty
+  is a roll against `bootyChance`. Hunger and hangover lower the gain.
+
+**Chases.** `ChaseParams { threat: 'bear'|'ranger'|'coyote', difficulty: 0–1, length /* px of running */ }`.
+The engine runs the chase scene and answers with `chase_result { success, quality }`. The sim decides
+the outcome from `src/data/threats.ts` (for the bear, failure means all carried food is lost). M1 has
+only the bear, set off by dumpster diving at dusk and night.
+
+**Crags.** `Crag.needs` uses `Requirement` (section 9). M1 has only Swan Slab (cap 20).
+
+**Map.** The `M` key opens a simple map listing the locations you can reach (M1: `camp4`,
+`swan_slab`, `yosemite_village`). Picking one sends `travel`, which costs one phase.
+`Location.mapName` and `Location.mapX, mapY` place it on the map drawing.
+
+**End of run and high score.** When `run_over` is emitted, the engine shows the end screen: a
+newspaper clipping or a postcard, with its text from `src/data/endings.ts` (one per `EndCause`), then
+`score(state)` with its `story` lines, then initials entry into the high-score table (section 6).
+
+**Barks.** In M1 they are text only (speech bubbles, with the cooldowns from TASK.md 3.13). Voice files
+come in M4, but `say` must still be filled in.
+
+**Night sprites.** The engine builds night copies of sprite textures at load, using `palette.json`
+`night`. The artist doesn't draw separate night sprites.
+
+**Crags have a location.** `Crag.locationId` is required. `climb_crag` is rejected with `'not_here'`
+unless the player is at that location, so the sim, not the engine, enforces where you can climb (the
+balance bot doesn't go through the engine).
+
+## 12. Sim API additions in M1 (accepted from systems)
+
+`src/sim/types.ts` is the source of truth. All data reads in the sim go through `src/sim/lookup.ts`.
+
+**Actions** and their rejection reasons:
+| Action | Rejected with |
+|---|---|
+| `use_item {item}` (food and booze only) | `'cant_use'` |
+| `buy {store, item}` | `'no_money'`, `'closed'`, `'not_here'`, `'not_sold'` |
+| `sell {store, item, n}` (at most what you carry) | `'not_wanted'` |
+| `climb_crag {crag, effect?}` (`effect` is a hotspot bonus after the send) | `'missing_gear'`, `'not_here'` |
+| `stash {item?}` / `unstash {item?}` (the bear box, at camp only) | |
+| any action while a chase is pending | `'in_chase'` |
+
+**GameState** gains `chase` (the pending chase) and `bearBox`. Food you carry in camp counts as
+left out, and night raids hit it; food in the bear box is safe.
+
+**Events** gain `chase_over`, `climbed`, `stashed`, `unstashed`, `raid {by, item, n}`.
+
+**availableActions(state, {location, hotspotId})** returns ready-to-send Actions:
+- An effect with its cost, for plain hotspot actions.
+- `climb_crag`, for `HotspotAction.crag`.
+- One `buy` per stock line, for `HotspotAction.store` with verb `'buy'`. With any other verb, a `sell`
+  option for each item the store buys back that you carry.
+- A dialogue-only option, sent as `{type:'effect', effect:{}}` with `ActionOption.dialogue` set.
+
+`ActionOption` also carries `verb`. A test checks that every option offered as enabled is accepted by
+`apply`.
+
+**Data shapes the sim relies on:** `HotspotAction.store` and `HotspotAction.crag`, `Crag.booty`,
+`Store.buys`, and `Threat { escapeEffect, caughtEffect, caughtLosesFood }`. For a crag action, the time
+comes from `Crag.phaseCost`, not `cost.phase`. Score story ids are tally ids; their text is in
+`strings.ts` under `story_<id>`.
+
+**Rules as built (first pass; qa tunes):**
+- A night costs `30 − the warmth of the gear you own`, at least 3.
+- Crag gain is `(cap − skill) × 0.25`, and at least 1 while you're below the cap. Above hunger 50 it is
+  reduced, down to half at hunger 100, and each hangover level takes off another 25%.
+- **Night raids:** a night in camp that ends with food left out can be raided: chipmunks eat one item
+  (50%), and a bear takes all of it (15%). Both chances are in `tuning.ts`. Each raid emits
+  `raid {by, item, n}`, so the engine can animate it in the camp strip.
+
+## 13. Data additions in M1 (accepted from content)
+
+`src/data/schema.ts` is the source of truth.
+- **`HotspotAction.store?: StoreId`** opens a buy/sell menu. **`HotspotAction.crag?: CragId`** sends
+  `climb_crag`, and then `effect` adds a bonus after the send.
+- **`Crag.booty?: ItemId[]`** is what a booty roll can find.
+- **`Prop.when?: Condition`** shows a prop only when the condition holds (the intro raven moves this way).
+- **`Area.introDialogue?: DialogueId`** runs when a new run starts (Yosemite: `'intro_wake'`). `newRun`
+  copies it to `state.introDialogue` (or `null`), and the engine opens that dialogue at the start.
+- **`Effect.tally?: string`** adds 1 to a story counter for the end screen. Its label is `story_<id>` in the
+  strings.
+- **`Item.leftover?: ItemId`**: using the item gives you this one (a beer leaves an `empty_can`).
+- **`Threat { texts, escapeEffect, caughtEffect, caughtLosesFood }`** and
+  **`Ending { style: 'clipping'|'postcard', paper, headlineId, textId, captionId?, addressId? }`**, one
+  ending per EndCause. `captionId` is the clipping's photo caption and `addressId` the postcard's address.
+  `Store` has a `name`.
+- **Area text** lives in `src/data/yosemiteText.ts` (location names, map title, help goal, causes, endings,
+  story labels). `strings.ts` holds only generic UI text and merges the area text in, so the engine
+  still looks everything up in one place.
+- **Camp strip hotspots** are in `src/data/campStrip.ts` (tent, fire, bear box, snack bag, gear pile).
+  A hotspot action can name a plain sim action with **`simAction?: 'stash' | 'unstash' | 'sleep'`**,
+  or a screen the engine opens with **`opens?: 'pack'`**. These are kept apart so data never asks the sim
+  to open a screen.
+- `availableActions` accepts `location: 'camp_strip'` for the strip hotspots. A `simAction` becomes its
+  Action, disabled with a reason when it isn't possible. An `opens: 'pack'` comes back as a no-op option
+  with **`ActionOption.opens: 'pack'`**, which the engine acts on.
+- `Crag.booty`: a booty roll picks one of the listed items at random. Selling at a store sells everything
+  of that item you carry.
+- **Automatic tally ids:** `eaten_<item>`, `drunk_<item>`, `sold_<item>`, `sends_<crag>`, `booty_found`,
+  `escaped_<threat>`, `caught_by_<threat>`, `raided_by_<raider>`, `cents_spent`. Data tallies
+  (`Effect.tally`) add their own ids. Every id needs a `story_<id>` string.
+
+**Dropping food in a chase.** No separate action: the engine reports it in the result,
+`chase_result { success, quality, droppedFood?: number /* food items dropped with F, default 0 */ }`. The
+sim removes that many food items (cheapest by `Item.value` first). If the engine reports "caught", each
+dropped item rolls `droppedFoodDistractChance` (0.35); one hit and the threat stops for the food, so it
+counts as an escape (`chase_over.distracted: true`). The engine's success always stands; food can only
+improve it. Tally id: `food_dropped`.
+
+**Tuning overrides (for the balance bot).** `newRun(seed, overrides?: Partial<Tuning>)`. The overrides are
+stored in `GameState.tuning`, so a run stays pure, serialisable and replayable, and every rule reads its
+numbers through `tune(state)`. `statRanges`, `phasesPerDay` and `dailyFlagPrefix` can't be overridden.
+The game itself never passes overrides.
+
+**Karma cools ranger heat.** Each morning heat drops by `heatDropPerDay` (5), plus 1 for every
+`karmaPerExtraHeatDrop` (17) karma, with at most `maxKarmaHeatDrop` (1) extra. All three are in `tuning.ts`.
+This is how "karma makes the rangers go easier" (TASK.md 3.2) works in the sim.
+
+**Unpaid nights count as squatting.** `Area.campsite?: { settledFlag: string; unsettledNight: Effect }`. A night
+spent at the area's camp without `settledFlag` set applies `unsettledNight` (Yosemite: `settledFlag
+'today_camp4_settled'`, `unsettledNight { heat: 8, dirtbag: 3, tally: 'nights_squatted' }`). The sim checks the
+flag when the night ends, **before** the dawn reset clears `today_` flags. Both paying and the deliberate squat action set the
+flag (the squat applies its own cost), so a night is never charged twice.
+
+**Text limits per box.** The 52 × 4 rule is for dialogue boxes and the status bar. End-screen texts
+(`endings.ts` headlines and bodies) are checked against their own boxes instead. The artist's
+`end-screens.json` gives each box's width in characters and height in lines (postcard and clipping); the
+engine reflows the text into them, a blank line forces a break, and the data test checks the reflowed text
+against those limits.
+
+**Crags are daylight-only.** `Crag.hours?: Phase[]` (Swan Slab: morning and afternoon). `climb_crag`
+outside those hours is rejected with `'closed'`. Crags that need a headlamp (Royal Arches in M2) may add
+evening once you own one.
+
+## 14. After the M1 play-test (lead, from the human's feedback)
+
+**Headlamp.** A new item `headlamp` (gear, sold at the Village Store; the Mountain Shop joins in M2). Owning
+one lets you climb any crag in the dark phases too (evening and night), so `Crag.hours` only limits players
+without a headlamp.
+
+**Climbing in the dark without a headlamp.** Outside a crag's hours, the climb isn't just refused: the menu
+offers it as a risky option (`climb_crag { crag, inDark: true }`, label from content, shown with a warning).
+It succeeds as a normal send, but with `darkClimbBenightedChance` (tuning, start at 0.5) you are
+**benighted**: stuck on the rock until morning, which costs `benightedWarmthLoss` (start at 60) warmth and
+all phases until morning. If that takes warmth to 0, the run ends in the clinic (hypothermia). Emits
+`benighted` so the engine can show it. Tally ids `dark_sends` and `benighted`. The rejection `'closed'`
+only applies to NPC stores now; for crags it becomes this option.
+
+**Discoverability.** In the world view the status bar always includes `[M] MAP` among its hints (it may
+drop the least important hint to make room), and walking into a screen edge with no exit flashes a hint
+to use the map.

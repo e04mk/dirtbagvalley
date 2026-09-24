@@ -5,6 +5,9 @@ import type { GameState, SimEvent, StatName } from './types';
 import { changeStat } from './stats';
 import { giveItem, takeItem, hasItem } from './inventory';
 import { passPhases } from './time';
+import { random } from './rng';
+import { addTally } from './tally';
+import { chaseEventPrefix, startChase } from './chaseStart';
 
 export type Phase = 'morning' | 'afternoon' | 'evening' | 'night';
 
@@ -36,8 +39,13 @@ export type Effect = {
   phases?: number;          // time passes
   setFlag?: string;
   clearFlag?: string;
-  event?: string;           // a named sim event, e.g. 'chase_bear'
+  event?: string;           // a named sim event; 'chase_<threat>' starts a chase
+  chance?: ChanceEffect[];  // each entry is rolled on its own
+  tally?: string;           // adds 1 to an end-screen counter, e.g. 'dumpster_dives'
 };
+
+// A random extra: with probability `p` (0 to 1) its `effect` runs too.
+export type ChanceEffect = { p: number; effect: Effect };
 
 // A missing condition always holds, so data can leave `when` out.
 export function checkCondition(state: GameState, condition: Condition | undefined): boolean {
@@ -77,8 +85,17 @@ export function applyEffect(draft: GameState, effect: Effect, events: SimEvent[]
     delete draft.flags[effect.clearFlag];
     events.push({ type: 'flag_cleared', flag: effect.clearFlag });
   }
+  if (effect.tally !== undefined) addTally(draft, effect.tally, 1);
+  // Each chance entry is rolled on its own, in order, with the seeded RNG.
+  for (const entry of effect.chance ?? []) {
+    if (random(draft) < entry.p) applyEffect(draft, entry.effect, events);
+  }
   if (effect.event !== undefined) {
-    events.push({ type: 'named', name: effect.event });
+    if (effect.event.startsWith(chaseEventPrefix)) {
+      startChase(draft, effect.event.slice(chaseEventPrefix.length), events);
+    } else {
+      events.push({ type: 'named', name: effect.event });
+    }
   }
   // Time passes last, so the night that follows sees the new stats.
   if (effect.phases !== undefined && effect.phases > 0) {

@@ -5,17 +5,20 @@ import type { Action, EndCause, GameState, SimEvent } from './types';
 import { rngStateFromSeed, chance, pick } from './rng';
 import { runAction } from './actions';
 import { checkBody } from './time';
-import { swedishNamesFemale, swedishNamesMale } from './names';
-import * as tuning from './tuning';
+import { currentArea, swedishNamesFemale, swedishNamesMale } from './lookup';
+import { tune, type TuningOverrides } from './tuning';
 
-export { availableActions } from './actions';
+export { availableActions } from './hotspots';
 export { score } from './score';
 export { checkCondition } from './effects';
 export type * from './types';
-export type { Condition, Effect, Phase } from './effects';
+export type { ChanceEffect, Condition, Effect, Phase } from './effects';
 
-// A fresh run: 1 September, morning, in Camp 4 with $3.50 and the start kit.
-export function newRun(seed: number): GameState {
+// A fresh run: the area's first morning, start location, money and kit (Yosemite: Camp 4, $3.50).
+// `tuning` overrides balance numbers for this run only (used by the balance bot).
+export function newRun(seed: number, tuningOverrides: TuningOverrides = {}): GameState {
+  const area = currentArea();
+  const tuning = tune({ tuning: tuningOverrides });
   const state: GameState = {
     seed,
     rng: rngStateFromSeed(seed),
@@ -23,7 +26,7 @@ export function newRun(seed: number): GameState {
     day: 1,
     phase: 'morning',
     stats: {
-      money: tuning.startMoney,
+      money: area.startMoney,
       skill: tuning.startSkill,
       hunger: tuning.startHunger,
       warmth: tuning.startWarmth,
@@ -33,18 +36,23 @@ export function newRun(seed: number): GameState {
       karma: 0,
     },
     items: {},
+    bearBox: {},
     flags: {},
-    location: tuning.startLocation,
+    location: area.startLocation,
+    camp: area.campLocation,
+    introDialogue: area.introDialogue ?? null,
     tally: {},
     collapses: 0,
     fines: 0,
     climb: { wallId: null, multiplier: 0, pitchesClimbed: 0, summited: false },
+    chase: null,
     over: null,
+    tuning: { ...tuningOverrides },
   };
   // Gender and name come from the seeded RNG, so a seed always gives the same climber.
   state.player.gender = chance(state, 0.5) ? 'f' : 'm';
   state.player.name = pick(state, state.player.gender === 'f' ? swedishNamesFemale : swedishNamesMale);
-  for (const kit of tuning.startKit) state.items[kit.item] = kit.n;
+  for (const itemId of area.startKit) state.items[itemId] = (state.items[itemId] ?? 0) + 1;
   return state;
 }
 
@@ -60,6 +68,11 @@ export function apply(state: GameState, action: Action): { state: GameState; eve
   runAction(draft, action, events);
   checkBody(draft, events);
   return { state: draft, events };
+}
+
+// Where the player's camp is now: the area's campsite until you are evicted from it (M2).
+export function campLocation(state: GameState): string {
+  return state.camp;
 }
 
 export function isOver(state: GameState): EndCause | null {

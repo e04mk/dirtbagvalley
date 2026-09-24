@@ -5,3 +5,5 @@ playwright-report/
 .vite/
 .venv/
 art/voices/
+art/contact-sheet*.png
+art/mockup-*.png

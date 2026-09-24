@@ -1,5 +1,5 @@
-// Swedish first names for the random player. Kept here for M0 so newRun works without src/data;
-// proposed to move to src/data/names.ts once content owns it.
+// Swedish first names for the random player, one list per gender.
+// Moved here from src/sim/names.ts in M1, because names are player-facing text.
 
 export const swedishNamesMale = [
   'Anders', 'Björn', 'Erik', 'Fredrik', 'Gustav', 'Johan', 'Lars', 'Magnus', 'Mats', 'Nils',

@@ -15,6 +15,9 @@ export type GameData = {
   walls: Row[];
   stores: Row[];
   voices: Row[];
+  areas: Row[];
+  threats: Row[];
+  endings: Row[];
   strings: Record<string, string>;
   fileNames: string[];
 };
@@ -32,6 +35,7 @@ function isRow(value: unknown): value is Row {
 // A record kind is recognised by fields that only that kind has (see docs/contracts.md section 2).
 function kindOf(row: Row): keyof GameData | null {
   if (typeof row.id !== 'string') return null;
+  if ('seasonDays' in row && 'startLocation' in row) return 'areas';
   if ('screens' in row && 'exits' in row) return 'locations';
   if ('barks' in row && 'voice' in row) return 'npcs';
   if ('hearRange' in row) return 'animals';
@@ -41,6 +45,8 @@ function kindOf(row: Row): keyof GameData | null {
   if ('stock' in row && 'locationId' in row) return 'stores';
   if ('piper' in row) return 'voices';
   if ('kind' in row && 'weight' in row) return 'items';
+  if ('difficulty' in row && 'length' in row) return 'threats';
+  if ('cause' in row && ('textId' in row || 'text' in row || 'headline' in row)) return 'endings';
   return null;
 }
 
@@ -62,7 +68,7 @@ function isStringTable(value: unknown): value is Record<string, string> {
 export function loadGameData(): GameData {
   const data: GameData = {
     locations: [], items: [], npcs: [], animals: [], dialogues: [],
-    crags: [], walls: [], stores: [], voices: [], strings: {}, fileNames: [],
+    crags: [], walls: [], stores: [], voices: [], areas: [], threats: [], endings: [], strings: {}, fileNames: [],
   };
   const seen = new Set<Row>();
   for (const [fileName, moduleExports] of Object.entries(modules)) {
@@ -82,4 +88,35 @@ export function loadGameData(): GameData {
     }
   }
   return data;
+}
+
+export type Found = { where: string; condition?: Row; effect?: Row };
+
+// An effect can hold more effects inside `chance`; this lists them all, nested ones included.
+function withNestedEffects(found: Found): Found[] {
+  const nested = (found.effect?.chance ?? []).flatMap((entry: Row, index: number) =>
+    withNestedEffects({ where: `${found.where} chance[${index}]`, effect: entry.effect }));
+  return [found, ...nested];
+}
+
+// Every condition and effect in the data, with a label saying where it was found.
+export function conditionsAndEffects(data: GameData): Found[] {
+  const found: Found[] = [];
+  for (const location of data.locations) {
+    for (const hotspot of location.hotspots ?? []) {
+      const where = `${location.id}/${hotspot.id}`;
+      found.push({ where, condition: hotspot.when });
+      for (const action of hotspot.actions ?? []) {
+        found.push(...withNestedEffects({ where: `${where}/${action.verb}`, condition: action.when, effect: action.effect }));
+      }
+    }
+  }
+  for (const dialogue of data.dialogues) {
+    for (const [nodeId, node] of Object.entries<Row>(dialogue.nodes)) {
+      for (const choice of node.choices ?? []) {
+        found.push(...withNestedEffects({ where: `${dialogue.id}/${nodeId}`, condition: choice.when, effect: choice.effect }));
+      }
+    }
+  }
+  return found;
 }

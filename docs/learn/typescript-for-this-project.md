@@ -25,16 +25,90 @@ C# or Java, it feels like a looser, lighter version of those.
 
 ## Where things live
 
-This section gets filled in with the real files during M0. The plan:
+```
+index.html              the web page: a black background and the game canvas
+src/main.ts             starts Phaser, scales the canvas, hooks up keyboard and palette effects
+src/sim/                THE RULES. No graphics, runs in Node too.
+  index.ts                the public API: newRun, apply, availableActions, score, isOver
+  types.ts                GameState, Action, SimEvent: the shapes everything else agrees on
+  actions.ts              what each Action does
+  effects.ts              the Condition/Effect vocabulary that src/data uses
+  time.ts, stats.ts, inventory.ts, score.ts   one topic each
+  tuning.ts               the numbers to change for balance (start money, hunger per phase...)
+  rng.ts                  the seeded random numbers (never Math.random)
+  *.test.ts               unit tests next to the code they test
+src/data/               THE CONTENT. Plain objects, the easiest place to start changing things.
+  index.ts                import everything from here: `import { locations } from '../data'`
+  schema.ts               the types that the data must match
+  locations/, npcs/, dialogues/, items.ts, voices.ts
+  strings.ts              every piece of interface text, by key (hint_walk, stat_food...)
+src/engine/             PLUMBING: things that aren't drawn themselves
+  layout.ts               screen sizes: world 320x168, status bar 320x16, camp strip 320x56
+  session.ts              holds the current GameState; the only file that calls apply()
+  eventRouter.ts          turns sim events into messages, dialogues, chases, the end screen
+  presentQueue.ts         overlays waiting their turn (a dialogue, then a chase...)
+  modal.ts                which overlay has the keyboard now, and its key hint
+  input.ts, listInput.ts  keyboard map (arrows and WASD both work); list up/down/E/Esc
+  hotspots.ts             finds the thing in front of you and what you can do with it
+  interact.ts             runs a menu option: sim action, then dialogue or store
+  people.ts               NPCs: where they stand, idle shuffling, walk-by barks
+  climber.ts, jump.ts     where the climber is and how walking and the jump arc move it
+  chaseRun.ts             the rules of the chase mini-game (no drawing, easy to test)
+  campSite.ts             the camp strip's hotspots (from src/data/campStrip.ts)
+  endLayout.ts            where text goes on the artist's end-screen drawings
+  palette.ts, macPalette.ts   loads art/palette.json (or a stand-in Mac palette)
+  screenPalette.ts        night remap, colour cycling, and the "only palette colours" check
+  nightTextures.ts        night copies of sprites, made at load
+  dither.ts               the black dithered fade for going to sleep
+  gfx.ts                  the artist's manifest, and pink placeholder boxes for missing art
+  font.ts                 the 6x8 pixel font, recoloured once per text colour
+  highScores.ts           the top-10 table in localStorage (works when storage is blocked)
+  flash.ts                short pop-up messages ("+1 TOP RAMEN")
+  viewRandom.ts           seeded random numbers for looks only (NPC idling, obstacles)
+  world.ts, worldFocus.ts, globalKeys.ts, chaseControl.ts, newRun.ts   small helpers
+  pixelScale.ts           whole-number scaling with black letterbox
+  debugHook.ts, ready.ts  window.__dv, for automated tests
+src/scenes/             PHASER SCENES, one per screen area or overlay
+  BootScene.ts            loads the art, then starts the others
+  LocationScene.ts        the world view (walked through below)
+  StatusBarScene.ts       money, stat bars, dual score, and the key-hint line
+  CampStripScene.ts       your campsite at the bottom, and the hop down into it
+  MenuScene.ts            the context menu (Look, Take, Use...)
+  DialogueScene.ts        text box with speaker, 4 lines and numbered choices
+  PackScene.ts, StoreScene.ts, MapScene.ts   the pack, a store counter, the Valley map
+  ChaseScene.ts           the side-scrolling bear chase
+  SleepScene.ts           the dithered fade to black and back
+  EndScene.ts             clipping/postcard, score, initials, high-score table
+  FlashScene.ts, HelpScene.ts   pop-up messages, and the H screen
+src/ui/                 SMALL DRAWING HELPERS used by scenes
+  strings.ts              t('hint_walk') looks up text; formatMoney(350) gives "$3.50"
+  walkerSprite.ts         picks a walker's frame (walk, run, jump pose) and places its feet
+  box.ts, bubble.ts, listPanel.ts, wrap.ts   Mac boxes, speech bubbles, menus, word wrap
+  hotspotHighlight.ts     the blinking outline and name tag
+  statusIcons.ts          stat bars and the devil and halo score icons
+  campStripLayout.ts      the strip's layers and when each shows (tent, snack bag, gear pile)
+  peopleView.ts           draws the people in a location and their speech bubbles
+  initialsEntry.ts        three arcade letters for the high-score table
+art/                    the artist's sources; `npm run art` turns them into public/assets/
+public/assets/gfx/      generated PNGs + manifest.json + font. Never edit by hand.
+tests/                  Vitest tests (rules, data) and tests/e2e/ Playwright runs with screenshots
+tools/art/, tools/sim/  the art pipeline and the headless balance bot
+```
 
-- `src/sim/`: **the rules of the game.** Pure TypeScript with no graphics, so it can be tested on its
-  own. If you want to change how fast you get hungry, the price of a rope or how scoring works, this
-  is where to look (most numbers are in `src/sim/tuning.ts`).
-- `src/data/`: **the content.** Locations, people, dialogue, items, walls. Mostly lists of plain
-  objects, and the easiest place to start changing things.
-- `src/scenes/`, `src/ui/`, `src/engine/`: **what you see and hear.** Phaser scenes that draw the
-  world, read the keyboard and play sound. They ask `src/sim` what happened, then show it.
-- `tests/`: tests that check the rules and play the game automatically.
+**How a frame happens.** Phaser calls every running scene's `update()` about 60 times a second,
+then draws them in order: Location (the world), StatusBar, CampStrip, then Help on top. After
+drawing, `main.ts` runs the palette pass (night and colour cycling) on the finished picture.
+
+**How an overlay opens.** Nothing starts a scene directly. Code calls
+`present({ scene: 'Dialogue', modal: 'dialogue', data: { id } })` (`engine/presentQueue.ts`), and the
+next frame, if no other overlay is open, that scene starts. The scene sets its key hint with
+`setModalHint`, and when it's done it calls `closeModal(...)` and `this.scene.stop()`. So a look, a
+chase and the end screen can all be triggered at once and still show up one after another.
+
+**How the game changes.** A scene calls `act({ type: 'travel', to: 'swan_slab' })` from
+`engine/session.ts`. That calls the sim's `apply()`, keeps the new state, and hands the list of
+events to every scene that asked with `onSimEvents(...)`. Scenes read `currentState()` to draw.
+The climber's x position is *not* game state: the sim only knows which location you're in.
 
 ## The ten things you'll see most
 
@@ -168,8 +242,112 @@ that changes the draft in place. That is why helpers take `(draft, ..., events)`
 **`keyof`.** `type StatName = keyof Stats` means "one of the field names of `Stats`"
 (`'money' | 'hunger' | ...`), so `changeStat(draft, 'hungr', 5)` is a type error.
 
+**`typeof`, `Partial` and spreading.** `src/sim/tuning.ts` writes the numbers once as an object
+and lets TypeScript work out the type: `type Tuning = typeof defaultTuning`. `Partial<Tuning>` is the
+same type with every field optional, which is what a run's overrides are. `{ ...defaultTuning,
+...state.tuning }` copies the defaults and then the overrides on top, so later fields win.
+
 **`import type`.** Imports only a type, which disappears when the game runs. `src/data` uses it
 to borrow `Condition` and `Effect` from the sim without loading any sim code.
+
+## A walk through one real scene: `src/scenes/LocationScene.ts`
+
+This is the world view. Open it next to this text.
+
+1. **The imports** pull in the helpers it needs. `import type { Location } from '../data'` only
+   borrows a type (see `import type` above).
+2. **`let pendingArrival`** is outside the class, so it survives when the scene restarts. When you
+   walk off the right edge of Camp 4, the scene writes "arrive at x = 4, facing right" here, tells
+   the sim you traveled, and restarts itself in the new location, which reads it back in `create()`.
+3. **`private location!: Location;`** declares a field. `private` means only this class uses it. The
+   `!` promises TypeScript "this gets set in `create()`, before anything reads it" (Phaser calls
+   `create()` for us, so TypeScript can't see that itself).
+4. **`create()`** runs once each time the scene starts. It looks up the location in `src/data`,
+   adds the background image, the sign and the climber sprite, and subscribes to sim events.
+   `onSimEvents` returns an "unsubscribe" function, and we call it when the scene shuts down so
+   an old scene never reacts to events.
+5. **`update(_time, deltaMs)`** runs every frame. `deltaMs` is the time since the last frame, so the
+   climber walks at the same speed on a slow or fast computer. The `_` in `_time` says "we get
+   this parameter but don't use it".
+6. **`updateWalking(dt)`** reads the game keys (`wasPressed('jump')`, `horizontalDirection()`), moves
+   the climber with `moveClimber(...)` from `engine/climber.ts`, and checks the edges. Notice there
+   is no `if (location.id === 'swan_slab')` anywhere: the exits come from the data, so a new
+   location needs no scene changes.
+7. **`showScreen(screen, night)`** swaps the background only when you cross into another screen or
+   the phase turns to night. `textureFor(this, id, 320, 168)` returns the artist's image, or a pink
+   placeholder box with the id written in it when that art doesn't exist yet.
+
+8. **`currentTarget()`** turns the location's hotspots and the people standing there into one list
+   of `Target`s and asks `nearestTarget(...)` (`engine/hotspots.ts`) which one is in front of you.
+   `update()` then highlights it, and when you press E it calls
+   `interactWith(target.name, optionsFor(state, target))`. One option runs straight away, and
+   several open the context menu.
+
+## Patterns in the engine
+
+**Module-level state.** Some files keep one shared value at the top, like `let state` in
+`engine/session.ts` or `export const climber` in `engine/climber.ts`, and export functions to read
+and change it. Every file that imports them sees the same value. It is the simplest way for
+several scenes to share something.
+
+**`Record<string, GameKey>`** is an object used as a lookup table: any string key, values of
+type `GameKey`. `KEY_MAP['arrowleft']` gives `'left'`. `?? null` then means "or null if the key
+isn't in the table".
+
+**`as const`** (in `engine/colors.ts`) freezes an object's values to exactly what is written, so
+`COLORS.red` has the type `0xcc0000`, not just `number`, and can't be reassigned.
+
+**`async` / `await`.** Some things take time, like downloading a file. An `async` function can
+`await` them and read on as if they were instant; the game keeps running meanwhile.
+`BootScene.create` awaits the manifest download, and `window.__dv.screenshotReady()` returns a
+`Promise` that tests `await` before taking a screenshot.
+
+**`import.meta.glob`** (in `engine/palette.ts`) is a Vite feature that imports every file matching a
+pattern. If nothing matches, you get an empty object instead of a build error. We use it so the
+game still runs before `art/palette.json` exists.
+
+**`declare global`** (in `engine/debugHook.ts`) tells TypeScript that `window` has an extra
+property, `__dv`, so tests can call `window.__dv.goto('swan_slab')` with type checking.
+
+**Factory functions instead of classes.** Small drawn things like a speech bubble are made by a
+function that returns an object of functions: `const bubble = createBubble(scene)`, then
+`bubble.show('Hey! Fika?', x, y)` and `bubble.hide()`. The variables inside `createBubble` (the
+box and the text) stay alive for as long as the object does. This is called a *closure*, and it
+does what a small class would, with less ceremony.
+
+**`switch` on an event's `type`.** `engine/eventRouter.ts` has one `case` per kind of `SimEvent`.
+Inside `case 'item_gained':` TypeScript knows the event has `item` and `n`, because the `type`
+field tells the event shapes apart (a *tagged union*, see the sim patterns above).
+
+**`?.` and `??` together.** `items.find(item => item.id === id)?.name ?? id` means "the item's
+name, or the id if there is no such item". `?.` stops early at a missing thing, and `??`
+supplies a fallback.
+
+**Classes, but only for Phaser scenes.** A scene `extends Phaser.Scene` and fills in `create()` and
+`update()`. Everything else in the engine is plain functions and objects.
+
+## Patterns in the art pipeline (`tools/art/`)
+
+**One small class: `Layer`** (in `tools/art/layer.ts`). A layer is a grid of palette indices, with
+methods such as `rect`, `line`, `poly` and `outline`. A class fits here because the pixels and the
+drawing functions always go together. `readonly width` means the width can't change after the
+layer is made. There is no inheritance.
+
+**`Int16Array`** is a fixed-length array of whole numbers, much faster than a normal array for
+50 000 pixels. We store `-1` for "empty" and 0–255 for a palette colour.
+
+**`type Ink = string | number`** is a *union*: a colour can be written as `'#FFCC99'` or as a
+palette index. `typeof ink === 'number'` tells the two apart at run time.
+
+**`Partial<Pose>`** (in `people/poses.ts`) is a `Pose` in which every field is optional.
+`{ ...STAND, ...changes }` copies the standing pose and then overwrites only the fields you gave.
+
+**`'header' as 'header' | 'legend' | 'frame'`** (in `px.ts`). TypeScript narrows `let section = 'header'`
+to exactly `'header'`, and it can't see that code inside a `forEach` callback changes it. The `as`
+tells it the variable may hold any of the three.
+
+**Dynamic `await import(path)`** (in `backgrounds.ts`) loads a module whose name is only known at
+run time. The build uses it to load every `art/bg/*.ts` script it finds.
 
 ## When something breaks
 

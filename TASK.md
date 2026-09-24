@@ -343,7 +343,52 @@ balance passes until the targets below are met, the full Playwright run-through.
 - No wall is unreachable by some seed-independent strategy (the bot must prove each one).
 - A full run is at most about 90 minutes of real time.
 
+**Early-game targets (the M1 slice; revised after the human's play-test).** The human's feel beats the
+bot: after the play-test, staying warm, getting food and getting money felt too easy, and building skill
+felt too slow. The numbers below were tightened accordingly (about 20% harder on warmth, food and money;
+skill about 1.5× faster), and the bot confirms the new versions.
+- Skill: an active player gets near a crag's cap in about 5 sends (not 8–10), and every send shows its gain.
+- Cold is the first pressure, not a death sentence: with no bag or tent, a player who uses the fire
+  survives about 6–8 nights before the clinic.
+- An active hustler can afford a sleeping bag by about day 7–9. A lazy one gets it much later (around
+  day 15 or after), or never if they also pay the fee every night without leaving camp: total
+  passivity is allowed to kill you. A campfire warms you once a day (an evening fire), not without limit. A squatter (skips
+  the $3 fee, takes the ranger heat) gets there around day 5–6, and a paying player around day 9–10: the
+  shortcut is the dirtbag side of the double morality. The $3 fee stays.
+- Early income from hustling is about **$4–5.50 a day gross** for an active hustler, spread over several
+  hustles (cans, tips, dives, jobs), so no single hustle dominates. After the $3 fee and food, a paying
+  player keeps about $1.50 a day and a squatter about $4. That is what makes day 9–10 and day 5–6 work.
+- Squatting is a managed risk, not a timer: squatting every night and scrounging daily gets you evicted
+  in most runs, but late (around day 18–24), and a player who mixes squatting with paid nights and
+  karma deeds survives the season. (M2's rangers, the 7-day limit and boulder camping build on this.)
+- Both sides pay: a karma option pays about 75% of its dirtbag twin in money (plus karma). An *active*
+  karma player (pays the fee, picks karma options, works evenings) reaches the bag by about day 9–10 and
+  rarely ends in the clinic. A passive player of either kind struggles.
+- Hunger matters: a careless player can collapse, and a bear raid that takes your food hurts for a day.
+
 ## 10. Definition of done
 `npm run build` produces a static `dist/` that plays in Chrome and Firefox; all five walls can be
 won; `npm test` and `npm run e2e` pass; the high score persists between runs; there is no save
 function; controls are keyboard-only, and every screen shows its key hints.
+
+---
+
+## 11. Stretch goals
+
+### 11.1 Other climbing areas, same concept
+Later, the same game should be playable in other areas: for example **Chamonix**, **Lofoten**,
+**Bohuslän** and **Kalymnos**. Each is its own run: a broke Swedish dirtbag, a season with a deadline,
+a goal climb, hustles, locals and tourists with their own accents, and a camp strip.
+
+This is not in scope for M0–M4, but it must not be designed out. From M1 on:
+- **Area-specific facts live in `src/data/`, not in `src/sim/` or the engine.** That covers the
+  locations, crags, goal routes, stores and prices, currency, NPCs and their accents, animals, the
+  camping rules (Camp 4's 7-day limit is Yosemite's version), the season length and its ending (snow on
+  day 30), and the start date. The sim implements general mechanics (a campsite stay limit, a
+  season deadline, a threat that raids food) and the data turns them on and fills them in.
+- **Generic words in code.** Name things `goalRoute`, `campsite`, `threat` and `season` in the sim and
+  engine, and keep Yosemite names (`camp4`, `el_cap`, `bear`) to ids in data.
+- **Art per area.** Backgrounds, signs and local NPCs are per area; the climber, UI, font and palette
+  are shared.
+- Don't build an area picker, a second area or abstractions for it before the human asks. The goal
+  is only that adding an area later is mostly new data and art, not a rewrite.

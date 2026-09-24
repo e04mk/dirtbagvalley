@@ -1,0 +1,26 @@
+# icon_degnans_sandwich: the degnans sandwich in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #FFCC99
+  c #CC9966
+  d #339900
+  e #CC3333
+frame 0
+................
+................
+................
+..............a.
+............aabc
+...........abcca
+.........aaccdba
+.......aaccdbeea
+.....aabcdbeebba
+....abccbeebbbba
+..aaccbeebbbbbba
+.accbeebbbbbbbba
+.caaaaaaaaaaaaa.
+................
+................
+................

@@ -2,9 +2,11 @@
 // and the 30-day limit. Systems' own detailed tests live next to the code in src/sim.
 import { describe, expect, it } from 'vitest';
 import { apply, isOver, newRun } from '../src/sim/index';
-import { statRanges, totalDays } from '../src/sim/tuning';
+import { area } from '../src/data/area';
+import { statRanges } from '../src/sim/tuning';
 import type { Action, GameState, StatName } from '../src/sim/types';
 
+const totalDays = area.seasonDays;
 const phasesPerRun = totalDays * 4;
 const wait: Action = { type: 'wait' };
 
@@ -91,13 +93,13 @@ describe('a run of waiting', () => {
     expect(isOver(state), 'a run of only waiting should end somehow').not.toBeNull();
   });
 
-  it('ends in snow on day 30 when the player is kept fed and warm', () => {
+  it('ends with season_end on day 30 when the player is kept fed and warm', () => {
     const keepFedAndWarm = (s: GameState): GameState => play(s, [
       { type: 'debug_set_stat', stat: 'hunger', value: 0 },
       { type: 'debug_set_stat', stat: 'warmth', value: 100 },
     ]);
     const { state, steps } = waitUntilOver(newRun(3), keepFedAndWarm);
-    expect(isOver(state)).toBe('snow');
+    expect(isOver(state)).toBe('season_end');
     expect(state.day).toBe(totalDays);
     expect(steps).toBe(phasesPerRun);
   });

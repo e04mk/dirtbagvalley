@@ -1,0 +1,78 @@
+{
+ "end_clipping": {
+  "headline": [
+   40,
+   58,
+   240,
+   18
+  ],
+  "body": [
+   40,
+   84,
+   150,
+   128
+  ],
+  "caption": [
+   198,
+   160,
+   82,
+   18
+  ]
+ },
+ "end_postcard": {
+  "headline": [
+   28,
+   42,
+   140,
+   12
+  ],
+  "body": [
+   28,
+   58,
+   140,
+   150
+  ],
+  "address": [
+   186,
+   111,
+   104,
+   58
+  ]
+ },
+ "limits": {
+  "end_clipping": {
+   "headline": {
+    "chars": 40,
+    "lines": 2,
+    "lineHeight": 9
+   },
+   "body": {
+    "chars": 25,
+    "lines": 14,
+    "lineHeight": 9
+   },
+   "caption": {
+    "chars": 13,
+    "lines": 2,
+    "lineHeight": 9
+   }
+  },
+  "end_postcard": {
+   "headline": {
+    "chars": 23,
+    "lines": 1,
+    "lineHeight": 9
+   },
+   "body": {
+    "chars": 23,
+    "lines": 16,
+    "lineHeight": 9
+   },
+   "address": {
+    "chars": 17,
+    "lines": 4,
+    "lineHeight": 16
+   }
+  }
+ }
+}

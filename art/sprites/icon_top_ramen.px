@@ -1,0 +1,25 @@
+# icon_top_ramen: the top ramen in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CC0000
+  c #FFCC00
+  d #CC9933
+frame 0
+................
+................
+................
+..aaaaaaaaaaaa..
+.abbbbbbbbbbbba.
+.abbbbbbbbbbbba.
+.acccccccccccca.
+.acccccccccccca.
+.acddddddddddca.
+.accdcdcdcdccca.
+.acccdcccccccca.
+.acccccccdcccca.
+.acccccccccccca.
+..aaaaaaaaaaaa..
+................
+................

@@ -15,6 +15,22 @@ export const lasse: Npc = {
     { id: 'cold', text: 'Yesus, it is cold.', say: 'Jeesus, itt is kåld.' },
     { id: 'camalot', text: 'Have you seen my Camalot?', say: 'Hävv ju siin maj kamalått?' },
     { id: 'bun', text: 'Have a cinnamon bun.', say: 'Hävv a sinnamon bann.' },
+    // Context: the intro raven, the gender of the player, the evening fire, your beer.
+    {
+      id: 'raven', text: 'Your granola! It flies!', say: 'Jor granola! Itt flajs!',
+      when: { flag: 'intro_raven_fled', notFlag: 'intro_done' },
+    },
+    { id: 'brother', text: 'Hey, brother! Fika?', say: 'Hej, broder! Fiika?', when: { gender: 'm' } },
+    { id: 'sister', text: 'Hey, sister! Fika?', say: 'Hej, sister! Fiika?', when: { gender: 'f' } },
+    {
+      id: 'fire', text: 'Fire tonight. Sit!', say: 'Fajer tunajt. Sitt!',
+      when: { phase: ['evening', 'night'] },
+    },
+    { id: 'beer', text: 'Is that beer? Cheers!', say: 'Is datt bir? Tjiers!', when: { hasItem: 'beer' } },
+    {
+      id: 'bun_gone', text: 'My bun... gone.', say: 'Maj bann... gånn.',
+      when: { flag: 'lasse_fika_done' },
+    },
   ],
   dialogue: 'lasse_talk',
   // Provisional until partners are designed in M2.

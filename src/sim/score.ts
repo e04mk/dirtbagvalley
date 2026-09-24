@@ -2,15 +2,17 @@
 // separately so the end screen can tell the story of the run.
 
 import type { GameState, ScoreBreakdown } from './types';
-import * as tuning from './tuning';
+import { currentArea } from './lookup';
+import { tune } from './tuning';
 
 export function score(state: GameState): ScoreBreakdown {
   const climb = state.climb;
+  const tuning = tune(state);
   const skill = state.stats.skill * tuning.scoreSkillWeight;
   const pitches = climb.pitchesClimbed * tuning.scorePitchWeight;
   const summit = climb.summited ? tuning.scoreSummitBonus * climb.multiplier : 0;
   // Days you didn't need only count if you made it to the top.
-  const daysLeft = climb.summited ? (tuning.totalDays - state.day) * tuning.scoreDayLeftWeight : 0;
+  const daysLeft = climb.summited ? (currentArea().seasonDays - state.day) * tuning.scoreDayLeftWeight : 0;
   const fines = -Math.floor(state.fines / 100) * tuning.scorePointsPerFineDollar;
   const climbing = Math.max(0, skill + pitches + summit + daysLeft + fines);
 

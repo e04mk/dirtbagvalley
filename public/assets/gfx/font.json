@@ -1,0 +1,7 @@
+{
+ "cellW": 6,
+ "cellH": 8,
+ "columns": 16,
+ "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÅÄÖåäöéèàüß←→↑↓▲▼•×°¢",
+ "note": "White ink on transparent: tint it. Glyph n is at column n % columns, row floor(n / columns). Unknown characters: draw ?."
+}

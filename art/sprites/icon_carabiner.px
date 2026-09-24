@@ -1,0 +1,25 @@
+# icon_carabiner: the carabiner in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CCCCCC
+  c #FFFFFF
+  d #888888
+frame 0
+........a.......
+.....aaabaaa....
+....abbbbbbba...
+....abcbbbbba...
+...abbbbabbbba..
+..abbbba.adbbba.
+..abbba...dbbba.
+..abbba...dbbba.
+..abbba...dbbba.
+..abbba...dbbba.
+..abbba...abbba.
+..abbbba.abbbba.
+...abbbbabbbba..
+....abbbbbbba...
+....abbbbbbba...
+.....aaabaaa....

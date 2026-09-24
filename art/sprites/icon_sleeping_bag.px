@@ -1,0 +1,25 @@
+# icon_sleeping_bag: the sleeping bag in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CC3300
+  c #663300
+  d #993300
+frame 0
+................
+................
+................
+..aaaaaaaaaa....
+.abbcbbbcbbbaa..
+.abbcbbbcbbbbba.
+.abbcbbbcbbddbba
+.abbcbbbcbdddbba
+.abbcbbbcbdddbba
+.abbcbbbcbdddbba
+.abbcbbbcbbdbbba
+.abbcbbbcbbbbba.
+.abbcbbbcbbbaa..
+..aaaaaaaaaa....
+................
+................

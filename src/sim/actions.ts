@@ -1,14 +1,25 @@
-// What each Action does to the state, and which actions the engine can offer right now.
+// What each Action does to the state. apply() in index.ts makes the copy and checks the end.
 
-import type { Action, ActionContext, ActionOption, GameState, SimEvent } from './types';
+import type { Action, ActionCost, GameState, SimEvent } from './types';
+import type { Effect } from './effects';
 import { applyEffect } from './effects';
 import { passPhases, passUntilMorning } from './time';
-import { setStat } from './stats';
+import { changeStat, setStat } from './stats';
 import { giveItem, takeItem } from './inventory';
-import * as tuning from './tuning';
+import { useItem } from './eating';
+import { buy, sell } from './shops';
+import { climbCrag } from './crags';
+import { resolveChase } from './chases';
+import { stash, unstash } from './camp';
+import { tune } from './tuning';
 
-// Changes `draft` in place for one action. apply() in index.ts makes the copy and checks the end.
+// Changes `draft` in place for one action.
 export function runAction(draft: GameState, action: Action, events: SimEvent[]): void {
+  // While a chase is running, only its result (and debug tools) are accepted.
+  if (draft.chase !== null && action.type !== 'chase_result' && !action.type.startsWith('debug_')) {
+    events.push({ type: 'rejected', reason: 'in_chase' });
+    return;
+  }
   switch (action.type) {
     case 'wait':
       passPhases(draft, 1, events);
@@ -25,16 +36,40 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
         events.push({ type: 'rejected', reason: 'already_here' });
         return;
       }
-      draft.location = action.to;
-      events.push({ type: 'moved', to: action.to });
-      passPhases(draft, tuning.travelPhases, events);
+      moveTo(draft, action.to, events);
+      passPhases(draft, tune(draft).travelPhases, events);
+      return;
+    case 'walk':
+      // Walking into the next location costs no time; only the map's travel does.
+      moveTo(draft, action.to, events);
       return;
     case 'effect':
-      applyEffect(draft, action.effect, events);
+      runEffectAction(draft, action.effect, action.cost, events);
+      return;
+    case 'use_item':
+      useItem(draft, action.item, events);
+      return;
+    case 'buy':
+      buy(draft, action.store, action.item, events);
+      return;
+    case 'sell':
+      sell(draft, action.store, action.item, action.n, events);
+      return;
+    case 'climb_crag':
+      climbCrag(draft, action.crag, action.effect, events);
+      return;
+    case 'stash':
+      stash(draft, action.item, events);
+      return;
+    case 'unstash':
+      unstash(draft, action.item, events);
       return;
     case 'chase_result':
+      // quality (how cleanly you escaped) is not used yet; it can scale rewards later.
+      resolveChase(draft, action.success, action.droppedFood ?? 0, events);
+      return;
     case 'crux_result':
-      // Chases and cruxes arrive in M1 and M3; until then the result changes nothing.
+      // Cruxes arrive in M3; until then the result changes nothing.
       return;
     case 'debug_set_stat':
       setStat(draft, action.stat, action.value, events);
@@ -44,29 +79,29 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
       else takeItem(draft, action.item, -action.n, events);
       return;
     case 'debug_goto':
-      draft.location = action.location;
-      events.push({ type: 'moved', to: action.location });
+      moveTo(draft, action.location, events);
       return;
   }
 }
 
+function moveTo(draft: GameState, location: string, events: SimEvent[]): void {
+  draft.location = location;
+  events.push({ type: 'moved', to: location });
+}
+
 // You can go to bed in the evening or at night.
-function canSleep(state: GameState): boolean {
+export function canSleep(state: GameState): boolean {
   return state.phase === 'evening' || state.phase === 'night';
 }
 
-// A minimal menu for M0: wait and sleep. Hotspot actions from src/data join in M1.
-export function availableActions(state: GameState, context: ActionContext): ActionOption[] {
-  if (state.over !== null) return [];
-  const options: ActionOption[] = [{ action: { type: 'wait' }, label: 'action_wait', enabled: true }];
-  const sleepAllowed = canSleep(state);
-  options.push({
-    action: { type: 'sleep' },
-    label: 'action_sleep',
-    enabled: sleepAllowed,
-    reason: sleepAllowed ? undefined : 'not_tired',
-  });
-  // The context is not used yet; hotspots will need it.
-  void context;
-  return options;
+// Pays the cost first (refusing if you can't afford it), then the effect, then the time passes.
+function runEffectAction(draft: GameState, effect: Effect, cost: ActionCost | undefined, events: SimEvent[]): void {
+  const price = cost?.money ?? 0;
+  if (price > draft.stats.money) {
+    events.push({ type: 'rejected', reason: 'no_money' });
+    return;
+  }
+  if (price > 0) changeStat(draft, 'money', -price, events);
+  applyEffect(draft, effect, events);
+  passPhases(draft, cost?.phase ?? 0, events);
 }

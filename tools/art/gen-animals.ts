@@ -1,0 +1,39 @@
+// One-off helper: draws the animals and writes them as .px text sprites in art/sprites/.
+// The .px files are the source after that; rerunning this OVERWRITES hand edits.
+// Usage: npx tsx tools/art/gen-animals.ts
+import { writeFileSync } from 'node:fs';
+import type { Layer } from './layer';
+import { formatPx, type PxSprite } from './px';
+import { palette } from './palette';
+import { drawBear, BEAR_IDLE, BEAR_WALK, BEAR_RUN, BEAR_RUMMAGE } from './animals/bear';
+import { drawRaven, drawChipmunk, RAVEN_IDLE, RAVEN_HOP, RAVEN_FLY, RAVEN_PECK } from './animals/small';
+
+const LEGEND: Record<string, string> = {
+  '#000000': 'k', '#663300': 'f', '#330000': 'd', '#CC9966': 'm', '#222222': 'r', '#555555': 'g',
+  '#333333': 'b', '#FFFFFF': 'w', '#996633': 'c',
+};
+
+function write(id: string, frames: Layer[], anims: PxSprite['anims'], lines: string[]): void {
+  const comments = [...lines, 'Faces right; the bottom row is where the feet stand. Started by tools/art/gen-animals.ts.'];
+  writeFileSync(`art/sprites/${id}.px`, formatPx(frames, LEGEND, anims, comments, palette().colors));
+  console.log(`wrote art/sprites/${id}.px (${frames.length} frames)`);
+}
+
+write('animal_bear', [...BEAR_IDLE, ...BEAR_WALK, ...BEAR_RUN, ...BEAR_RUMMAGE].map(drawBear), {
+  idle: { fps: 2, frames: [0, 1] },
+  walk: { fps: 6, frames: [2, 3, 4, 5] },
+  run: { fps: 10, frames: [6, 7, 8, 9] },
+  rummage: { fps: 3, frames: [10, 11] },
+}, ['animal_bear: a black bear, big, brown-black and clumsy.', 'Frames: 0-1 idle, 2-5 walk, 6-9 run (gallop, for the chase), 10-11 rummage.']);
+
+write('animal_raven', [...RAVEN_IDLE, ...RAVEN_HOP, ...RAVEN_FLY, ...RAVEN_PECK].map(drawRaven), {
+  idle: { fps: 2, frames: [0, 1] },
+  walk: { fps: 6, frames: [2, 3] },
+  fly: { fps: 8, frames: [4, 5] },
+  peck: { fps: 4, frames: [6, 7, 6, 6] },
+}, ['animal_raven: the camp raven.', 'Frames: 0-1 idle (head cock), 2-3 walk (hop), 4-5 fly, 6-7 peck.']);
+
+write('animal_chipmunk', [drawChipmunk(0, true), drawChipmunk(0, false), drawChipmunk(0, true), drawChipmunk(1, true)], {
+  idle: { fps: 3, frames: [0, 1] },
+  walk: { fps: 10, frames: [2, 3] },
+}, ['animal_chipmunk: the granola thief.', 'Frames: 0-1 idle (tail flick), 2-3 run.']);

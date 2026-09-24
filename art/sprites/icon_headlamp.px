@@ -1,0 +1,28 @@
+# icon_headlamp: the headlamp in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #888888
+  c #FF6633
+  d #CC0000
+  e #FFFFFF
+  f #FFFF66
+  g #FFCC00
+frame 0
+................
+................
+................
+................
+...........aaaa.
+.aaaa...a.abbbba
+accccaaadaabebfa
+acggcddddddbbbfa
+accccdddaddbbbfa
+accccaaa.aabbbba
+acaacdddadddddda
+accccddddddddaa.
+.aaaaaaadaaaa...
+........a.......
+................
+................

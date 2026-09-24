@@ -1,0 +1,25 @@
+# icon_day_old_bagel: the day old bagel in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CC9966
+  c #996633
+  d #FFFFCC
+frame 0
+................
+................
+........a.......
+....aaaabaaaa...
+...abbbbbbcbba..
+..abbcbbbbbbbba.
+..abbbbbbbbbbba.
+.abbbbbbdbbbbbba
+.abbbbbdddbbbbba
+.abbbbbbdbbbbbba
+..abcbbbbbbcbba.
+..abbbbbbbbbbba.
+...abbbbbbbbba..
+....aaaabaaaa...
+........a.......
+................

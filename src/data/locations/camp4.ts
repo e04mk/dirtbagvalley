@@ -1,25 +1,51 @@
-// Camp 4, the hub: two screens from the parking lot kiosk (west) to Columbia Boulder (east).
-// Hotspot boxes are location-wide, top-left based, standing on groundY 150.
+// Camp 4, the hub: two screens from the walk-in sign (west) to the YOSAR site (east).
+// Hotspot boxes are location-wide, top-left based, and sit on the artist's landmarks (groundY 150).
 
 import type { Location } from '../schema';
 import { strings } from '../strings';
+import { introHotspots } from './intro';
 
 export const camp4: Location = {
   id: 'camp4',
-  name: strings['loc.camp4'],
+  name: strings.loc_camp4,
+  mapName: 'Camp 4',
+  mapX: 120,
+  mapY: 72,
   screens: 2,
   bg: ['bg_camp4_0', 'bg_camp4_1'],
   bgNight: ['bg_camp4_0_night', 'bg_camp4_1_night'],
   groundY: 150,
   exits: [{ side: 'right', to: 'swan_slab', toScreen: 0 }],
-  hotspots: [
-    // Screen 0: the walk-in entrance by Northside Drive.
+  props: [
+    { gfx: 'fx_campfire', x: 183, y: 137, anim: 'burn' },
+    // The intro raven: first on the picnic table, then on the far bear box (see intro.ts).
+    { gfx: 'animal_raven', x: 136, y: 125, anim: 'peck', when: { notFlag: 'intro_raven_fled' } },
     {
+      gfx: 'animal_raven', x: 586, y: 121, anim: 'peck',
+      when: { flag: 'intro_raven_fled', notFlag: 'intro_done' },
+    },
+  ],
+  hotspots: [
+    ...introHotspots,
+    // Screen 0: the entrance, the board and the sites by Northside Drive.
+    {
+      // The fee is paid here too: the rules and the fee slot are posted on the sign.
       id: 'camp4_sign',
       name: 'Sunnyside Walk-In sign',
-      x: 20, y: 96, w: 56, h: 54,
+      x: 4, y: 118, w: 64, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_sign' },
+        {
+          verb: 'buy', label: 'Pay for a night ($3)',
+          cost: { money: 300 },
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_settled' },
+          effect: { karma: 1, dirtbag: 0, setFlag: 'today_camp4_settled', tally: 'nights_paid' },
+        },
+        {
+          verb: 'use', label: 'Squat without paying',
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_settled' },
+          effect: { dirtbag: 3, karma: 0, heat: 8, setFlag: 'today_camp4_settled', tally: 'nights_squatted' },
+        },
         {
           verb: 'use', label: 'Slap a sticker on it',
           when: { notFlag: 'camp4_sign_stickered' },
@@ -28,30 +54,12 @@ export const camp4: Location = {
       ],
     },
     {
-      id: 'camp4_kiosk',
-      name: 'Ranger kiosk',
-      x: 104, y: 104, w: 60, h: 46,
-      actions: [
-        { verb: 'look', label: 'Look', dialogue: 'look_camp4_kiosk' },
-        {
-          verb: 'buy', label: 'Pay for a night ($3)',
-          cost: { money: 300 },
-          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_paid' },
-          effect: { karma: 1, dirtbag: 0, setFlag: 'today_camp4_paid' },
-        },
-        {
-          verb: 'use', label: 'Squat without paying',
-          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_paid' },
-          effect: { dirtbag: 3, karma: 0, heat: 8, setFlag: 'today_camp4_paid' },
-        },
-      ],
-    },
-    {
       id: 'camp4_board',
       name: 'Bulletin board',
-      x: 196, y: 104, w: 56, h: 46,
+      x: 80, y: 120, w: 34, h: 30,
       actions: [
         { verb: 'look', label: 'Read the notes', dialogue: 'look_camp4_board' },
+        { verb: 'give', label: 'Sell booty gear on the board', store: 'camp4_board' },
         {
           verb: 'use', label: 'Pin up a lost-and-found note',
           when: { notFlag: 'camp4_board_note' },
@@ -67,11 +75,40 @@ export const camp4: Location = {
         },
       ],
     },
-    // Screen 1: tent sites among the boulders.
     {
+      id: 'camp4_fire',
+      name: 'Fire ring',
+      x: 178, y: 140, w: 23, h: 10,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_camp4_fire' },
+        {
+          // Last night's party left its cans. Picking them up is cleaning and income at once.
+          verb: 'take', label: "Pick up last night's cans",
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_cans' },
+          effect: {
+            give: [{ item: 'empty_can', n: 12 }], karma: 1, dirtbag: 0, setFlag: 'today_camp4_cans',
+          },
+        },
+        {
+          verb: 'give', label: 'Chip in a quarter for firewood',
+          cost: { money: 25, phase: 1 },
+          when: { phase: ['evening', 'night'], notFlag: 'today_fire' },
+          effect: { warmth: 15, karma: 2, dirtbag: 0, setFlag: 'today_fire' },
+        },
+        {
+          // Gathering firewood is banned in the Valley, which is the point.
+          verb: 'take', label: 'Scrounge sticks by the talus',
+          cost: { phase: 1 },
+          when: { phase: ['evening', 'night'], notFlag: 'today_fire' },
+          effect: { warmth: 15, dirtbag: 2, karma: 0, heat: 5, setFlag: 'today_fire' },
+        },
+      ],
+    },
+    {
+      // The box labelled BEAR in the art.
       id: 'camp4_bearbox',
       name: 'Bear box',
-      x: 344, y: 126, w: 40, h: 24,
+      x: 230, y: 133, w: 28, h: 17,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_bearbox' },
         {
@@ -90,36 +127,48 @@ export const camp4: Location = {
       ],
     },
     {
-      id: 'camp4_fire',
-      name: 'Fire ring',
-      x: 424, y: 132, w: 36, h: 18,
+      // The orange dome tent: a party off on a wall pays someone to keep the ravens out.
+      id: 'camp4_site_sitting',
+      name: 'Orange dome tent',
+      x: 284, y: 129, w: 34, h: 21,
       actions: [
-        { verb: 'look', label: 'Look', dialogue: 'look_camp4_fire' },
+        { verb: 'look', label: 'Look', dialogue: 'look_camp4_site_sitting' },
         {
-          verb: 'give', label: 'Chip in 25¢ for firewood',
-          cost: { money: 25, phase: 1 },
-          when: { phase: ['evening', 'night'] },
-          effect: { warmth: 15, karma: 2, dirtbag: 0 },
+          verb: 'use', label: 'Guard their site from ravens',
+          cost: { phase: 1 },
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
+          effect: { money: 75, karma: 2, dirtbag: 0, setFlag: 'today_camp4_sitting' },
         },
         {
-          // Gathering firewood is banned in the Valley, which is the point.
-          verb: 'take', label: 'Scrounge sticks by the talus',
+          verb: 'use', label: 'Guard it, and eat their Pringles',
           cost: { phase: 1 },
-          when: { phase: ['evening', 'night'] },
-          effect: { warmth: 15, dirtbag: 2, karma: 0, heat: 5 },
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
+          effect: { money: 75, hunger: -15, dirtbag: 2, karma: 0, setFlag: 'today_camp4_sitting' },
         },
       ],
     },
+    // Screen 1: Columbia Boulder, the falls and the YOSAR site.
     {
       id: 'camp4_columbia',
       name: 'Columbia Boulder',
-      x: 532, y: 92, w: 84, h: 58,
+      x: 342, y: 110, w: 77, h: 40,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_columbia' },
         {
           verb: 'climb', label: 'Try Midnight Lightning',
           cost: { phase: 1 },
           effect: { skill: 1, hunger: 10, dirtbag: 1, karma: 0 },
+        },
+        {
+          // Tourists come to see the famous boulder and always ask the same question.
+          verb: 'talk', label: 'Tell the gawkers how we poop up there',
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
+          effect: { money: 75, karma: 1, dirtbag: 0, setFlag: 'today_camp4_gawkers' },
+        },
+        {
+          verb: 'talk', label: 'Charge the gawkers for the legend',
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
+          effect: { money: 100, dirtbag: 2, karma: 0, setFlag: 'today_camp4_gawkers' },
         },
         {
           verb: 'use', label: 'Spot a nervous tourist',
