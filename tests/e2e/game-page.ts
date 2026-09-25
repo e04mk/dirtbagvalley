@@ -72,13 +72,14 @@ export type View = {
   focus: string | null;
   flash: string | null;
   list: { title: string; items: string[]; selected: number } | null;
+  hint: string;
 };
 
 export async function view(page: Page): Promise<View> {
   return page.evaluate(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const raw = window.__dv!.view() as any;
-    return { x: raw.climber.x, place: raw.climber.place, modal: raw.modal ?? null, focus: raw.focus ?? null, flash: raw.flash ?? null, list: raw.list ?? null };
+    return { x: raw.climber.x, place: raw.climber.place, modal: raw.modal ?? null, focus: raw.focus ?? null, flash: raw.flash ?? null, list: raw.list ?? null, hint: raw.hint ?? '' };
   });
 }
 

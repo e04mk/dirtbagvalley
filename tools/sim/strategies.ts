@@ -5,21 +5,26 @@ import { plan, type Choice, type Style } from './planner';
 
 export type Strategy = (state: GameState) => Choice;
 
-// The reference payer (lead's decision): an *active* karma player. It pays the Camp 4 fee every
-// night, takes the karma option of every tip, goes to the village every other day (the afternoon
-// shift, then Degnan's evening job), climbs Swan Slab to the cap and works the slab jobs, picks up
-// the fire-ring cans, uses the fire, and buys a bag as soon as it can.
+// The reference payer (lead's decision, TASK.md 9): an *active* karma player. It pays the Camp 4
+// fee every night, takes the karma option of every tip, and works evenings: every other day the
+// village for the afternoon shift and Degnan's evening job. It climbs Swan Slab to the cap, works
+// the slab jobs, climbs the gear ladder (the blanket on the Camp 4 board, then the cheapo bag) and
+// eats warm food when it's cold.
 const payer: Style = {
   eatAt: 45, foodToCarry: 3, climbs: true, slabJobs: true, villageEvening: 'work',
-  usesFire: true, fireAtNight: false, buysGear: true, steals: false, village: 'every_other_day',
-  fee: 'pay', mixPayAtHeat: 0, moral: 'karma',
+  usesFire: true, fireAtNight: true, buysGear: true, eatsForWarmth: true, eatsWarmFood: true, steals: false, climbsHigher: true, gearBeforeBag: false,
+  village: 'every_other_day', fee: 'pay', mixPayAtHeat: 0, moral: 'karma',
 };
 
 const styles: Record<string, Style> = {
   payer,
-  // The old reference: pays and takes karma tips, but only goes to the village when it needs
-  // food and heads home after the shift (no evening work).
-  passive_payer: { ...payer, village: 'when_needed', villageEvening: 'home' },
+  // The skill-path player: climbing gear right after the blanket, the bag after that.
+  climber: { ...payer, gearBeforeBag: true },
+  // A passive karma player: pays the fee and takes the karma tips, climbs, but takes no paid
+  // slab jobs, goes to the village only for food, heads home after the shift and never buys warm food.
+  passive_payer: { ...payer, slabJobs: false, village: 'when_needed', villageEvening: 'home', eatsForWarmth: false },
+  // The payer that skips Degnan's to travel home in the evening and light the fire at night.
+  payer_home_fire: { ...payer, villageEvening: 'home' },
   // Never pays; each squatted night costs ranger heat. Takes the money options.
   squatter: { ...payer, fee: 'squat', moral: 'money' },
   // Squats until heat reaches 40, then pays; karma options (karma cools heat).
@@ -30,8 +35,8 @@ const styles: Record<string, Style> = {
   greedy: { ...payer, village: 'every_day', climbs: false, slabJobs: false, moral: 'money' },
   // Like payer, but dives at dusk in place of the evening job: more food, and the bears.
   dusk_diver: { ...payer, villageEvening: 'dive' },
-  // Never buys warm gear: how many nights does one fire a day buy? (target 8-10)
-  no_gear: { ...payer, buysGear: false },
+  // Never buys warm gear and eats only cold food: how many nights does the fire alone buy? (target 6-10)
+  no_gear: { ...payer, buysGear: false, eatsForWarmth: false, eatsWarmFood: false },
   // Does the minimum: hangs around camp (free cans and tips, the fire), goes to the village only
   // when out of food and straight home after, no climbing and no paid slab jobs.
   lazy: { ...payer, climbs: false, slabJobs: false, village: 'when_needed', villageEvening: 'home' },

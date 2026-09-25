@@ -36,6 +36,7 @@ export function resolveChase(draft: GameState, ranAway: boolean, droppedFood: nu
   }
   addTally(draft, `caught_by_${chase.threat}`, 1);
   if (threat.caughtLosesFood) loseAllFood(draft, events);
+  if (threat.caughtStealsFood !== undefined) dropCheapestFood(draft, threat.caughtStealsFood, events);
   if (threat.caughtEffect !== undefined) applyEffect(draft, threat.caughtEffect, events);
 }
 

@@ -10,8 +10,10 @@ import { buildFont } from './fonts';
 import { buildSprites } from './sprites';
 import { buildStrip } from './strip';
 import { buildChase } from './chase';
+import { buildChaseThemes } from './chase-themes';
 import { buildMap } from './map';
 import { buildEndScreens } from './end-screens';
+import { buildClimbFx } from './climb-fx';
 import { writeManifest, GFX_DIR } from './output';
 import { writeContactSheet } from './contact-sheet';
 import { writeMockup } from './mockup';
@@ -34,8 +36,10 @@ async function main(): Promise<void> {
   buildSprites();
   buildStrip();
   buildChase();
+  buildChaseThemes();
   buildMap();
   buildEndScreens();
+  buildClimbFx();
   writeManifest();
 
   if (wantSheet) {

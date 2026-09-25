@@ -10,9 +10,10 @@ const BLINKS_PER_SECOND = 2;
 // Big things (a whole boulder) get corner brackets instead of a box, so the art stays visible.
 const BIG_SIZE = 60;
 const BRACKET_LENGTH = 6;
+const NAME_TAG_HEIGHT = 16;   // a bubble and its tail
 
 export type Highlight = {
-  show(target: Target, screenLeft: number, seconds: number, labelX: number): void;
+  show(target: Target, screenLeft: number, seconds: number, labelX: number, withName?: boolean): void;
   hide(): void;
 };
 
@@ -37,11 +38,12 @@ function drawBrackets(shapes: Phaser.GameObjects.Graphics, left: number, top: nu
   }
 }
 
-export function createHighlight(scene: Phaser.Scene): Highlight {
+// topClear: name tags stay below this y (the location sign lives above it).
+export function createHighlight(scene: Phaser.Scene, topClear = 0): Highlight {
   const outline = scene.add.graphics().setDepth(BUBBLE_DEPTH);
   const nameTag = createBubble(scene);
   return {
-    show(target, screenLeft, seconds, labelX) {
+    show(target, screenLeft, seconds, labelX, withName = true) {
       outline.clear();
       const on = Math.floor(seconds * BLINKS_PER_SECOND) % 2 === 0;
       if (on) {
@@ -55,7 +57,9 @@ export function createHighlight(scene: Phaser.Scene): Highlight {
       }
       // The name follows the climber along wide things, like the demo, but stays over the thing.
       const tagX = Math.max(target.left, Math.min(target.right, labelX)) - screenLeft;
-      nameTag.show(target.name, tagX, target.top);
+      // A tall thing's tag would sit at the very top, over the sign; then it goes lower.
+      if (withName) nameTag.show(target.name, tagX, Math.max(target.top, topClear + NAME_TAG_HEIGHT));
+      else nameTag.hide();
       outline.setVisible(true);
     },
     hide() {

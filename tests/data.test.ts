@@ -102,7 +102,7 @@ describe.skipIf(data.locations.length === 0)('locations', () => {
       for (const exit of location.exits ?? []) {
         const where = `${location.id} exit ${exit.side}`;
         const target = data.locations.find((other) => other.id === exit.to);
-        if (!['left', 'right', 'up'].includes(exit.side)) problems.push(`${where}: bad side`);
+        if (!['left', 'right', 'up', 'down'].includes(exit.side)) problems.push(`${where}: bad side`);
         if (!target) {
           problems.push(`${where}: unknown location "${exit.to}"`);
           continue;
@@ -110,7 +110,11 @@ describe.skipIf(data.locations.length === 0)('locations', () => {
         if (exit.toScreen !== undefined && !(exit.toScreen >= 0 && exit.toScreen < target.screens)) {
           problems.push(`${where}: toScreen ${exit.toScreen} but ${target.id} has ${target.screens} screens`);
         }
-        if (exit.side === 'up' && typeof exit.x !== 'number') problems.push(`${where}: 'up' exit needs x`);
+        // ▲ and ▼ markers stand at a location x, inside the location.
+        if (exit.side === 'up' || exit.side === 'down') {
+          if (typeof exit.x !== 'number') problems.push(`${where}: '${exit.side}' exit needs x`);
+          else if (!(exit.x >= 0 && exit.x < location.screens * screenWidth)) problems.push(`${where}: marker x ${exit.x} off the location`);
+        }
       }
     }
     expect(problems).toEqual([]);

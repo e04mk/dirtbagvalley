@@ -3,7 +3,7 @@
 import { locations } from '../data';
 import type { Location } from '../data';
 import { SCREEN_WIDTH } from './layout';
-import { campLocation } from '../sim';
+import { campLocation, campLocationOf } from '../sim';
 import type { GameState } from '../sim';
 
 export function findLocation(id: string): Location {
@@ -22,7 +22,7 @@ export function screenIndexAt(location: Location, x: number): number {
 }
 
 // You can press down to hop into your camp strip only where your camp is. The sim decides
-// where that is (Camp 4 until you are evicted).
+// where that is; a camp spot like the boulders or the YOSAR site lies in Camp 4.
 export function hasCampBelow(state: GameState): boolean {
-  return state.location === campLocation(state);
+  return state.location === campLocationOf(campLocation(state));
 }

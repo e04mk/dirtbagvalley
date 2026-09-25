@@ -7,6 +7,7 @@ import { giveItem, takeItem, hasItem } from './inventory';
 import { passPhases } from './time';
 import { random } from './rng';
 import { addTally } from './tally';
+import { moveCamp } from './campsite';
 import { chaseEventPrefix, startChase } from './chaseStart';
 
 export type Phase = 'morning' | 'afternoon' | 'evening' | 'night';
@@ -42,6 +43,9 @@ export type Effect = {
   event?: string;           // a named sim event; 'chase_<threat>' starts a chase
   chance?: ChanceEffect[];  // each entry is rolled on its own
   tally?: string;           // adds 1 to an end-screen counter, e.g. 'dumpster_dives'
+  fine?: number;            // cents taken as a fine (counted against the score)
+  paysNight?: boolean;      // pays a night at the area's campsite (refused past its night limit)
+  setCamp?: string;         // moves where you sleep, e.g. 'camp4_boulders' or 'yosar_site'
 };
 
 // A random extra: with probability `p` (0 to 1) its `effect` runs too.
@@ -86,6 +90,13 @@ export function applyEffect(draft: GameState, effect: Effect, events: SimEvent[]
     events.push({ type: 'flag_cleared', flag: effect.clearFlag });
   }
   if (effect.tally !== undefined) addTally(draft, effect.tally, 1);
+  if (effect.fine !== undefined && effect.fine > 0) {
+    // A fine takes what you have, and the whole fine counts against your score.
+    changeStat(draft, 'money', -effect.fine, events);
+    draft.fines += effect.fine;
+  }
+  if (effect.paysNight) draft.paidNights += 1;
+  if (effect.setCamp !== undefined) moveCamp(draft, effect.setCamp, events);
   // Each chance entry is rolled on its own, in order, with the seeded RNG.
   for (const entry of effect.chance ?? []) {
     if (random(draft) < entry.p) applyEffect(draft, entry.effect, events);

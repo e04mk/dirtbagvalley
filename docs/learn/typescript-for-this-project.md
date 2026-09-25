@@ -52,10 +52,14 @@ src/engine/             PLUMBING: things that aren't drawn themselves
   hotspots.ts             finds the thing in front of you and what you can do with it
   interact.ts             runs a menu option: sim action, then dialogue or store
   people.ts               NPCs: where they stand, idle shuffling, walk-by barks
+  exchanges.ts            two NPCs chatting in alternating speech bubbles
+  worldWalking.ts         the climber's moves in the world: walk, jump, edges, ▲/▼ paths
+  pathExits.ts            ▲/▼ paths off the ground line: which one you stand at, where it leads
   climber.ts, jump.ts     where the climber is and how walking and the jump arc move it
   chaseRun.ts             the rules of the chase mini-game (no drawing, easy to test)
   campSite.ts             the camp strip's hotspots (from src/data/campStrip.ts)
   endLayout.ts            where text goes on the artist's end-screen drawings
+  listView.ts, endStep.ts, statusLine.ts, climbStage.ts   what the screen shows (for tests)
   palette.ts, macPalette.ts   loads art/palette.json (or a stand-in Mac palette)
   screenPalette.ts        night remap, colour cycling, and the "only palette colours" check
   nightTextures.ts        night copies of sprites, made at load
@@ -64,7 +68,7 @@ src/engine/             PLUMBING: things that aren't drawn themselves
   font.ts                 the 6x8 pixel font, recoloured once per text colour
   highScores.ts           the top-10 table in localStorage (works when storage is blocked)
   flash.ts                short pop-up messages ("+1 TOP RAMEN")
-  viewRandom.ts           seeded random numbers for looks only (NPC idling, obstacles)
+  viewRandom.ts           seeded random numbers for looks only, on the sim's own generator
   world.ts, worldFocus.ts, globalKeys.ts, chaseControl.ts, newRun.ts   small helpers
   pixelScale.ts           whole-number scaling with black letterbox
   debugHook.ts, ready.ts  window.__dv, for automated tests
@@ -77,6 +81,8 @@ src/scenes/             PHASER SCENES, one per screen area or overlay
   DialogueScene.ts        text box with speaker, 4 lines and numbered choices
   PackScene.ts, StoreScene.ts, MapScene.ts   the pack, a store counter, the Valley map
   ChaseScene.ts           the side-scrolling bear chase
+  ClimbScene.ts           the climber climbing the crag after a send, and lowering off
+  BenightedScene.ts       stuck on the rock all night after climbing in the dark
   SleepScene.ts           the dithered fade to black and back
   EndScene.ts             clipping/postcard, score, initials, high-score table
   FlashScene.ts, HelpScene.ts   pop-up messages, and the H screen
@@ -85,9 +91,10 @@ src/ui/                 SMALL DRAWING HELPERS used by scenes
   walkerSprite.ts         picks a walker's frame (walk, run, jump pose) and places its feet
   box.ts, bubble.ts, listPanel.ts, wrap.ts   Mac boxes, speech bubbles, menus, word wrap
   hotspotHighlight.ts     the blinking outline and name tag
+  peopleView.ts, propsView.ts, exitMarkers.ts, locationSign.ts   parts of the world view
+  headlamp.ts             the headlamp worn on the climber after dark
   statusIcons.ts          stat bars and the devil and halo score icons
   campStripLayout.ts      the strip's layers and when each shows (tent, snack bag, gear pile)
-  peopleView.ts           draws the people in a location and their speech bubbles
   initialsEntry.ts        three arcade letters for the high-score table
 art/                    the artist's sources; `npm run art` turns them into public/assets/
 public/assets/gfx/      generated PNGs + manifest.json + font. Never edit by hand.
@@ -348,6 +355,17 @@ tells it the variable may hold any of the three.
 
 **Dynamic `await import(path)`** (in `backgrounds.ts`) loads a module whose name is only known at
 run time. The build uses it to load every `art/bg/*.ts` script it finds.
+
+## Patterns in the game data (`src/data/`)
+
+**`export type * from './types/world'`** (in `schema.ts`) re-exports every type from another file.
+The data types are split by topic under `src/data/types/` (places, people, things, climbing,
+story), and `schema.ts` gathers them, so everyone keeps writing `import type { Npc } from
+'../data/schema'`. The `type` keyword means only types pass through: nothing is left at run time.
+
+**Small helper functions for repeated shapes**, such as `look(id, text)` in `dialogues/looks.ts` or
+`gear(id, name, value, weight)` in `items/gear.ts`. They build the same object shape every time, so
+each line of data reads as one line of facts.
 
 ## When something breaks
 

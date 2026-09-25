@@ -50,14 +50,15 @@ export function makeNight(day: Layer, seed: number, glows: NightGlow[], skyColou
   const night = new Layer(day.width, day.height);
   day.forEachFilled((x, y, value) => night.px(x, y, nightIndex(value)));
 
-  const nightSky = nightIndex(colourIndex(skyColour));
+  const daySky = colourIndex(skyColour);
   const twinkle = cycleIndices('stars');
   const white = colourIndex('#FFFFFF');
   const random = seededRandom(seed);
   for (let i = 0; i < 70; i++) {
     const x = randomInt(random, day.width);
     const y = randomInt(random, Math.floor(day.height * 0.5));
-    if (night.get(x, y) !== nightSky) continue;
+    // Stars only where the day picture shows sky: dark roofs can remap to the night sky's colour too.
+    if (day.get(x, y) !== daySky) continue;
     // Most stars are steady; a few use the cycling colours so they twinkle.
     night.px(x, y, random() < 0.6 ? white : twinkle[randomInt(random, twinkle.length)]);
   }

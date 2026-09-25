@@ -8,11 +8,11 @@ export const linesPerBox = 4;
 export const barkMaxChars = 30;
 
 // The glyphs the pixel font really has (from the artist's font.json). Before the font is built,
-// fall back to what it must have: printable ASCII, the Swedish letters and the key-hint arrows.
+// fall back to what it must have: printable ASCII, the Swedish letters and the key-hint arrows and markers.
 const fontJsonPath = join(import.meta.dirname, '..', '..', 'public', 'assets', 'gfx', 'font.json');
 const fontGlyphs: Set<string> = existsSync(fontJsonPath)
   ? new Set([...(JSON.parse(readFileSync(fontJsonPath, 'utf8')).chars as string)])
-  : new Set([...' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~åäöÅÄÖ←→↑↓▲']);
+  : new Set([...' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~åäöÅÄÖ←→↑↓▲▼']);
 
 function inFont(character: string): boolean {
   return character === '\n' || fontGlyphs.has(character);

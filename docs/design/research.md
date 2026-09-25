@@ -51,3 +51,15 @@ leaning on it for a joke that only works if it is true.
 - **Yosemite Medical Clinic**: in the Village, by the Ahwahnee road. Used for the clinic ending.
 - **Bears and dumpsters**: before the bear-proof dumpsters were everywhere, Valley bears worked
   the dumpsters at dusk and at night. Daytime diving is safer from bears but more visible.
+
+## M2 places and gear
+- **The Ahwahnee**: the grand 1927 hotel; the Great Lounge has huge fireplaces, and climbers were
+  known to sneak in to warm up until staff moved them on. Royal Arches starts right behind it:
+  a long 5.7 A0 (a pendulum) of about 16 pitches, often finished in the dark.
+- **Washington Column**: across from Half Dome. The East Face free route (5.11c) is a Valley
+  classic of steep cracks; the South Face (5.8 C1) is the usual first big wall (M3).
+- **YOSAR**: Search and Rescue volunteers have their own site in Camp 4 and are on call.
+- **Manure Pile / Cookie Cliff**: After Six (5.7) is the classic first Valley lead; Nutcracker (5.8)
+  was an early all-nut ascent; Outer Limits (5.10c) is a steep hand crack at Cookie Cliff.
+- **1994 gear prices** (estimates): harness about $50, figure-eight $15 (the ATC was new), 50 m
+  rope about $140, a set of four Friends about $220, a synthetic bag about $90.

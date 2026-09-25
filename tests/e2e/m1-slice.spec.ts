@@ -156,12 +156,17 @@ test('the M1 slice, keyboard first', async ({ page }) => {
     await page.waitForFunction(() => window.__dv!.view().climber.place === 'strip');
     await walkToFocus(page, 'Your sleeping spot', 'ArrowLeft');
     await saveScreen(page, 'm1-strip-evening.png');
-    const day = (await dvState(page)).day;
+    // A hungry climber collapses overnight and loses a day; this step tests sleeping, so the
+    // climber goes to bed fed (via __dv).
+    await page.evaluate(() => window.__dv!.setStat('hunger', 10));
+    const { day, collapses } = await dvState(page);
     await useHotspot(page, 'bed');
     await waitForModal(page, 'sleep');
     await saveScreen(page, 'm1-sleep.png');
     await waitForModal(page, null, 15_000);
-    expect((await dvState(page)).day).toBe(day + 1);
+    const after = await dvState(page);
+    expect(after.collapses).toBe(collapses);
+    expect(after.day).toBe(day + 1);
   });
 
   await test.step('end the run (via __dv) and enter initials', async () => {

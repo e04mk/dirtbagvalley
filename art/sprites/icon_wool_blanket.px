@@ -1,0 +1,25 @@
+# icon_wool_blanket: the wool blanket in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #666633
+  c #999966
+  d #333300
+frame 0
+................
+................
+................
+..aaaaaaaaaaaa..
+.abbbbbbbbbbbba.
+.cbccccccccccba.
+.abbbbbbbbbbbbc.
+.cbbbabbbbbbbba.
+.addddddddddddc.
+.cbbbbbbbbbbbba.
+.abbbbbbbbabbbc.
+.cbbbbbbbbbbbba.
+.abbbbbbbbbbbbc.
+..aaaaaaaaaaaa..
+................
+................

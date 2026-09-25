@@ -1,7 +1,7 @@
 // Body poses for the people generator: how far the legs stride, how the body bobs,
 // which foot is lifted and what the arms do. Values are in pixels.
 
-export type ArmPose = 'swing' | 'up' | 'back' | 'reachHigh' | 'reachLow';
+export type ArmPose = 'swing' | 'up' | 'back' | 'reachHigh' | 'reachLow' | 'rest';
 
 export type Pose = {
   stride: number; // + puts the front foot ahead; the back foot goes the other way
@@ -15,11 +15,12 @@ export type Pose = {
   frontArm: ArmPose;
   backArm: ArmPose | null; // null: hidden behind the body
   armSwing: number; // extra forward/back swing of a hanging arm
+  sit: boolean; // sitting on a log: thighs forward, shins down
 };
 
 const STAND: Pose = {
   stride: 0, bob: 0, liftBack: 0, liftFront: 0, kneeBack: 0, kneeFront: 0, crouch: 0, lean: 0,
-  frontArm: 'swing', backArm: null, armSwing: 0,
+  frontArm: 'swing', backArm: null, armSwing: 0, sit: false,
 };
 
 function pose(changes: Partial<Pose>): Pose {
@@ -65,4 +66,10 @@ export const CLIMB: Pose[] = [
   pose({ bob: -1, frontArm: 'reachLow', backArm: 'reachLow', liftFront: 2, kneeFront: 2, liftBack: 2, kneeBack: 2 }),
   pose({ frontArm: 'reachLow', backArm: 'reachHigh', liftBack: 5, kneeBack: 4 }),
   pose({ bob: -1, frontArm: 'reachLow', backArm: 'reachLow', liftFront: 2, kneeFront: 2, liftBack: 2, kneeBack: 2 }),
+];
+
+// Sitting by the fire on a log or a rock: forearms resting on the knees; the second frame nods.
+export const SIT: Pose[] = [
+  pose({ sit: true, frontArm: 'rest' }),
+  pose({ sit: true, frontArm: 'rest', bob: 1 }),
 ];

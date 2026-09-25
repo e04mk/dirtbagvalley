@@ -1,5 +1,5 @@
 # npc_tourist_de: German tourist: bucket hat, glasses, socks in sandals, backpack, map. Faces right; the bottom row is the shoe soles (foot anchor, bottom centre).
-# Frames: 0-1 idle, 2-7 walk. Started by tools/art/gen-people.ts; rerunning it overwrites hand edits.
+# Frames: 0-1 idle, 2-7 walk. Started by tools/art/gen-people.ts.
 size 24x47
 legend
   . transparent

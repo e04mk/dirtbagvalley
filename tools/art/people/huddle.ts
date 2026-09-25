@@ -1,5 +1,6 @@
 // The benighted climber: sitting huddled on a granite ledge at night, knees up, arms round the
-// shins, hood over the beanie, headlamp on. Two frames: still, then shivering one pixel sideways.
+// shins, hood over the beanie, no headlamp (that is why they are stuck). Two frames: still with a
+// breath cloud, then shivering one pixel sideways.
 import { Layer, outlinedPart } from '../layer';
 
 export const HUDDLE_WIDTH = 34;
@@ -48,10 +49,13 @@ export function drawHuddle(shiver: boolean): Layer {
   });
   frame.px(19 + dx, 7, '#000000'); // eye
   frame.px(20 + dx, 10, '#993333'); // mouth
-  frame.rect(20 + dx, 3, 2, 2, '#FFFF66'); // the headlamp, still on
-  frame.px(22 + dx, 3, '#000000');
 
-  if (shiver) {
+  if (!shiver) {
+    // A breath cloud in the cold air, in front of the mouth.
+    frame.px(23, 9, '#FFFFFF');
+    frame.rect(24, 7, 2, 2, '#FFFFFF');
+    frame.px(26, 6, '#FFFFFF');
+  } else {
     // Little shiver ticks either side.
     frame.px(3, 12, '#FFFFFF');
     frame.px(2, 14, '#FFFFFF');

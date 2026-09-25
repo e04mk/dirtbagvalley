@@ -35,7 +35,7 @@ export class MenuScene extends Phaser.Scene {
     const centerX = climber.place === 'world' ? climber.x % SCREEN_WIDTH : climber.x;
     this.panel = createListPanel(this, {
       title: data.title,
-      rows: this.options.map(option => ({ text: option.label, enabled: option.enabled })),
+      rows: this.options.map(option => ({ text: option.label, enabled: option.enabled, warning: option.warning })),
       centerX,
       top: MENU_TOP,
     });

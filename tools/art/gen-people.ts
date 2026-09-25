@@ -5,9 +5,9 @@ import { writeFileSync } from 'node:fs';
 import { Layer, outlinedPart } from './layer';
 import { drawPerson, headPosition, type Look } from './people/person';
 import { drawHuddle } from './people/huddle';
-import { IDLE, WALK, RUN, JUMP, CLIMB } from './people/poses';
+import { IDLE, WALK, RUN, JUMP, CLIMB, SIT } from './people/poses';
 import { formatPx } from './px';
-import { palette } from './palette';
+import { palette, nightIndex } from './palette';
 
 // One letter per colour, so the .px files are easy to read and touch up.
 const LEGEND: Record<string, string> = {
@@ -99,6 +99,60 @@ function shoppingCart(): Layer {
   return cart;
 }
 
+/** The El Cap Meadow tourists, 64×42: he peers up at El Cap through big binoculars, she points up at the climbers. */
+function writeBinocularTourists(): void {
+  const husband: Look = { ...TOURIST_US, camcorder: false, binoculars: true };
+  const frames = [0, 1].map((index) => {
+    const frame = new Layer(64, 42);
+    // She alternates between pointing up at the wall and standing with her arm down.
+    const wifePose = index === 0 ? { ...IDLE[0], frontArm: 'up' as const } : IDLE[1];
+    frame.blit(drawPerson(TOURIST_US_WIFE, wifePose, CLIMBER_FRAME_TOP), 30, 0);
+    frame.blit(drawPerson(husband, IDLE[index], CLIMBER_FRAME_TOP), 4, 0);
+    return frame;
+  });
+  const comments = [
+    'npc_tourist_binoculars: the tourist couple in El Cap Meadow, facing right toward El Cap.',
+    'He looks up through binoculars; she points up at the climbers. Frames 0-1 idle. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync('art/sprites/npc_tourist_binoculars.px', formatPx(frames, LEGEND, { idle: { fps: 1, frames: [0, 1] } }, comments, palette().colors));
+  console.log('wrote art/sprites/npc_tourist_binoculars.px (2 frames)');
+}
+
+// The Ahwahnee's guests: a silver-haired man in a blazer, his wife with a blonde perm and a fuchsia coat.
+const GUEST_HIM: Look = {
+  skin: '#FFCC99', top: '#333366', pants: '#CCCC99', shoes: '#663300', hair: '#CCCCCC', hairStyle: 'short', glasses: true,
+};
+const GUEST_HER: Look = {
+  skin: '#FFCCCC', cheeks: true, top: '#990066', pants: '#000000', shoes: '#000000', hair: '#FFFFCC', hairStyle: 'perm',
+};
+
+/** A leather suitcase standing on its end, with a handle and brass corners. */
+function suitcase(colour: string): Layer {
+  const layer = new Layer(12, 12);
+  layer.blit(outlinedPart(12, 12, (part) => { part.rect(1, 3, 10, 8, colour); part.rect(4, 1, 4, 2, '#663300'); }), 0, 0);
+  layer.px(2, 4, '#FFCC00');
+  layer.px(9, 4, '#FFCC00');
+  return layer;
+}
+
+/** The Ahwahnee guests with their luggage, 60×42: waiting for someone to carry it in. */
+function writeAhwahneeGuests(): void {
+  const frames = [0, 1].map((index) => {
+    const frame = new Layer(60, 42);
+    frame.blit(drawPerson(GUEST_HER, IDLE[1 - index], CLIMBER_FRAME_TOP), 34, 0, true);
+    frame.blit(drawPerson(GUEST_HIM, IDLE[index], CLIMBER_FRAME_TOP), 0, 0);
+    frame.blit(suitcase('#663300'), 20, 30);
+    frame.blit(suitcase('#663399'), 28, 30);
+    return frame;
+  });
+  const comments = [
+    'npc_ahwahnee_guests: a rich couple with their suitcases, waiting for someone to carry them in.',
+    'One prop, feet on the bottom row. Frames 0-1 idle. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync('art/sprites/npc_ahwahnee_guests.px', formatPx(frames, LEGEND, { idle: { fps: 1, frames: [0, 1] } }, comments, palette().colors));
+  console.log('wrote art/sprites/npc_ahwahnee_guests.px (2 frames)');
+}
+
 /** The tourist couple with their shopping cart, a single 56×42 prop with a 2-frame idle. */
 function writeCartCouple(): void {
   const husband: Look = { ...TOURIST_US, camcorder: false };
@@ -145,33 +199,97 @@ function writeHeadlampOverlay(): void {
   console.log(`wrote art/sprites/climber_headlamp.px (${frames.length} frames)`);
 }
 
-/** Benighted on the slab: the climber huddled on a ledge, 2 frames (still, shivering). */
+/** Benighted on the slab: the climber huddled on a ledge, 2 frames. Always shown at night, so night-remapped here. */
 function writeBenighted(): void {
-  const frames = [drawHuddle(false), drawHuddle(true)];
+  const frames = [drawHuddle(false), drawHuddle(true)].map((day) => {
+    const night = new Layer(day.width, day.height);
+    // Outlines stay pure black: it is a focal moment on its own and must read clearly.
+    const black = palette().colors.indexOf('#000000');
+    day.forEachFilled((x, y, value) => night.px(x, y, value === black ? black : nightIndex(value)));
+    return night;
+  });
   const comments = [
-    'fx_benighted: the climber huddled on a granite ledge at night, headlamp on. Shown on the benighted event.',
-    'Frames: 0 still, 1 shivering. The ledge is the bottom 6 rows. Started by tools/art/gen-people.ts.',
+    'fx_benighted: the climber huddled on a granite ledge at night, no headlamp, in night colours with black outlines. Shown on the benighted event.',
+    'Frames: 0 still with a breath cloud, 1 shivering. The ledge is the bottom 6 rows. Started by tools/art/gen-people.ts.',
   ];
   writeFileSync('art/sprites/fx_benighted.px', formatPx(frames, LEGEND, { shiver: { fps: 5, frames: [0, 1, 0, 0, 1, 1] } }, comments, palette().colors));
   console.log('wrote art/sprites/fx_benighted.px (2 frames)');
 }
 
-/** NPCs get idle (2 frames) and walk (6 frames). */
-function writeNpc(id: string, look: Look, frameTop: number, description: string): void {
-  const frames = [...IDLE, ...WALK].map((pose) => drawPerson(look, pose, frameTop));
-  const anims = { idle: { fps: 2, frames: [0, 1] }, walk: { fps: 8, frames: [2, 3, 4, 5, 6, 7] } };
+/**
+ * NPCs get idle (2 frames) and walk (6 frames). Extras, appended in this order when asked for:
+ * run (6 frames, for chasers like the ranger) and sit (2 frames, for partners by the fire).
+ */
+function writeNpc(id: string, look: Look, frameTop: number, description: string, extras: { run?: boolean; sit?: boolean } = {}): void {
+  const poses = [...IDLE, ...WALK];
+  const anims: Record<string, { fps: number; frames: number[] }> = { idle: { fps: 2, frames: [0, 1] }, walk: { fps: 8, frames: [2, 3, 4, 5, 6, 7] } };
+  if (extras.run) {
+    anims.run = { fps: 14, frames: [poses.length, poses.length + 1, poses.length + 2, poses.length + 3, poses.length + 4, poses.length + 5] };
+    poses.push(...RUN);
+  }
+  if (extras.sit) {
+    anims.sit = { fps: 1, frames: [poses.length, poses.length, poses.length, poses.length + 1] };
+    poses.push(...SIT);
+  }
+  const frames = poses.map((pose) => drawPerson(look, pose, frameTop));
   const comments = [
     `${id}: ${description}. Faces right; the bottom row is the shoe soles (foot anchor, bottom centre).`,
-    'Frames: 0-1 idle, 2-7 walk. Started by tools/art/gen-people.ts; rerunning it overwrites hand edits.',
+    `Frames: 0-1 idle, 2-7 walk${extras.run ? ', then 6 run' : ''}${extras.sit ? ', then 2 sit' : ''}. Started by tools/art/gen-people.ts.`,
   ];
   writeFileSync(`art/sprites/${id}.px`, formatPx(frames, LEGEND, anims, comments, palette().colors));
   console.log(`wrote art/sprites/${id}.px (${frames.length} frames)`);
 }
 
-writeNpc('npc_lasse', LASSE, CLIMBER_FRAME_TOP, 'Lasse from Göteborg: blond beard, blue and yellow beanie, sweater with a yoke');
+// Nigel: pale, ginger and English, in a purple jumper, never without his mug of tea.
+const NIGEL: Look = {
+  skin: '#FFCCCC', cheeks: true, top: '#663399', pants: '#555555', shoes: '#333333', hair: '#CC6633', hairStyle: 'short', mug: true,
+};
+// Skye: a stoned Californian: tie-dye, board shorts, sandals, dreads and shades.
+// (As approved in the style demo, plus the crash pad he boulders with.)
+const SKYE: Look = {
+  body: 'slim', skin: '#FFCC99', top: '#FF66CC', tieDye: ['#FFFF33', '#33CCFF', '#FF66CC'], shortSleeves: true, pants: '#CC9966', shorts: true,
+  shoes: '#996633', sandals: true, hair: '#996633', hairStyle: 'dreads', shades: true, crashPad: '#3366CC', seed: 9,
+};
+// The Mountain Room Bar's bartender: an American woman in her forties, auburn perm, bar apron.
+const BARTENDER: Look = {
+  skin: '#FFCC99', top: '#CC3333', sleeve: '#CC3333', apron: '#FFFFFF', pants: '#333333', shoes: '#000000', hair: '#993300', hairStyle: 'perm',
+  cheeks: true,
+};
+// The Mountain Shop clerk: a French climber with a moustache, in a Chamonix T-shirt.
+const CLERK: Look = {
+  skin: '#FFCC99', top: '#3366CC', logo: '#FFFFFF', shortSleeves: true, pants: '#996633', shoes: '#663300', hair: '#333333', hairStyle: 'short',
+  mustache: '#333333',
+};
+// A park ranger: the flat hat, a grey shirt with a gold badge, green trousers, a belt.
+const RANGER: Look = {
+  skin: '#FFCC99', top: '#CCCCCC', pants: '#336633', shoes: '#333333', hair: '#663300', hairStyle: 'short',
+  hat: { kind: 'ranger', colour: '#996633' }, badge: true, belt: '#663300',
+};
+
+// Ahwahnee security: a navy blazer with a badge, grey trousers, a stern moustache.
+const SECURITY: Look = {
+  skin: '#FFCC99', top: '#003366', pants: '#666666', shoes: '#000000', hair: '#333333', hairStyle: 'short',
+  mustache: '#333333', badge: true,
+};
+// The YOSAR captain: red rescue jacket, white helmet, the rope coil, a beard.
+const YOSAR_CAPTAIN: Look = {
+  skin: '#FFCC99', top: '#CC0000', zip: '#990000', pants: '#333333', shoes: '#663300', hair: '#996633', hairStyle: 'short',
+  hat: { kind: 'cap', colour: '#FFFFFF' }, beard: '#996633', rope: true,
+};
+
+writeNpc('npc_security', SECURITY, CLIMBER_FRAME_TOP, 'Ahwahnee security: navy blazer with a badge, grey trousers, a moustache');
+writeNpc('npc_yosar_captain', YOSAR_CAPTAIN, CLIMBER_FRAME_TOP, 'the YOSAR captain: red rescue jacket, white helmet, rope coil, beard');
+writeNpc('npc_nigel', NIGEL, CLIMBER_FRAME_TOP, 'Nigel from Sheffield: pale, ginger, purple jumper, a mug of tea', { sit: true });
+writeNpc('npc_skye', SKYE, CLIMBER_FRAME_TOP, 'Skye from California: tie-dye, board shorts, sandals, dreads, shades, crash pad', { sit: true });
+writeNpc('npc_bartender', BARTENDER, CLIMBER_FRAME_TOP, 'the Mountain Room Bar bartender: a woman in her forties, auburn perm, red shirt, white apron');
+writeNpc('npc_shop_clerk', CLERK, CLIMBER_FRAME_TOP, 'the Mountain Shop clerk: a French climber, moustache, blue Chamonix T-shirt');
+writeNpc('npc_ranger', RANGER, CLIMBER_FRAME_TOP, 'a park ranger: flat hat, grey shirt with badge, green trousers', { run: true });
+writeNpc('npc_lasse', LASSE, CLIMBER_FRAME_TOP, 'Lasse from Göteborg: blond beard, blue and yellow beanie, sweater with a yoke', { sit: true });
 writeNpc('npc_tourist_us', TOURIST_US, CLIMBER_FRAME_TOP, 'American tourist: Hawaiian shirt, camcorder, fanny pack, socks');
 writeNpc('npc_tourist_de', TOURIST_DE, 0, 'German tourist: bucket hat, glasses, socks in sandals, backpack, map');
 writeCartCouple();
+writeAhwahneeGuests();
+writeBinocularTourists();
 writeHeadlampOverlay();
 writeBenighted();
 writeClimber('climber_m', CLIMBER_MAN, 'the climber, man: beard, beanie, flannel, patched jeans, chalk bag, rope');

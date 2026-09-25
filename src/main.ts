@@ -22,6 +22,9 @@ import { MapScene } from './scenes/MapScene';
 import { ChaseScene } from './scenes/ChaseScene';
 import { SleepScene } from './scenes/SleepScene';
 import { EndScene } from './scenes/EndScene';
+import { BenightedScene } from './scenes/BenightedScene';
+import { ClimbScene } from './scenes/ClimbScene';
+import { RainScene } from './scenes/RainScene';
 import { setSceneStarter, startNextPresentation } from './engine/presentQueue';
 import { installEventRouter } from './engine/eventRouter';
 import { onNewRun } from './engine/newRun';
@@ -47,7 +50,7 @@ const game = new Phaser.Game({
   // Drawn in this order, so later ones are on top: the chase covers the world, messages
   // float over the chase, and the end screen covers everything.
   scene: [
-    BootScene, LocationScene, StatusBarScene, CampStripScene, ChaseScene, MapScene,
+    BootScene, LocationScene, RainScene, StatusBarScene, CampStripScene, ClimbScene, ChaseScene, BenightedScene, MapScene,
     MenuScene, DialogueScene, StoreScene, PackScene, FlashScene, SleepScene, HelpScene, EndScene,
   ],
 });
@@ -61,7 +64,7 @@ game.events.on(Phaser.Core.Events.PRE_STEP, () => {
 setSceneStarter((key, data) => game.scene.run(key, data));
 installEventRouter();
 // The camp strip draws the climber too, so it rebuilds for a new run's climber.
-const OVERLAY_SCENES = ['Menu', 'Dialogue', 'Store', 'Pack', 'Map', 'Chase', 'Sleep', 'End'];
+const OVERLAY_SCENES = ['Menu', 'Dialogue', 'Store', 'Pack', 'Map', 'Climb', 'Chase', 'Benighted', 'Sleep', 'End'];
 onNewRun(() => {
   // Close any overlay left from the old run, and rebuild the strip for the new climber.
   for (const key of OVERLAY_SCENES) {

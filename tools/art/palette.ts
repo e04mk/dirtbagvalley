@@ -6,6 +6,8 @@ export type Palette = {
   colors: string[];
   transparentIndex: number;
   night: Record<string, number>;
+  storm: Record<string, number>;
+  coldSnap: Record<string, number>;
   emissive: number[];
   cycle: { name: string; indices: number[]; speedMs: number }[];
 };

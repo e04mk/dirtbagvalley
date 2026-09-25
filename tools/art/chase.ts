@@ -9,17 +9,17 @@ import { drawPine } from './scenery/trees';
 import { drawGround, drawTufts, drawPebbles, prop } from './scenery/props';
 import { seededRandom } from './random';
 
-const WIDTH = 320;
-const HEIGHT = 168;
-const GROUND = 150;
-const SKY = '#CCFFFF';
+export const WIDTH = 320;
+export const HEIGHT = 168;
+export const GROUND = 150;
+export const SKY = '#CCFFFF';
 
 /**
  * Makes a tile that loops seamlessly. `once` draws shapes that span the whole tile and have the
  * same height at both edges (walls, ridges, ground). `repeated` draws small things (trees, boulders)
  * three times side by side, so anything crossing an edge comes back in on the other side.
  */
-function tile(once: (layer: Layer) => void, repeated: (layer: Layer, offsetX: number) => void): Layer {
+export function tile(once: (layer: Layer) => void, repeated: (layer: Layer, offsetX: number) => void): Layer {
   const wide = new Layer(WIDTH * 3, HEIGHT);
   const middle = new Layer(WIDTH, HEIGHT);
   once(middle);

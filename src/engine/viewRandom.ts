@@ -1,16 +1,23 @@
-// Random numbers for presentation only (NPC idling, bark picks, chase obstacles). The game has
-// no Math.random(); this is a small seeded generator so e2e runs look the same every time.
+// Random numbers for presentation only (NPC idling, which bark, which exchange, chase
+// obstacles). It uses the sim's seeded generator from src/sim/rng.ts, seeded from the run seed,
+// so a seeded run looks the same every time. Never Math.random().
 
-let seed = 12345;
+import { rngStateFromSeed, nextRandom } from '../sim/rng';
 
-export function seedViewRandom(value: number): void {
-  seed = (value >>> 0) || 1;
+// A different stream from the game's own: the looks must never change the rules' dice.
+const PRESENTATION_SALT = 0x9e3779b9;
+
+let state = rngStateFromSeed(1 ^ PRESENTATION_SALT);
+
+export function seedViewRandom(runSeed: number): void {
+  state = rngStateFromSeed(runSeed ^ PRESENTATION_SALT);
 }
 
-// A number from 0 (inclusive) to 1 (exclusive). Same formula as the style demo's R().
+// A number from 0 (inclusive) to 1 (exclusive).
 export function viewRandom(): number {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 4294967296;
+  const step = nextRandom(state);
+  state = step.next;
+  return step.value;
 }
 
 export function viewRandomBetween(min: number, max: number): number {

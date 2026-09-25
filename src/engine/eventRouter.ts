@@ -2,17 +2,22 @@
 // a chase or the end screen. The only place that reacts to SimEvents in general.
 
 import type { SimEvent, GameState } from '../sim';
-import { items, threats } from '../data';
+import { items, threats, npcs } from '../data';
 import { onSimEvents } from './session';
 import { present, presentNow } from './presentQueue';
 import { flash } from './flash';
 import { t } from '../ui/strings';
 
+function npcName(id: string): string {
+  return npcs.find(npc => npc.id === id)?.name ?? id;
+}
+
 function itemName(id: string): string {
   return items.find(item => item.id === id)?.name ?? id;
 }
 
-function handle(event: SimEvent, state: GameState, quiet: Set<string>): void {
+// cragRaiders: who got at the food you left at the base while you climbed (shown after the climb).
+function handle(event: SimEvent, state: GameState, quiet: Set<string>, cragRaiders: string[]): void {
   switch (event.type) {
     case 'stashed':
       flash(t('flash_stashed', { n: event.n, item: itemName(event.item).toUpperCase() }));
@@ -20,9 +25,11 @@ function handle(event: SimEvent, state: GameState, quiet: Set<string>): void {
     case 'unstashed':
       flash(t('flash_unstashed', { n: event.n, item: itemName(event.item).toUpperCase() }));
       break;
-    case 'raid':
-      flash(t(`flash_raid_${event.by}`, { n: event.n, item: itemName(event.item).toUpperCase() }));
+    case 'raid': {
+      const key = event.at === 'crag' ? `flash_raid_crag_${event.by}` : `flash_raid_${event.by}`;
+      flash(t(key, { n: event.n, item: itemName(event.item).toUpperCase() }));
       break;
+    }
     case 'item_gained':
       if (quiet.has(event.item)) break;
       flash(t('flash_item_gained', { n: event.n, item: itemName(event.item).toUpperCase() }));
@@ -42,6 +49,30 @@ function handle(event: SimEvent, state: GameState, quiet: Set<string>): void {
       break;
     case 'dialogue':
       present({ scene: 'Dialogue', modal: 'dialogue', data: { id: event.id } });
+      break;
+    case 'benighted':
+      present({ scene: 'Benighted', modal: 'benighted', data: { crag: event.crag } });
+      flash(t('flash_benighted', { n: event.warmthLost }));
+      break;
+    case 'partner_hired':
+      flash(t('flash_partner_hired', { name: npcName(event.npc).toUpperCase() }));
+      break;
+    case 'loan_started':
+      flash(t('flash_loan_started', { item: itemName(event.item).toUpperCase(), day: event.dueDay }));
+      break;
+    case 'loan_returned':
+      flash(t('flash_loan_returned', { item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'loan_overdue':
+      flash(t('flash_loan_overdue', { name: npcName(event.npc).toUpperCase(), item: itemName(event.item).toUpperCase() }));
+      break;
+    case 'camp_changed':
+      flash(t(`flash_camp_${event.camp}`));
+      break;
+    case 'climbed':
+      // The climb plays first; a benighted night, if any, follows it in the queue.
+      present({ scene: 'Climb', modal: 'climb', data: { crag: event.crag, raiders: cragRaiders } });
+      if (event.skillGained > 0) flash(t('flash_skill_gain', { n: Math.round(event.skillGained) }));
       break;
     case 'chase_over': {
       const threat = threats.find(candidate => candidate.id === event.threat);
@@ -78,6 +109,7 @@ export function installEventRouter(): void {
     for (const event of events) {
       if (event.type === 'stashed' || event.type === 'unstashed' || event.type === 'raid') quiet.add(event.item);
     }
-    for (const event of events) handle(event, state, quiet);
+    const cragRaiders = events.flatMap(event => (event.type === 'raid' && event.at === 'crag' ? [event.by] : []));
+    for (const event of events) handle(event, state, quiet, cragRaiders);
   });
 }

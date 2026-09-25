@@ -3,5 +3,6 @@
 import type { Item } from '../schema';
 import { foodItems } from './food';
 import { gearItems } from './gear';
+import { climbingGearItems } from './climbingGear';
 
-export const items: Item[] = [...foodItems, ...gearItems];
+export const items: Item[] = [...foodItems, ...gearItems, ...climbingGearItems];

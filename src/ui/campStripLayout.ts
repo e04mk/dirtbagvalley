@@ -2,6 +2,8 @@
 // picture with the thing already in place, so they simply stack; each shows only when it should.
 
 import type { GameState } from '../sim';
+import { area } from '../data';
+import { wearsHeadlamp } from './headlamp';
 
 export type StripLayer = {
   id: string;                               // GfxId from the artist's manifest
@@ -22,9 +24,9 @@ function carriesFood(state: GameState): boolean {
 const GEAR_STAGES: string[][] = [
   [],
   ['rope'],
-  ['rope', 'rack'],
-  ['rope', 'rack', 'haul_bag'],
-  ['rope', 'rack', 'haul_bag', 'portaledge', 'water_jug'],
+  ['rope', 'small_rack'],
+  ['rope', 'small_rack', 'haul_bag'],
+  ['rope', 'small_rack', 'haul_bag', 'portaledge', 'water_jug'],
 ];
 
 export function gearStage(state: GameState): number {
@@ -35,6 +37,29 @@ export function gearStage(state: GameState): number {
   return stage;
 }
 
+// Your paid site (not hiding in the boulders or staying at the YOSAR site).
+function atOwnSite(state: GameState): boolean {
+  return state.camp === area.campLocation;
+}
+
+// Which raiders came by on which day, so the strip can show the damage (a torn tent, an
+// unzipped pack) for the rest of that day. Presentation only; the sim has done the rest.
+const raidDays = new Map<string, number>();
+
+export function noteRaid(by: string, day: number): void {
+  raidDays.set(by, day);
+}
+
+function raidedToday(state: GameState, by: string): boolean {
+  return raidDays.get(by) === state.day;
+}
+
+const BEDDING_BEST_FIRST = ['sleeping_bag', 'cheapo_bag', 'wool_blanket'];
+
+function bedding(state: GameState): string | null {
+  return BEDDING_BEST_FIRST.find(itemId => owns(state, itemId)) ?? null;
+}
+
 // Filled in by setFoodIds() from the item data, so this file needs no data import.
 let FOOD_IDS = new Set<string>();
 export function setFoodIds(ids: string[]): void {
@@ -43,12 +68,24 @@ export function setFoodIds(ids: string[]): void {
 
 export const STRIP_LAYERS: StripLayer[] = [
   { id: 'strip_ground', visible: () => true },
-  { id: 'strip_sleeping_bag', visible: state => owns(state, 'sleeping_bag') },
-  { id: 'strip_cheapo_bag', visible: state => owns(state, 'cheapo_bag') && !owns(state, 'sleeping_bag') },
-  { id: 'strip_tent', visible: state => owns(state, 'tent') },
-  { id: 'strip_bearbox', visible: () => true },
+  // One bedding piece, the best you own: sleeping bag, then cheapo bag, then blanket.
+  { id: 'strip_sleeping_bag', visible: state => bedding(state) === 'sleeping_bag' },
+  { id: 'strip_cheapo_bag', visible: state => bedding(state) === 'cheapo_bag' },
+  { id: 'strip_wool_blanket', visible: state => bedding(state) === 'wool_blanket' },
+  // Your tent at your own site (torn after a bear came by today); hiding out, the boulders or
+  // the YOSAR tent stand in its place.
+  { id: 'strip_tent', visible: state => atOwnSite(state) && owns(state, 'tent') && !raidedToday(state, 'bear') },
+  { id: 'strip_tent_torn', visible: state => atOwnSite(state) && owns(state, 'tent') && raidedToday(state, 'bear') },
+  { id: 'strip_camp4_boulders', visible: state => state.camp === 'camp4_boulders' },
+  { id: 'strip_yosar_site', visible: state => state.camp === 'yosar_site' },
+  // No bear box when you're hiding in the boulders.
+  { id: 'strip_bearbox', visible: state => state.camp !== 'camp4_boulders' },
+  { id: 'strip_backpack', visible: state => owns(state, 'backpack') && !raidedToday(state, 'raven') },
+  { id: 'strip_pack_open', visible: state => owns(state, 'backpack') && raidedToday(state, 'raven') },
   // Food you carry sits out in the snack bag, where raiders can get it.
   { id: 'strip_snackbag', visible: carriesFood },
+  // By day the headlamp lies in camp; in the evening and at night you wear it.
+  { id: 'strip_headlamp', visible: state => owns(state, 'headlamp') && !wearsHeadlamp(state) },
   { id: 'strip_firepit', visible: () => true },
   { id: 'strip_fire', anim: 'burn', visible: () => true },
   ...GEAR_STAGES.map((_, stage): StripLayer => ({ id: `strip_gear_${stage}`, visible: state => gearStage(state) === stage })),

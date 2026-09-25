@@ -68,6 +68,31 @@ function nightColour(colour: string): string {
   return hex(snapToCube(red * 0.35), snapToCube(green * 0.4), snapToCube(blue * 0.5 + 40));
 }
 
+// Storm light: a sky darker than the rock, wet dark granite, darker dirt and greens, all
+// hand-picked so hues stay true. Other colours go a step darker. Lights keep their colour.
+const STORM_FIXED: Record<string, string> = {
+  '#CCFFFF': '#888888', '#CCCCFF': '#999999', '#9999CC': '#666699', // sky and far ridges
+  '#EEEEEE': '#CCCCCC', '#DDDDDD': '#BBBBBB', '#BBBBBB': '#999999', '#CCCCCC': '#999999', '#999999': '#888888', // granite
+  '#CC9966': '#996633', '#996633': '#663300', '#CCCC99': '#999966', // dirt and paths
+  '#99CC66': '#669933', '#66CC33': '#339900', '#339900': '#336600', '#669933': '#336600', // greens
+  '#FFFFFF': '#DDDDDD', '#FFFFCC': '#CCCC99',
+};
+
+function stormColour(colour: string): string {
+  if (STORM_FIXED[colour]) return STORM_FIXED[colour];
+  if (EMISSIVE.includes(colour) || colour === TRANSPARENT) return colour;
+  if (CYCLES.some((cycle) => cycle.colours.includes(colour))) return colour;
+  const [red, green, blue] = [1, 3, 5].map((start) => snapToCube(parseInt(colour.slice(start, start + 2), 16) * 0.8));
+  return hex(red, green, blue);
+}
+
+// A cold snap: a hard, pale, darker sky and frosted greens; everything else stays as it is.
+const COLD_SNAP: Record<string, string> = {
+  '#CCFFFF': '#99CCCC', '#CCCCFF': '#9999CC', '#9999CC': '#666699', // the sky and far ridges
+  '#FFFFFF': '#EEEEEE', // snow-light whites
+  '#99CC66': '#99CC99', '#66CC33': '#669966', '#339900': '#336633', // frosted meadow and grass
+};
+
 export function buildPalette() {
   const colours = macColours();
   const indexOf = (colour: string) => {
@@ -76,15 +101,22 @@ export function buildPalette() {
     return index;
   };
   const night: Record<string, number> = {};
+  const storm: Record<string, number> = {};
+  const coldSnap: Record<string, number> = {};
+  for (const [from, to] of Object.entries(COLD_SNAP)) coldSnap[indexOf(from)] = indexOf(to);
   colours.forEach((colour, index) => {
     const target = indexOf(nightColour(colour));
     if (target !== index) night[index] = target;
+    const stormTarget = indexOf(stormColour(colour));
+    if (stormTarget !== index) storm[index] = stormTarget;
   });
   return {
-    comment: 'Mac 8-bit system palette in original order. night: index -> index remap. cycle: rotate the colours of these indices every speedMs. transparentIndex is never drawn.',
+    comment: 'Mac 8-bit system palette in original order. night, storm and coldSnap: index -> index remaps (storm and coldSnap are daytime weather). cycle: rotate the colours of these indices every speedMs. transparentIndex is never drawn.',
     colors: colours,
     transparentIndex: indexOf(TRANSPARENT),
     night,
+    storm,
+    coldSnap,
     emissive: EMISSIVE.map(indexOf),
     cycle: CYCLES.map((cycle) => ({ name: cycle.name, indices: cycle.colours.map(indexOf), speedMs: cycle.speedMs })),
   };

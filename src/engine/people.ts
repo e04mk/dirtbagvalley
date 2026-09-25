@@ -28,6 +28,7 @@ export type Person = {
   lastBarkId: string | null;
   bubble: { text: string; secondsLeft: number } | null;
   talking: boolean;                // stands still while in a conversation
+  chatting: boolean;               // in an ambient exchange with someone nearby
 };
 
 let secondsSinceAnyBark = GLOBAL_BARK_GAP;
@@ -36,6 +37,26 @@ let conversationWith: string | null = null;
 
 export function setConversationWith(npcId: string | null): void {
   conversationWith = npcId;
+}
+
+// Barks and ambient exchanges share one rule: nobody talks over anybody else.
+export function quietLongEnough(): boolean {
+  return secondsSinceAnyBark >= GLOBAL_BARK_GAP;
+}
+
+export function noteSomeoneSpoke(): void {
+  secondsSinceAnyBark = 0;
+}
+
+export function showBubble(person: Person, text: string, seconds = BUBBLE_SECONDS): void {
+  person.bubble = { text, secondsLeft: seconds };
+}
+
+// The people in the location on screen now, for the debug hook and forced exchanges.
+let peopleHere: Person[] = [];
+
+export function currentPeople(): Person[] {
+  return peopleHere;
 }
 
 export function peopleAt(state: GameState, locationId: string): Person[] {
@@ -49,9 +70,10 @@ export function peopleAt(state: GameState, locationId: string): Person[] {
     people.push({
       npc, x: place.x, home: place.x, homeFacing: facing, facing, walkTarget: null, walkPhase: 0,
       waitSeconds: viewRandomBetween(2, 6), barkCooldown: viewRandomBetween(1, 4), lastBarkId: null,
-      bubble: null, talking: false,
+      bubble: null, talking: false, chatting: false,
     });
   }
+  peopleHere = people;
   return people;
 }
 
@@ -61,7 +83,7 @@ export function updatePerson(person: Person, dt: number): void {
     person.bubble.secondsLeft -= dt;
     if (person.bubble.secondsLeft <= 0) person.bubble = null;
   }
-  person.talking = person.npc.id === conversationWith;
+  person.talking = person.npc.id === conversationWith || person.chatting;
   if (person.talking) {
     person.walkTarget = null;
     person.walkPhase = 0;
@@ -86,7 +108,9 @@ export function updatePerson(person: Person, dt: number): void {
   person.waitSeconds -= dt;
   if (person.waitSeconds > 0) return;
   if (viewRandom() < 0.7) {
-    person.walkTarget = Math.round(person.home + viewRandomBetween(-ROAM_DISTANCE, ROAM_DISTANCE));
+    // Rangers patrol further than tourists shuffle (Npc.roam).
+    const roam = person.npc.roam ?? ROAM_DISTANCE;
+    person.walkTarget = Math.round(person.home + viewRandomBetween(-roam, roam));
   } else {
     person.waitSeconds = viewRandomBetween(3, 9);
   }

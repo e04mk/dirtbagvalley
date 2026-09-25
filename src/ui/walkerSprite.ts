@@ -49,6 +49,18 @@ export function updateWalkerSprite(sprite: Phaser.GameObjects.Sprite, pose: Walk
   sprite.setPosition(Math.round(screenX), Math.round(groundY + lift + bob));
 }
 
+// A layer drawn over a walker with the same frames, like the climber's headlamp: it copies the
+// walker's texture frame, position and facing every frame. Only use it when both sheets exist,
+// so their frame numbers match.
+export function followWalker(overlay: Phaser.GameObjects.Sprite, walker: Phaser.GameObjects.Sprite, shown: boolean): void {
+  overlay.setVisible(shown && walker.visible);
+  if (!overlay.visible) return;
+  overlay.setFrame(walker.frame.name);
+  overlay.setFlipX(walker.flipX);
+  overlay.setPosition(walker.x, walker.y);
+  overlay.setDepth(walker.depth + 1);
+}
+
 function frameFor(gfxId: string, pose: WalkerPose): number {
   const anims = gfxEntry(gfxId)?.anims ?? {};
   if (pose.jump) {

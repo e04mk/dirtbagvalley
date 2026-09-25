@@ -15,6 +15,14 @@ describe('use_item', () => {
     expect(after.tally.eaten_top_ramen).toBe(1);
   });
 
+  it('hot food warms you by its warmth, cold food does not', () => {
+    const state = runAt('camp4', { items: { top_ramen: 1, pizza_slice: 1 } });
+    const hot = apply(state, { type: 'use_item', item: 'top_ramen' }).state;
+    expect(hot.stats.warmth).toBe(Math.min(100, state.stats.warmth + (findItem('top_ramen')!.warmth ?? 0)));
+    const cold = apply(state, { type: 'use_item', item: 'pizza_slice' }).state;
+    expect(cold.stats.warmth).toBe(state.stats.warmth + (findItem('pizza_slice')!.warmth ?? 0));
+  });
+
   it('booze warms you and adds a hangover level', () => {
     const state = runAt('camp4', { items: { beer: 1 } });
     const { state: after } = apply(state, { type: 'use_item', item: 'beer' });

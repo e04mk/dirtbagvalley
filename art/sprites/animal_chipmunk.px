@@ -1,5 +1,5 @@
 # animal_chipmunk: the granola thief.
-# Frames: 0-1 idle (tail flick), 2-3 run.
+# Frames: 0-1 idle (tail flick), 2-3 run, 4-5 nibble (sitting up, eating your granola).
 # Faces right; the bottom row is where the feet stand. Started by tools/art/gen-animals.ts.
 size 12x9
 legend
@@ -8,8 +8,10 @@ legend
   c #996633
   f #663300
   w #FFFFFF
+  m #CC9966
 anim idle 3 0 1
 anim walk 10 2 3
+anim nibble 6 4 5
 frame 0
 .kk.....k...
 kcck...kck..
@@ -50,3 +52,23 @@ kcck...kck..
 ..kccccccckk
 ...kkccckk..
 .....kkk....
+frame 4
+.....kcckk..
+kk..kccckck.
+cck.kccccmk.
+ccckcccccck.
+kcccfwccmk..
+.kccfwcck...
+..kcfwcck...
+...kccck....
+....kck.....
+frame 5
+.....kcckk..
+kk..kccckck.
+cck.kccccck.
+ccckcccmcmk.
+kcccfwccmk..
+.kccfwcck...
+..kcfwcck...
+...kccck....
+....kck.....

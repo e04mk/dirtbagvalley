@@ -6,6 +6,7 @@ import type { Action, GameState } from './types';
 import { defaultTuning as tuning } from './tuning';
 import { area } from '../data/area';
 import { dailyHeatDrop } from './time';
+import { playThrough } from './testHelpers';
 
 // Applies a list of actions and returns the final state.
 function play(state: GameState, actions: Action[]): GameState {
@@ -95,6 +96,13 @@ describe('apply', () => {
     expect(apply(newRun(1), { type: 'travel', to: 'swan_slab' }).state.phase).toBe('afternoon');
   });
 
+  it('walks only to neighbours; anywhere else needs the map', () => {
+    expect(apply(newRun(1), { type: 'walk', to: 'yosemite_village' }).events)
+      .toEqual([{ type: 'rejected', reason: 'not_neighbour' }]);
+    const back = apply(apply(newRun(1), { type: 'walk', to: 'swan_slab' }).state, { type: 'walk', to: 'camp4' });
+    expect(back.state.location).toBe('camp4');
+  });
+
   it('never takes more items than you have', () => {
     const { state, events } = apply(newRun(1), { type: 'effect', effect: { take: [{ item: 'beanie', n: 5 }] } });
     expect(state.items.beanie).toBeUndefined();
@@ -142,11 +150,12 @@ describe('time', () => {
 
   it('ends the run with snow after the night of day 30', () => {
     let state = newRun(5);
-    for (let day = 1; day < area.seasonDays; day++) state = play(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
+    for (let day = 1; day < area.seasonDays; day++) state = playThrough(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
     expect(state.day).toBe(area.seasonDays);
     expect(isOver(state)).toBeNull();
-    state = play(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
+    state = playThrough(state, [stayAlive, { type: 'wait' }, { type: 'wait' }, { type: 'wait' }]);
     expect(state.phase).toBe('night');
+    if (state.chase !== null) state = apply(state, { type: 'chase_result', success: true, quality: 1 }).state;
     const last = apply(state, { type: 'wait' });
     expect(isOver(last.state)).toBe('season_end');
     expect(last.events).toContainEqual({ type: 'run_over', cause: 'season_end' });
@@ -160,6 +169,10 @@ describe('the body', () => {
     expect(events).toContainEqual({ type: 'collapsed' });
     expect(state.day).toBe(2);
     expect(state.collapses).toBe(1);
+  });
+
+  it('tuning: the day lost to a collapse cannot collapse you again', () => {
+    expect(tuning.hungerAfterCollapse + 4 * tuning.hungerPerPhase).toBeLessThan(100);
   });
 
   it('sends you to the clinic at zero warmth and evicts you at max heat', () => {

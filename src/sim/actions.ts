@@ -11,6 +11,12 @@ import { buy, sell } from './shops';
 import { climbCrag } from './crags';
 import { resolveChase } from './chases';
 import { stash, unstash } from './camp';
+import { talk } from './talk';
+import { nightLimitReached } from './campsite';
+import { checkDanger } from './danger';
+import { hirePartner } from './partners';
+import { borrow, returnItem } from './loans';
+import { areNeighbours } from './lookup';
 import { tune } from './tuning';
 
 // Changes `draft` in place for one action.
@@ -40,8 +46,13 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
       passPhases(draft, tune(draft).travelPhases, events);
       return;
     case 'walk':
-      // Walking into the next location costs no time; only the map's travel does.
+      // Walking to a neighbour (a screen edge or a ▲ path) costs no time; only the map's travel does.
+      if (!areNeighbours(draft.location, action.to)) {
+        events.push({ type: 'rejected', reason: 'not_neighbour' });
+        return;
+      }
       moveTo(draft, action.to, events);
+      checkDanger(draft, events);
       return;
     case 'effect':
       runEffectAction(draft, action.effect, action.cost, events);
@@ -56,7 +67,19 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
       sell(draft, action.store, action.item, action.n, events);
       return;
     case 'climb_crag':
-      climbCrag(draft, action.crag, action.effect, events);
+      climbCrag(draft, action.crag, action.effect, action.inDark === true, events);
+      return;
+    case 'talk':
+      talk(draft, action.npc, events);
+      return;
+    case 'hire_partner':
+      hirePartner(draft, action.npc, events);
+      return;
+    case 'borrow':
+      borrow(draft, action.npc, action.item, events);
+      return;
+    case 'return_item':
+      returnItem(draft, action.npc, action.item, events);
       return;
     case 'stash':
       stash(draft, action.item, events);
@@ -96,6 +119,10 @@ export function canSleep(state: GameState): boolean {
 
 // Pays the cost first (refusing if you can't afford it), then the effect, then the time passes.
 function runEffectAction(draft: GameState, effect: Effect, cost: ActionCost | undefined, events: SimEvent[]): void {
+  if (effect.paysNight && nightLimitReached(draft)) {
+    events.push({ type: 'rejected', reason: 'not_renewed' });
+    return;
+  }
   const price = cost?.money ?? 0;
   if (price > draft.stats.money) {
     events.push({ type: 'rejected', reason: 'no_money' });

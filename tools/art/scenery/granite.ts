@@ -198,3 +198,23 @@ export function drawTalus(target: Layer, left: number, right: number, baseY: num
     target.blit(boulder, x - radiusX, y - radiusY);
   }
 }
+
+/**
+ * A climbing route: a continuous black crack along `points` (bottom to top), with white chalk
+ * dabs beside it where the holds are, so the player can see the line the climber will follow.
+ */
+export function drawRouteLine(target: Layer, points: Point[], seed: number): void {
+  const random = seededRandom(seed);
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [x0, y0] = points[i];
+    const [x1, y1] = points[i + 1];
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let s = 0; s <= steps; s++) {
+      const x = Math.round(x0 + ((x1 - x0) * s) / steps);
+      const y = Math.round(y0 + ((y1 - y0) * s) / steps);
+      target.px(x, y, '#000000');
+      target.px(x + 1, y, '#000000'); // 2 px wide, so it reads as the crack
+      if (random() < 0.18) target.px(x + (random() < 0.5 ? -1 : 2), y, '#FFFFFF');
+    }
+  }
+}

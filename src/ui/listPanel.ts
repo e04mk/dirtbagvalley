@@ -7,7 +7,8 @@ import { addText, setTextColor, textWidth, CHAR_HEIGHT } from '../engine/font';
 import { SCREEN_WIDTH } from '../engine/layout';
 import { drawRaisedBox } from './box';
 
-export type ListRow = { text: string; enabled: boolean; right?: string };   // right: e.g. a price
+// right: e.g. a price. warning: a risky choice, drawn in red.
+export type ListRow = { text: string; enabled: boolean; right?: string; warning?: boolean };
 
 export type ListPanelLayout = {
   title?: string;
@@ -45,7 +46,8 @@ export function createListPanel(scene: Phaser.Scene, layout: ListPanelLayout): L
   const rowTop = (i: number) => top + PADDING + titleHeight + i * ROW_HEIGHT;
   const colorFor = (row: ListRow, selected: boolean) => {
     if (!row.enabled) return COLORS.midGrey;
-    return selected ? COLORS.white : COLORS.black;
+    if (selected) return COLORS.white;
+    return row.warning ? COLORS.red : COLORS.black;
   };
   const labels = layout.rows.map((row, i) => {
     const label = addText(scene, left + PADDING, rowTop(i), row.text, colorFor(row, false));

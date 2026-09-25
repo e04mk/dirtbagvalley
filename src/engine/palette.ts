@@ -14,6 +14,7 @@ export type Palette = {
   colors: number[];                                   // 256 entries, 0xRRGGBB
   night: Map<number, number>;                         // palette index -> palette index
   nightByLocation: Record<string, Map<number, number>>;
+  weather: Record<string, Map<number, number>>;   // e.g. cold_snap: a darker, colder sky
   cycles: CycleRange[];
   isStub: boolean;                                    // true until art/palette.json exists
 };
@@ -23,6 +24,9 @@ type PaletteFile = {
   colors: (string | number[])[];
   night?: Record<string, number>;
   nightByLocation?: Record<string, Record<string, number>>;
+  weather?: Record<string, Record<string, number>>;
+  storm?: Record<string, number>;       // the artist may also give these at the top level
+  coldSnap?: Record<string, number>;
   cycle?: { name?: string; indices: number[]; speedMs: number }[];
 };
 
@@ -46,10 +50,15 @@ export function parsePalette(file: PaletteFile): Palette {
   for (const [locationId, remap] of Object.entries(file.nightByLocation ?? {})) {
     nightByLocation[locationId] = parseRemap(remap);
   }
+  const weather: Record<string, Map<number, number>> = {};
+  for (const [kind, remap] of Object.entries(file.weather ?? {})) weather[kind] = parseRemap(remap);
+  if (file.storm) weather.storm = parseRemap(file.storm);
+  if (file.coldSnap) weather.cold_snap = parseRemap(file.coldSnap);
   return {
     colors: file.colors.map(parseColor),
     night: parseRemap(file.night),
     nightByLocation,
+    weather,
     cycles: (file.cycle ?? []).map((range, i) => ({
       name: range.name ?? `cycle_${i}`,
       indices: range.indices,
@@ -62,7 +71,7 @@ export function parsePalette(file: PaletteFile): Palette {
 function loadPalette(): Palette {
   const file = Object.values(paletteFiles)[0];
   if (file) return parsePalette(file);
-  return { colors: macSystemPalette(), night: new Map(), nightByLocation: {}, cycles: [], isStub: true };
+  return { colors: macSystemPalette(), night: new Map(), nightByLocation: {}, weather: {}, cycles: [], isStub: true };
 }
 
 export const palette: Palette = loadPalette();

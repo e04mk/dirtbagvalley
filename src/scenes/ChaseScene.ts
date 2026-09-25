@@ -13,7 +13,7 @@ import { newChaseRun, stepChase, chaseQuality, distract, playerSpeed, PLAYER_SCR
 import type { ChaseRun, Obstacle } from '../engine/chaseRun';
 import { setChaseFinisher } from '../engine/chaseControl';
 import { flash } from '../engine/flash';
-import { textureFor, hasGfx, loopingFrame } from '../engine/gfx';
+import { textureFor, hasGfx, loopingFrame, gfxEntry } from '../engine/gfx';
 import { COLORS } from '../engine/colors';
 import { SCREEN_WIDTH, WORLD_HEIGHT } from '../engine/layout';
 import { addWalkerSprite, updateWalkerSprite, climberGfxId, WALKER_DEPTH } from '../ui/walkerSprite';
@@ -24,10 +24,10 @@ export type ChaseData = { threat: string; difficulty: number; length: number };
 const GROUND_Y = 150;
 const FAR_SCROLL = 0.35;                   // the far layer moves slower: parallax
 const SLIDE_CROUCH: Jump = newJump(0);     // the crouch pose, reused for sliding
-const OBSTACLE_ART: Record<string, { id: string; w: number; h: number }> = {
-  log: { id: 'chase_log', w: 26, h: 11 },
-  rock: { id: 'chase_rock', w: 18, h: 12 },
-};
+// The forest look, unless the threat names its own (Threat.background and Threat.obstacles):
+// the ranger chases you through Camp 4, the coyote across the meadow.
+const DEFAULT_BACKGROUND = 'chase';
+const DEFAULT_OBSTACLES = ['chase_log', 'chase_rock'];
 
 // Two copies of a 320-wide layer side by side, moved together, tile it without a seam.
 type Layer = { day: string; images: Phaser.GameObjects.Image[] };
@@ -59,8 +59,9 @@ export class ChaseScene extends Phaser.Scene {
     this.done = false;
     this.obstacleSprites = [];
     // Back to front: far hills, near trees, obstacles, then the runners.
-    this.far = this.addLayer('chase_far');
-    this.near = this.addLayer('chase_near');
+    const background = this.threat()?.background ?? DEFAULT_BACKGROUND;
+    this.far = this.addLayer(`${background}_far`);
+    this.near = this.addLayer(`${background}_near`);
     this.obstacleShapes = this.add.graphics();
     this.threatSprite = this.add.sprite(0, GROUND_Y, textureFor(this, this.threatGfx(), 40, 24)).setOrigin(0.5, 1).setDepth(WALKER_DEPTH);
     this.climberSprite = addWalkerSprite(this, climberGfxId(currentState().player.gender));
@@ -91,8 +92,18 @@ export class ChaseScene extends Phaser.Scene {
     return threats.find(threat => threat.id === this.threatId);
   }
 
+  // An animal chases as animal_<animal>; a person (the ranger) with the threat's own sprite.
   private threatGfx(): string {
-    return `animal_${this.threat()?.animal ?? this.threatId}`;
+    const threat = this.threat();
+    if (threat?.sprite) return threat.sprite;
+    return threat?.animal ? `animal_${threat.animal}` : `npc_${this.threatId}`;
+  }
+
+  // Running if the art has it, else walking fast; a bear stops to rummage in dropped food.
+  private threatAnim(): string {
+    const anims = gfxEntry(this.threatGfx())?.anims ?? {};
+    if (this.run.distractedSeconds > 0 && anims.rummage) return 'rummage';
+    return anims.run ? 'run' : 'walk';
   }
 
   private addLayer(day: string): Layer {
@@ -147,7 +158,7 @@ export class ChaseScene extends Phaser.Scene {
     updateWalkerSprite(this.climberSprite, pose, PLAYER_SCREEN_X, GROUND_Y, night);
     this.threatSprite.setPosition(Math.round(PLAYER_SCREEN_X - 16 - this.run.gap), GROUND_Y);
     const gfx = this.threatGfx();
-    if (hasGfx(this, gfx)) this.threatSprite.setFrame(loopingFrame(gfx, this.run.distractedSeconds > 0 ? 'rummage' : 'run', seconds));
+    if (hasGfx(this, gfx)) this.threatSprite.setFrame(loopingFrame(gfx, this.threatAnim(), seconds));
   }
 
   // Logs and rocks are the artist's sprites; a low branch is drawn as a dark bar at head height.
@@ -163,9 +174,10 @@ export class ChaseScene extends Phaser.Scene {
   }
 
   private drawObstacle(obstacle: Obstacle, x: number): void {
-    const art = OBSTACLE_ART[obstacle.kind];
-    if (art) {
-      const key = textureFor(this, art.id, art.w, art.h);
+    if (obstacle.kind === 'jump') {
+      const choices = this.threat()?.obstacles ?? DEFAULT_OBSTACLES;
+      const id = choices[obstacle.art % choices.length];
+      const key = textureFor(this, id, gfxEntry(id)?.w ?? 20, gfxEntry(id)?.h ?? 10);
       this.obstacleSprites.push(this.add.image(x, GROUND_Y, key).setOrigin(0.5, 1));
       return;
     }

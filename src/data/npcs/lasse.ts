@@ -2,6 +2,7 @@
 // His barks are spelled for the Swedish Piper voice so the accent survives (TASK 3.13).
 
 import type { Npc, Dialogue } from '../schema';
+import { withMenu } from './menu';
 
 export const lasse: Npc = {
   id: 'lasse',
@@ -33,12 +34,16 @@ export const lasse: Npc = {
     },
   ],
   dialogue: 'lasse_talk',
-  // Provisional until partners are designed in M2.
+  dialogueWhen: { notFlag: 'lasse_fika_done' },
+  chatter: ['lasse_chat_fika', 'lasse_chat_mamma', 'lasse_chat_el_cap', 'lasse_chat_camalot', 'lasse_chat_rain'],
   partner: {
     unlock: { minKarma: 10 },
-    demand: 'Fika every morning: coffee or something sweet.',
+    demand: { take: [{ item: 'granola_bar', n: 1 }] },
+    demandText: 'Fika: one granola bar.',
     quirk: 'Slow on cruxes, but never drops a piece.',
+    bringsRack: true,
   },
+  lends: [{ item: 'harness', minKarma: 8, days: 3 }],
 };
 
 export const lasseTalk: Dialogue = {
@@ -90,3 +95,55 @@ export const lasseTalk: Dialogue = {
     },
   },
 };
+
+function chat(id: string, say: string, text: string): Dialogue {
+  return { id, nodes: { start: { speaker: 'lasse', say, text } } };
+}
+
+// Random chats once the fika question is settled (Npc.chatter), each ending in his menu.
+const lasseChats: Dialogue[] = [
+  chat('lasse_chat_fika', 'Åh, fiika.',
+    'In Sweden we have fika at ten and at three.\nHere we have Top Ramen at whenever.\nIt is not the same.'),
+  chat('lasse_chat_mamma', 'Hej, hej.',
+    "My mamma writes: 'Are you eating?' I write:\n'Yes.' It is not a lie. Ramen is eating."),
+  chat('lasse_chat_el_cap', 'Jeesus.',
+    'Every night I look at El Cap and think: next\nyear. I have thought this for four years.'),
+  chat('lasse_chat_camalot', 'Hej.',
+    'Still no blue Camalot. I think the raven has it.\nHe has a nest full of gear up there.'),
+  chat('lasse_chat_rain', 'Åh, hej.',
+    'In Göteborg it rains three hundred days a year.\nHere it never rains. I do not trust it.'),
+];
+
+export const lasseChatter: Dialogue[] = withMenu(lasseChats, 'lasse', [
+  {
+    key: 'hired',
+    choice: {
+      text: 'Climb with me today? (Fika for you)',
+      when: { minKarma: 10, hasItem: 'granola_bar' },
+      sim: { type: 'hire_partner' },
+    },
+    reply: 'Yes! I bring my rack, you bring the fika.\nIt is a deal. A Swedish deal.',
+  },
+  {
+    key: 'lent',
+    choice: { text: 'Can I borrow your harness?', when: { minKarma: 8 }, sim: { type: 'borrow', item: 'harness' } },
+    reply: 'Of course. Three days. My mamma will know\nif you do not bring it back.',
+  },
+  {
+    key: 'returned',
+    choice: { text: 'Here is your harness back.', when: { hasItem: 'harness' }, sim: { type: 'return_item', item: 'harness' } },
+    reply: 'Thank you. You are a good Swede. A rare thing\nin this valley.',
+  },
+  {
+    key: 'traded',
+    choice: {
+      text: 'Two Top Ramen for your old backpack?',
+      when: { hasItem: 'top_ramen', notFlag: 'lasse_traded' },
+      effect: {
+        take: [{ item: 'top_ramen', n: 2 }], give: [{ item: 'backpack', n: 1 }],
+        karma: 0, dirtbag: 0, setFlag: 'lasse_traded',
+      },
+    },
+    reply: 'Deal. It smells of herring. Do not ask.',
+  },
+]);

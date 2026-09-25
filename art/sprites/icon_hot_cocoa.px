@@ -1,0 +1,25 @@
+# icon_hot_cocoa: the hot cocoa in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #663300
+  c #996633
+  d #FFFFFF
+frame 0
+................
+...aaaaaaaaaa...
+..abbbbbbbbbba..
+..acbcbcbcbcba..
+..acccccccccca..
+..accccdccccca..
+..acccccdcccca..
+..acccdcccccca..
+..acccccccccca..
+..accdbbbdccca..
+..accddddddcca..
+..accddddddcca..
+..accdddddccca..
+..acccccccccca..
+..acccccccccca..
+...aaaaaaaaaa...

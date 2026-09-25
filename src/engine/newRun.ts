@@ -4,6 +4,9 @@
 import { closeAllModals } from './modal';
 import { clearPresentations } from './presentQueue';
 import { clearFlash } from './flash';
+import { forgetPlayedExchanges } from './exchanges';
+import { setClimbStage } from './climbStage';
+import { setWeatherPreview } from './weatherPreview';
 import { setListView } from './listView';
 import { setEndStep } from './endStep';
 import { climber } from './climber';
@@ -20,6 +23,9 @@ export function resetForNewRun(): void {
   closeAllModals();
   clearPresentations();
   clearFlash();
+  forgetPlayedExchanges();
+  setClimbStage(null);
+  setWeatherPreview(null);
   setListView(null);
   setEndStep(null);
   climber.x = SCREEN_WIDTH / 2;

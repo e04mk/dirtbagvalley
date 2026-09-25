@@ -5,7 +5,8 @@ import { saveGfx } from './output';
 import { prop, domeTent, bearBox } from './scenery/props';
 import { drawFlames, campfireFrames, FIRE_FRAMES } from './scenery/fire';
 import { seededRandom, randomInt } from './random';
-import { gearPileStates, sleepingBag, cheapoBag, snackBag } from './strip-gear';
+import { boulderCamp, yosarSite } from './strip-camps';
+import { gearPileStates, sleepingBag, cheapoBag, woolBlanket, snackBag, headlamp, backpack } from './strip-gear';
 
 export const STRIP_WIDTH = 320;
 export const STRIP_HEIGHT = 56;
@@ -32,19 +33,33 @@ function tent(): Layer {
   return layer;
 }
 
+/** The tent after a bear came through: the door flap torn open, a rip down the side. */
+function tornTent(): Layer {
+  const layer = tent();
+  layer.poly([[26, STRIP_GROUND], [32, STRIP_GROUND - 11], [40, STRIP_GROUND]], '#000000'); // the gaping door
+  layer.line(40, STRIP_GROUND - 18, 44, STRIP_GROUND - 6, '#000000'); // claw rip
+  layer.line(42, STRIP_GROUND - 18, 46, STRIP_GROUND - 7, '#000000');
+  layer.line(38, STRIP_GROUND - 16, 41, STRIP_GROUND - 8, '#000000');
+  prop(layer, 44, STRIP_GROUND - 3, 8, 4, (part) => part.rect(1, 1, 6, 2, '#993300')); // a shred of the flap
+  return layer;
+}
+
 function bearBoxPiece(): Layer {
   const layer = blank();
   bearBox(layer, 158, STRIP_GROUND, 30, true);
   return layer;
 }
 
-/** The stone ring and log, shown whether or not the fire burns. */
+/** The stone ring, the charred log and a log bench, shown whether or not the fire burns. */
 function firePit(): Layer {
   const layer = blank();
   for (let i = 0; i < 6; i++) {
     prop(layer, 106 + i * 4, STRIP_GROUND - 3 + (i % 2), 6, 4, (part) => part.rect(1, 1, 4, 2, '#888888'));
   }
   prop(layer, 109, STRIP_GROUND - 5, 19, 4, (part) => part.rect(1, 1, 17, 2, '#663300'));
+  // A log bench left of the fire, where a partner sits facing it (x 80-100).
+  prop(layer, 79, STRIP_GROUND - 5, 22, 6, (part) => { part.rect(1, 1, 20, 4, '#996633'); part.rect(1, 1, 2, 4, '#CC9966'); });
+  layer.rect(84, STRIP_GROUND - 3, 12, 1, '#663300'); // bark line
   return layer;
 }
 
@@ -61,11 +76,18 @@ function flames(): Layer[] {
 export function buildStrip(): void {
   saveGfx('strip_ground', [ground()]);
   saveGfx('strip_tent', [tent()]);
+  saveGfx('strip_tent_torn', [tornTent()]);
   saveGfx('strip_bearbox', [bearBoxPiece()]);
   saveGfx('strip_firepit', [firePit()]);
   saveGfx('strip_sleeping_bag', [sleepingBag()]);
   saveGfx('strip_cheapo_bag', [cheapoBag()]);
+  saveGfx('strip_wool_blanket', [woolBlanket()]);
   saveGfx('strip_snackbag', [snackBag()]);
+  saveGfx('strip_headlamp', [headlamp()]);
+  saveGfx('strip_backpack', [backpack(false)]);
+  saveGfx('strip_pack_open', [backpack(true)]);
+  saveGfx('strip_camp4_boulders', [boulderCamp()]);
+  saveGfx('strip_yosar_site', [yosarSite()]);
   gearPileStates().forEach((layer, level) => saveGfx(`strip_gear_${level}`, [layer]));
   saveGfx('strip_fire', flames(), { anims: { burn: { fps: 7, frames: [0, 1, 2, 3] } } });
   // The same flames for fire rings in the world (Camp 4's communal fire is at x 189, ground 150).

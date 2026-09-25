@@ -31,6 +31,7 @@ export class DialogueScene extends Phaser.Scene {
   private choiceLabels: Phaser.GameObjects.BitmapText[] = [];
   private selection!: Phaser.GameObjects.Graphics;
   private choiceTop = 0;
+  private talkerId: string | null = null;   // the person you're talking with, for hire/borrow
 
   constructor() {
     super('Dialogue');
@@ -45,7 +46,8 @@ export class DialogueScene extends Phaser.Scene {
       return;
     }
     const talker = Object.values(this.dialogue.nodes).find(node => node.speaker !== 'player');
-    setConversationWith(talker ? talker.speaker : null);
+    this.talkerId = talker ? talker.speaker : null;
+    setConversationWith(this.talkerId);
     this.showNode(this.dialogue.nodes.start);
   }
 
@@ -67,6 +69,15 @@ export class DialogueScene extends Phaser.Scene {
 
   private pick(choice: DialogueChoice): void {
     if (choice.effect) act({ type: 'effect', effect: choice.effect });
+    // Hire them, borrow from them or give back: a sim action with this person. If the sim says
+    // no, the reason pops up and the talk ends, rather than going on as if it worked.
+    if (choice.sim && this.talkerId) {
+      const events = act({ ...choice.sim, npc: this.talkerId });
+      if (events.some(event => event.type === 'rejected')) {
+        this.close();
+        return;
+      }
+    }
     const next = choice.next === 'end' ? undefined : this.dialogue!.nodes[choice.next];
     if (next) this.showNode(next);
     else this.close();

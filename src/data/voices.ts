@@ -12,6 +12,15 @@ export const voices: Voice[] = [
   // Tourists: an American dad (a touch lower) and a German with a slow, careful English.
   { id: 'tourist_us', piper: 'en_US-joe-medium', lengthScale: 1.0, pitch: 0.94 },
   { id: 'tourist_de', piper: 'de_DE-thorsten-medium', lengthScale: 1.05, pitch: 1.0 },
+  // Camp 4 and Valley regulars (casting from style-demo-voices.py where it exists).
+  { id: 'nigel', piper: 'en_GB-northern_english_male-medium', lengthScale: 0.95, pitch: 1.0 },
+  { id: 'skye', piper: 'en_US-danny-low', lengthScale: 1.15, pitch: 1.0 },
+  { id: 'bartender', piper: 'en_US-kristin-medium', lengthScale: 1.0, pitch: 0.97 },
+  { id: 'shop_clerk', piper: 'fr_FR-tom-medium', lengthScale: 1.0, pitch: 1.0 },
+  // Uniforms: the ranger is low and gruff (as in the style demo), security clipped, YOSAR calm.
+  { id: 'ranger', piper: 'en_US-ryan-medium', lengthScale: 1.0, pitch: 0.86 },
+  { id: 'security', piper: 'en_US-ryan-medium', lengthScale: 0.95, pitch: 1.0 },
+  { id: 'yosar_captain', piper: 'en_US-lessac-medium', lengthScale: 1.0, pitch: 0.92 },
 ];
 
 // Dialogue nodes use the speaker 'player'; this picks the voice for the run's gender.

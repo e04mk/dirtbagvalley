@@ -18,6 +18,7 @@ export type GameData = {
   areas: Row[];
   threats: Row[];
   endings: Row[];
+  conversations: Row[];
   strings: Record<string, string>;
   fileNames: string[];
 };
@@ -46,6 +47,7 @@ function kindOf(row: Row): keyof GameData | null {
   if ('piper' in row) return 'voices';
   if ('kind' in row && 'weight' in row) return 'items';
   if ('difficulty' in row && 'length' in row) return 'threats';
+  if ('lines' in row && 'a' in row && 'b' in row) return 'conversations';
   if ('cause' in row && ('textId' in row || 'text' in row || 'headline' in row)) return 'endings';
   return null;
 }
@@ -68,7 +70,7 @@ function isStringTable(value: unknown): value is Record<string, string> {
 export function loadGameData(): GameData {
   const data: GameData = {
     locations: [], items: [], npcs: [], animals: [], dialogues: [],
-    crags: [], walls: [], stores: [], voices: [], areas: [], threats: [], endings: [], strings: {}, fileNames: [],
+    crags: [], walls: [], stores: [], voices: [], areas: [], threats: [], endings: [], conversations: [], strings: {}, fileNames: [],
   };
   const seen = new Set<Row>();
   for (const [fileName, moduleExports] of Object.entries(modules)) {

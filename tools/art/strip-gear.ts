@@ -92,6 +92,53 @@ export function cheapoBag(): Layer {
   return layer;
 }
 
+/** The army wool blanket spread on the same pad as the bags: olive drab, frayed, with a moth hole. */
+export function woolBlanket(): Layer {
+  const layer = new Layer(WIDTH, HEIGHT);
+  layer.rect(20, GROUND - 2, 34, 2, '#3366CC'); // the same foam pad
+  prop(layer, 21, GROUND - 5, 32, 4, (part) => part.rect(1, 1, 30, 2, '#666633'));
+  layer.rect(24, GROUND - 4, 26, 1, '#999966'); // the faded stripe
+  layer.px(36, GROUND - 3, '#000000'); // moth hole
+  layer.px(21, GROUND - 2, '#999966'); // frayed ends
+  layer.px(52, GROUND - 4, '#999966');
+  layer.rect(26, GROUND - 6, 5, 2, '#FFCC99'); // the clothes-bag pillow
+  return layer;
+}
+
+/** The headlamp lying in the gap between the snack bag and the gear pile (x 216-223). */
+export function headlamp(): Layer {
+  const layer = new Layer(WIDTH, HEIGHT);
+  prop(layer, 215, GROUND - 5, 10, 6, (part) => {
+    part.rect(1, 3, 8, 2, '#CC0000'); // the strap, lying flat
+    part.rect(6, 1, 3, 3, '#888888'); // the boxy lamp
+    part.rect(1, 1, 3, 2, '#FF6633'); // the flat battery
+  });
+  layer.px(223, GROUND - 3, '#FFFF66'); // lens
+  return layer;
+}
+
+/** The backpack, leaning by the bear box (x 189-201), when you own one. */
+export function backpack(open: boolean): Layer {
+  const layer = new Layer(WIDTH, HEIGHT);
+  prop(layer, 188, GROUND - 16, 14, 17, (part) => {
+    part.rect(1, 3, 12, 13, '#CC3333');
+    part.rect(2, 1, 10, 3, '#990000'); // the lid
+  });
+  layer.rect(191, GROUND - 7, 8, 5, '#990000'); // front pocket
+  if (open) {
+    // Unzipped by a raven: the lid flopped open, the zip gaping, food spilled on the ground.
+    layer.rect(190, GROUND - 13, 10, 2, '#000000');
+    layer.px(193, GROUND - 14, '#CCCCCC'); // the zip pull
+    prop(layer, 200, GROUND - 4, 7, 5, (part) => part.rect(1, 1, 5, 3, '#3366CC')); // a granola bar
+    layer.px(208, GROUND - 1, '#CC9966'); // crumbs
+    layer.px(210, GROUND - 1, '#CC9966');
+    layer.px(186, GROUND - 1, '#CC9966');
+  } else {
+    layer.line(190, GROUND - 12, 199, GROUND - 9, '#000000'); // bungee cord
+  }
+  return layer;
+}
+
 /** The snack bag on the ground next to the bear box (the chipmunks' target when it is not inside). */
 export function snackBag(): Layer {
   const layer = new Layer(WIDTH, HEIGHT);

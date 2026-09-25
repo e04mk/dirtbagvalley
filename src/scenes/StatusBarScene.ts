@@ -5,7 +5,8 @@ import Phaser from 'phaser';
 import { currentState } from '../engine/session';
 import { climber } from '../engine/climber';
 import { currentModal, currentModalHint } from '../engine/modal';
-import { worldFocus } from '../engine/worldFocus';
+import { worldFocus, nearPathExit } from '../engine/worldFocus';
+import { setShownHint } from '../engine/statusLine';
 import { hasCampBelow } from '../engine/world';
 import { addText, textWidth, setTextColor } from '../engine/font';
 import { COLORS } from '../engine/colors';
@@ -29,6 +30,7 @@ const NIGHT_THEME: BarTheme = { background: COLORS.black, ink: COLORS.white, mon
 export class StatusBarScene extends Phaser.Scene {
   private shapes!: Phaser.GameObjects.Graphics;
   private money!: Phaser.GameObjects.BitmapText;
+  private skillNumber!: Phaser.GameObjects.BitmapText;
   private statLabels: StatLabel[] = [];
   private dirtbag!: Phaser.GameObjects.BitmapText;
   private plus!: Phaser.GameObjects.BitmapText;
@@ -45,6 +47,7 @@ export class StatusBarScene extends Phaser.Scene {
   create(): void {
     this.shapes = this.add.graphics();
     this.money = addText(this, LEFT, LINE_1_Y, '', COLORS.darkGreen);
+    this.skillNumber = addText(this, 0, LINE_1_Y, '', COLORS.darkGreen);
     this.statLabels = ['stat_skill', 'stat_food', 'stat_warmth'].map(key => ({
       key, label: addText(this, 0, LINE_1_Y, t(key), COLORS.black),
     }));
@@ -74,10 +77,16 @@ export class StatusBarScene extends Phaser.Scene {
       x += textWidth(stat.label.text) + 2;
       drawStatBar(this.shapes, x, LINE_1_Y + 1, values[i], barColors[i]);
       x += STAT_BAR_WIDTH + 4;
+      // Skill also shows as a number, so a send's "+4" is visible after the pop-up is gone.
+      if (i === 0) {
+        this.skillNumber.setText(String(Math.round(stats.skill))).setX(x - 2);
+        x += textWidth(this.skillNumber.text) + 4;
+      }
     });
 
     this.layoutScore(stats.dirtbag, stats.karma);
     this.hints.setText(this.currentHints());
+    setShownHint(this.hints.text);
     this.helpHint.setVisible(currentModal() === null);
   }
 
@@ -86,6 +95,7 @@ export class StatusBarScene extends Phaser.Scene {
     if (theme === this.theme) return;
     this.theme = theme;
     setTextColor(this, this.money, theme.money);
+    setTextColor(this, this.skillNumber, theme.money);
     for (const stat of this.statLabels) setTextColor(this, stat.label, theme.ink);
     for (const label of [this.plus, this.total, this.hints]) setTextColor(this, label, theme.ink);
     setTextColor(this, this.helpHint, theme.faint);
@@ -116,17 +126,27 @@ export class StatusBarScene extends Phaser.Scene {
     if (currentModal() !== null) return currentModalHint();
     if (climber.place !== 'world' && climber.place !== 'strip') return '';
     const focus = worldFocus();
-    // In priority order; the least important are dropped if the line gets too long.
-    const wanted = [t('hint_walk')];
-    if (focus) wanted.push(t('hint_act', { label: focus.name.toUpperCase() }));
-    if (climber.place === 'strip') wanted.push(t('hint_camp_up'));
-    else if (hasCampBelow(currentState())) wanted.push(t('hint_camp_down'));
-    wanted.push(t('hint_jump'));
+    // [M] MAP is always there in the world: it's the only way to reach other places. Then
+    // [E] with a name, shortened if needed, then the rest if there is still room.
     const room = Math.floor((SCREEN_WIDTH - 6 - textWidth(t('hint_help')) - 6) / 6);
-    const hints: string[] = [];
-    for (const hint of wanted) {
+    const hints = [t('hint_walk'), climber.place === 'strip' ? t('hint_camp_up') : t('hint_map')];
+    const path = climber.place === 'world' ? nearPathExit() : null;
+    if (path) hints.push(t(path.side === 'up' ? 'hint_enter' : 'hint_go_down'));
+    if (focus) hints.push(this.actHint(focus.name, focus.verb, room - hints.join('  ').length - 2));
+    const extras: string[] = [];
+    // DOWN into your camp, unless DOWN is taking a ▼ path right here.
+    if (climber.place === 'world' && hasCampBelow(currentState()) && path?.side !== 'down') extras.push(t('hint_camp_down'));
+    extras.push(t('hint_jump'));
+    for (const hint of extras) {
       if ([...hints, hint].join('  ').length <= room) hints.push(hint);
     }
     return hints.join('  ');
+  }
+
+  // "[E] SUNNYSIDE WALK-IN SIGN" when it fits. Otherwise just what E does ("[E] LOOK", or
+  // "[E] MENU" for several choices): the name is already on the tag above the thing.
+  private actHint(name: string, verb: string, maxLength: number): string {
+    const full = t('hint_act', { label: name.toUpperCase() });
+    return full.length <= maxLength ? full : t('hint_act', { label: verb.toUpperCase() });
   }
 }

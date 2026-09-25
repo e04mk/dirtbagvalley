@@ -3,7 +3,7 @@
 // the hop itself, since it is on top of the other areas.
 
 import Phaser from 'phaser';
-import { currentState } from '../engine/session';
+import { currentState, onSimEvents } from '../engine/session';
 import { setNight } from '../engine/screenPalette';
 import { campLocation } from '../sim';
 import { climber, moveClimber, HOP_SECONDS } from '../engine/climber';
@@ -16,27 +16,35 @@ import { SCREEN_WIDTH, STRIP_Y, STRIP_HEIGHT, STRIP_GROUND_Y } from '../engine/l
 import { nearestTarget, targetFromHotspot, visibleHotspots, optionsFor } from '../engine/hotspots';
 import type { Target } from '../engine/hotspots';
 import { interactWith } from '../engine/interact';
-import { setWorldFocus } from '../engine/worldFocus';
+import { updateWorldFocus } from '../engine/worldFocus';
 import { handleOverlayKeys } from '../engine/globalKeys';
 import { campStripPlace } from '../engine/campSite';
 import { t } from '../ui/strings';
 import { addWalkerSprite, updateWalkerSprite, climberGfxId } from '../ui/walkerSprite';
-import { STRIP_LAYERS, setFoodIds } from '../ui/campStripLayout';
+import { STRIP_LAYERS, setFoodIds, noteRaid } from '../ui/campStripLayout';
 import { items } from '../data';
 import type { StripLayer } from '../ui/campStripLayout';
 import { createHighlight } from '../ui/hotspotHighlight';
+import { createStripRaids } from '../ui/stripRaids';
+import { createPartnerView } from '../ui/partnerView';
+import type { PartnerView } from '../ui/partnerView';
+import type { StripRaids } from '../ui/stripRaids';
+import { createHeadlamp } from '../ui/headlamp';
+import type { Headlamp } from '../ui/headlamp';
 import type { Highlight } from '../ui/hotspotHighlight';
 
 const STRIP_EDGE_MARGIN = 8;
 const HOP_ARC_HEIGHT = 16;   // how high the hop between the areas bulges
-const NAME_TAG_ROOM = 16;    // rows a hotspot name tag needs above the thing
 
 export class CampStripScene extends Phaser.Scene {
   private layers: { layer: StripLayer; sprite: Phaser.GameObjects.Sprite }[] = [];
   private clock!: Phaser.GameObjects.BitmapText;
   private clockNight = false;
   private climberSprite!: Phaser.GameObjects.Sprite;
+  private headlamp!: Headlamp;
   private highlight!: Highlight;
+  private raids!: StripRaids;
+  private partner!: PartnerView;
 
   constructor() {
     super('CampStrip');
@@ -52,7 +60,22 @@ export class CampStripScene extends Phaser.Scene {
     this.clock = addText(this, 0, STRIP_Y + 3, '', COLORS.darkBrown);
     this.clockNight = false;
     this.climberSprite = addWalkerSprite(this, climberGfxId(currentState().player.gender));
+    this.headlamp = createHeadlamp(this, this.climberSprite, currentState());
     this.highlight = createHighlight(this);
+    this.raids = createStripRaids(this);
+    this.partner = createPartnerView(this);
+    // Raids at camp (not the ones at a crag's base) are played out here.
+    const stopListening = onSimEvents(events => {
+      for (const event of events) {
+        // A new camp spot (the boulders, the YOSAR site) has its own strip pictures.
+        if (event.type === 'camp_changed') this.scene.restart();
+        if (event.type === 'raid' && event.at === 'camp') {
+          this.raids.start(event.by);
+          noteRaid(event.by, currentState().day);
+        }
+      }
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopListening);
   }
 
   update(time: number, deltaMs: number): void {
@@ -60,6 +83,8 @@ export class CampStripScene extends Phaser.Scene {
     const state = currentState();
     const night = state.phase === 'night';
     this.updateLayers(time / 1000);
+    this.raids.update(dt, time / 1000, climber.place === 'strip' ? climber.x : null);
+    this.partner.update(state);
     // The strip has no drawn night version, so it is always remapped at runtime.
     setNight('strip', night ? campLocation(state) : null);
     this.updateClock(night);
@@ -72,22 +97,28 @@ export class CampStripScene extends Phaser.Scene {
     if (climber.place === 'hop_down' || climber.place === 'hop_up') this.updateHop(dt);
 
     const target = free ? this.currentTarget() : null;
-    if (target) this.highlight.show(target, 0, time / 1000, climber.x);
+    // No name tag down here: the strip is too low for one above the climber's head, and the
+    // status bar already says "[E] BEAR BOX".
+    if (target) this.highlight.show(target, 0, time / 1000, climber.x, false);
     else this.highlight.hide();
-    if (climber.place === 'strip') setWorldFocus(target ? { id: target.id, name: target.name } : null);
+    if (climber.place === 'strip') updateWorldFocus(target, campStripPlace().id);
     if (target && wasPressed('act')) interactWith(target.name, optionsFor(state, target, campStripPlace().id));
 
     this.climberSprite.setVisible(climber.place !== 'world');
     if (climber.place === 'strip') {
       updateWalkerSprite(this.climberSprite, climber, climber.x, STRIP_Y + STRIP_GROUND_Y);
     }
+    // After the climber has moved, so the headlamp sits on this frame's head.
+    this.headlamp.update(state);
   }
 
   // The day clock sits in the top right. At night it uses a fire colour, which the night
   // remap leaves bright, so it stays readable.
   private updateClock(night: boolean): void {
     const state = currentState();
-    this.clock.setText(t('status_day', { day: state.day, phase: t(`phase_${state.phase}`) }));
+    // Bad weather is added to the clock: "DAY 3 - MORNING - STORM".
+    const weather = state.weather.today === 'clear' ? '' : ` - ${t(`weather_${state.weather.today}`)}`;
+    this.clock.setText(t('status_day', { day: state.day, phase: t(`phase_${state.phase}`) }) + weather);
     this.clock.setX(SCREEN_WIDTH - 4 - textWidth(this.clock.text));
     if (night !== this.clockNight) {
       this.clockNight = night;
@@ -99,9 +130,7 @@ export class CampStripScene extends Phaser.Scene {
   private currentTarget(): Target | null {
     const targets = visibleHotspots(currentState(), campStripPlace().hotspots).map(hotspot => {
       const target = targetFromHotspot(hotspot);
-      // The name tag sits above the top edge, so keep that edge low enough for the tag to
-      // stay inside the strip instead of covering the status bar.
-      return { ...target, top: Math.max(target.top + STRIP_Y, STRIP_Y + NAME_TAG_ROOM), bottom: target.bottom + STRIP_Y };
+      return { ...target, top: target.top + STRIP_Y, bottom: target.bottom + STRIP_Y };
     });
     return nearestTarget(targets, climber.x, climber.facing);
   }

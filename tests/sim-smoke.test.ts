@@ -17,13 +17,18 @@ function play(state: GameState, actions: Action[]): GameState {
   return current;
 }
 
+// Answers a pending chase (a dawn ranger sweep) by escaping, so waiting can go on.
+function settleChase(state: GameState): GameState {
+  return state.chase ? apply(state, { type: 'chase_result', success: true, quality: 1 }).state : state;
+}
+
 // Waits until the run ends, calling keepAlive before each step so a test can pin stats.
 function waitUntilOver(state: GameState, keepAlive?: (s: GameState) => GameState): { state: GameState; steps: number } {
   let current = state;
   let steps = 0;
   while (isOver(current) === null && steps < phasesPerRun * 2) {
     if (keepAlive) current = keepAlive(current);
-    current = apply(current, wait).state;
+    current = settleChase(apply(current, wait).state);
     steps++;
   }
   return { state: current, steps };
@@ -85,7 +90,7 @@ describe('a run of waiting', () => {
     let state = newRun(11);
     const problems: string[] = [];
     for (let step = 0; step < phasesPerRun + 8 && isOver(state) === null; step++) {
-      state = apply(state, wait).state;
+      state = settleChase(apply(state, wait).state);
       problems.push(...statsOutOfRange(state));
       if (state.day > totalDays) problems.push(`day ${state.day} is past the last day`);
     }
@@ -94,9 +99,11 @@ describe('a run of waiting', () => {
   });
 
   it('ends with season_end on day 30 when the player is kept fed and warm', () => {
+    // Fed, warm and cool with the rangers (unsettled nights add heat), so only the calendar ends it.
     const keepFedAndWarm = (s: GameState): GameState => play(s, [
       { type: 'debug_set_stat', stat: 'hunger', value: 0 },
       { type: 'debug_set_stat', stat: 'warmth', value: 100 },
+      { type: 'debug_set_stat', stat: 'heat', value: 0 },
     ]);
     const { state, steps } = waitUntilOver(newRun(3), keepFedAndWarm);
     expect(isOver(state)).toBe('season_end');

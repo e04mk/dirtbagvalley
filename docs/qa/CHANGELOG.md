@@ -158,3 +158,127 @@ One entry per milestone: what is tested, results, screenshots and open bugs.
 - Pop-ups ("+1 TOP RAMEN", "COLD NIGHT") stay on screen for a real-time duration, so in the fast
   e2e run they appear over later scenes. A human player probably won't see this.
 - The score story line "Cents spent: 35" might read better in dollars (content).
+
+## M1.1: after the play-test
+
+**Tests added or changed**
+- `tests/sim-dark.test.ts` (contracts 14) checks:
+  - the headlamp exists and the Village Store sells it
+  - with a headlamp, an evening climb is a normal send and never benighted
+  - without one, a plain climb outside hours is refused
+  - the risky `inDark` climb always sends
+  - benighted: stuck until morning, −`benightedWarmthLoss`, the `benighted` event, both tallies
+  - benighted with low warmth ends in the clinic
+  - the benighted roll is seeded at about 50%
+  - `availableActions` marks the dark option `risky` without a headlamp, and not with one
+- `tests/e2e/m1-map-discovery.spec.ts` finds the Village by keyboard, without `__dv`:
+  - `[M] MAP` is in `view().hint` on both Camp 4 screens
+  - walking into the left edge flashes "THE VALLEY GOES ON. [M] MAP"
+  - M opens the map and travels to the Village
+
+  It also screenshots the dark-climb menu at Swan Slab in the evening.
+- `m1-slice`: the climber goes to bed fed, and the test checks that `collapses` doesn't change. The
+  "double sleep" was a hunger collapse overnight, not an engine bug.
+- `strings-used` now also expands `verb_` (every hotspot verb plus `menu`).
+- Bot:
+  - skill measures (sends to 90% of the cap, and skill on days 5, 10 and 15)
+  - the gear ladder
+  - warm food when cold
+  - the fire in the evening or at night
+  - `no_gear` eats cold food only
+  - separate blanket and bag days
+  - the active karma payer works evenings
+  - new variants: `payer_home_fire` and a truly `passive_payer`
+
+**Results (2026-09-24)**
+- `npx tsc --noEmit`: clean. `npm test`: 137 passed, 2 skipped, 1 todo. `npm run e2e`: 14 of 14.
+- New screens, all looked at: `m1-edge-hint.png`, `m1-found-village.png`, `m1-dark-climb-menu.png`
+  (the risky options are red, "(DARK, NO LAMP!)").
+- Balance, final (`docs/qa/balance.md`, "M1.1 final"), accepted by the lead:
+  - Payer: 0% clinic, blanket on day 2 ($3), cheapo bag on day 14.
+  - Squatter: bag on day 5, evicted around day 24. Mixer: survives.
+  - No gear, fire only: clinic around night 7.
+  - Careless: collapses in 49% of runs (accepted).
+
+## M2 wave 1: new places, crags, chatter, climbing animation
+
+**Tests added**
+- `tests/data-m2.test.ts` checks (contracts 15):
+  - Yosemite Lodge, Curry Village and El Cap Meadow (2 screens each), plus the Manure Pile and Cookie
+    Cliff crag spots (1 screen each), all on the map.
+  - The meadow's ▲ `up` exits lead to both crag spots, and each spot's ▼ `down` exit leads back.
+  - After Six, Nutcracker and Outer Limits: at their spots, caps 35, 55 and 70 (TASK.md 3.8), daylight hours,
+    gear that stacks from one crag to the next, an animation route above the ground, and a hotspot that sends each one.
+  - The Mountain Shop sells rope, harness, belay device, small rack, cams, a real sleeping bag and a headlamp, and
+    every crag need can be bought.
+  - Chatter pools name real dialogues and hold at least two.
+  - Conversations: unique ids, two different NPCs who both stand at the location, lines of 30
+    characters or fewer, spoken, and both sides talk.
+- `tests/data.test.ts`: `down` is a valid exit side, and ▲/▼ markers need an x inside the location.
+- `tests/sim-talk.test.ts` checks:
+  - the tree dialogue runs while `dialogueWhen` holds, then seeded chats that never repeat twice in a row
+  - talking costs no time
+  - `not_here` when the NPC is elsewhere or outside their hours
+  - `walk` to a non-neighbour is `not_neighbour`, and a walk to a neighbour is free
+  - each new crag is refused without its gear and sends with it
+- `tests/strings-used.test.ts` also reads keys from `t(condition ? 'a' : 'b')`. That's how
+  `hint_go_down` was used, and it was briefly missing.
+- `tests/e2e/m2-wave1.spec.ts`:
+  - every new location screen
+  - the climbing animation (`view().climbAnim` goes 'up', then 'top', and E skips it)
+  - an ambient conversation at Swan Slab (`view().conversation` and `bubbles`)
+  - up to the Manure Pile at a ▲ and back down at a ▼, by keyboard, at no time cost
+
+**Results (2026-09-25)**
+- `npx tsc --noEmit` and `npm run build`: clean. `npm test`: 174 passed, 2 skipped, 1 todo.
+  `npm run e2e`: 18 of 18.
+- Screens, all looked at:
+  - `m2-yosemite_lodge-0/1`, `m2-curry_village-0/1`, `m2-el_cap_meadow-0/1`, `m2-manure_pile-0`,
+    `m2-cookie_cliff-0`: 0 off-palette pixels
+  - `m2-climb-up`, `m2-climb-top` (the rope, and the [E] SKIP hint)
+  - `m2-conversation` ("Seen any bears?")
+  - `m2-down-marker` (▼ with [DOWN] GO DOWN)
+
+**Bugs filed during wave 1**
+- engine: the "Outer Limits (5.10c)" label covered the Cookie Cliff sign. Fixed; the label is now
+  lower (`m2-cookie_cliff-0.png` checked).
+- The crag spots went back to the meadow through a ▲ `up` exit ("press up to go down"). The lead added `down`
+  exits, and it's tested.
+- content: `hint_go_down` was shown raw at a ▼ marker. Fixed. The strings test now catches this pattern.
+
+**Known, minor**
+- A hotspot's name label is drawn over the climber when they stand under it (for example "El Cap Meadow"
+  at the Manure Pile's ▼, `m2-down-marker.png`).
+- The M1.1 balance numbers use the M1 places only. The new M2 money sources aren't in the bot's
+  plans yet (that's for the M2 balance round).
+
+## M2 wave 2 (sim and data; the e2e for wave 2 is not written yet)
+
+**Tests added or changed**
+- `tests/data-wave2.test.ts` (13 tests) checks:
+  - the 7-night limit and boulder camping
+  - weather chances (at most 2 storms) and the Visitor Center forecast
+  - ranger and coyote threats
+  - partners (Nigel, Skye, Lasse: unlock, demand, quirk), and After Six's `anyOf` choice of a rack or a partner
+  - lenders
+  - limited board stock and its restock
+  - the backpack
+  - the Ahwahnee and Washington Column, Royal Arches and Astroman
+- `tests/sim-wave2.test.ts` (15 tests) checks:
+  - 7 paid nights, then `not_renewed`
+  - an unsettled night costs heat
+  - boulders are colder than a paid night
+  - a dawn sweep starts a ranger chase, and getting caught means a fine and heat
+  - coyotes only at night
+  - the snack-bag rule, with and without a backpack
+  - `hire_partner` unlock, demand and dawn reset, and After Six with a partner's rack
+  - borrow and return, and an overdue loan: karma loss, you keep the gear, the lender won't lend again
+  - `out_of_stock`, then the restock
+  - weather is seeded, at most 2 storms, a storm closes crags and makes a colder night
+- Fixes for wave 2: the smoke test answers dawn chases; data-m2 and sim-talk understand `anyOf`;
+  strings-used knows `weather_`, `forecast_` and `flash_camp_`.
+- Bot: `tools/sim/climbPlan.ts` (partners, loans, used gear, the crag ladder with `minSkill`). Payers go to YOSAR
+  after night 7. New `climber` style. The report has skill 40/55 days and skill on days 20 and 30.
+
+**Results (2026-09-25):** tsc clean; `npm test` 216 passed, 2 skipped, 1 todo. Balance: `docs/qa/balance.md`
+("M2 wave 2"). The main finding: Outer Limits is reachable at skill about 18 with a partner, so the skill path skips crags.

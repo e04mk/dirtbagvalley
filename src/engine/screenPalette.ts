@@ -28,13 +28,20 @@ const AREA_ROWS: Record<NightArea, { top: number; bottom: number }> = {
 };
 const nightAreas: Record<NightArea, string | null> = { world: null, strip: null };
 
+// Today's weather remap for the world view (a darker sky in a cold snap), if the palette has one.
+let weatherKind: string | null = null;
+
+export function setWeatherLook(kind: string | null): void {
+  weatherKind = kind;
+}
+
 // Set by each scene from the sim's phase: the location whose night remap to use, or null for day.
 export function setNight(area: NightArea, locationId: string | null): void {
   nightAreas[area] = locationId;
 }
 
 // Builds colour -> colour for this moment: first cycling, then the night remap on top.
-function buildLookup(timeMs: number, nightLocation: string | null): Map<number, number> {
+function buildLookup(timeMs: number, nightLocation: string | null, applyWeather = false): Map<number, number> {
   const indexMap = new Map<number, number>();
   for (const range of palette.cycles) {
     const step = Math.floor(timeMs / range.speedMs);
@@ -44,10 +51,12 @@ function buildLookup(timeMs: number, nightLocation: string | null): Map<number, 
     });
   }
   const night = nightLocation === null ? new Map<number, number>() : nightRemapFor(nightLocation);
+  const weather = weatherKind && applyWeather ? palette.weather[weatherKind] ?? new Map<number, number>() : new Map<number, number>();
   const lookup = new Map<number, number>();
   for (let index = 0; index < palette.colors.length; index++) {
     const afterCycle = indexMap.get(index) ?? index;
-    const afterNight = night.get(afterCycle) ?? afterCycle;
+    const afterWeather = weather.get(afterCycle) ?? afterCycle;
+    const afterNight = night.get(afterWeather) ?? afterWeather;
     if (afterNight !== index) lookup.set(toPixel(palette.colors[index]), toPixel(palette.colors[afterNight]));
   }
   return lookup;
@@ -57,7 +66,10 @@ export function applyScreenPalette(context: CanvasRenderingContext2D, timeMs: nu
   const dayLookup = buildLookup(timeMs, null);
   const areaLookups = (Object.keys(AREA_ROWS) as NightArea[]).map(area => ({
     rows: AREA_ROWS[area],
-    lookup: nightAreas[area] === null ? dayLookup : buildLookup(timeMs, nightAreas[area]),
+    // Weather only colours the world view; the status bar and strip keep their own look.
+    lookup: area === 'world' && weatherKind !== null
+      ? buildLookup(timeMs, nightAreas[area], true)
+      : nightAreas[area] === null ? dayLookup : buildLookup(timeMs, nightAreas[area]),
   }));
   if (areaLookups.every(area => area.lookup.size === 0) && dayLookup.size === 0) return;
   const { width, height } = context.canvas;

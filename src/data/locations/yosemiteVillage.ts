@@ -33,10 +33,10 @@ export const yosemiteVillage: Location = {
         {
           // Odd job: the stock boy never shows up after payday. Afternoons only: you arrive
           // from Camp 4 at noon, work, and still have the evening for a dive or Degnan's.
-          verb: 'use', label: 'Stock shelves for $2.50',
+          verb: 'use', label: 'Stock shelves for $2',
           cost: { phase: 1 },
           when: { phase: ['afternoon'], notFlag: 'today_store_shift' },
-          effect: { money: 250, karma: 1, dirtbag: 0, setFlag: 'today_store_shift', tally: 'shifts_worked' },
+          effect: { money: 200, karma: 1, dirtbag: 0, setFlag: 'today_store_shift', tally: 'shifts_worked' },
         },
         {
           verb: 'take', label: 'Pocket a dented can of beans',
@@ -68,13 +68,23 @@ export const yosemiteVillage: Location = {
         {
           verb: 'use', label: 'Carry their groceries to the car',
           when: { notFlag: 'today_village_carried' },
-          effect: { money: 125, karma: 2, dirtbag: 0, setFlag: 'today_village_carried' },
+          effect: { money: 90, karma: 2, dirtbag: 0, setFlag: 'today_village_carried' },
         },
         {
           verb: 'talk', label: 'Sell them a "real climber" photo',
           when: { notFlag: 'today_village_carried' },
-          effect: { money: 150, dirtbag: 2, karma: 0, setFlag: 'today_village_carried' },
+          effect: { money: 120, dirtbag: 2, karma: 0, setFlag: 'today_village_carried' },
         },
+      ],
+    },
+    {
+      // The Visitor Center and ranger station: tomorrow's forecast on the board outside.
+      id: 'village_visitor_center',
+      name: 'Visitor Center',
+      x: 4, y: 96, w: 30, h: 54,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_village_visitor_center' },
+        { verb: 'use', label: "Read tomorrow's forecast", opens: 'forecast' },
       ],
     },
     // Screen 1: Degnan's and the dumpster out back.
@@ -101,10 +111,10 @@ export const yosemiteVillage: Location = {
           effect: {
             dirtbag: 3, karma: 0, tally: 'dumpster_dives',
             chance: [
-              { p: 0.5, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
-              { p: 0.3, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
-              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 14 }] } },
-              { p: 0.3, effect: { money: 50 } }, // change in a sandwich wrapper
+              { p: 0.4, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
+              { p: 0.2, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 11 }] } },
+              { p: 0.3, effect: { money: 40 } }, // change in a sandwich wrapper
               { p: 0.35, effect: { heat: 10 } },
             ],
           },
@@ -117,10 +127,10 @@ export const yosemiteVillage: Location = {
           effect: {
             dirtbag: 4, karma: 0, tally: 'dumpster_dives',
             chance: [
-              { p: 0.7, effect: { give: [{ item: 'day_old_bagel', n: 2 }] } },
-              { p: 0.5, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
-              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 14 }] } },
-              { p: 0.3, effect: { money: 50 } },
+              { p: 0.6, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
+              { p: 0.35, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 11 }] } },
+              { p: 0.3, effect: { money: 40 } },
               { p: 0.1, effect: { heat: 10 } },
               { p: 0.35, effect: { event: 'chase_bear' } },
             ],
@@ -131,7 +141,7 @@ export const yosemiteVillage: Location = {
           cost: { phase: 1 },
           when: { phase: ['afternoon', 'evening'], notFlag: 'today_degnans_helped' },
           effect: {
-            money: 150, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
+            money: 120, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
             setFlag: 'today_degnans_helped',
           },
         },

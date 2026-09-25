@@ -343,13 +343,20 @@ balance passes until the targets below are met, the full Playwright run-through.
 - No wall is unreachable by some seed-independent strategy (the bot must prove each one).
 - A full run is at most about 90 minutes of real time.
 
-**Early-game targets (the M1 slice; revised after the human's play-test).** The human's feel beats the
+**Early-game targets (the M1 slice; revised after the human's play-test).** Priority when targets
+conflict: (1) the human's feel (staying warm, food and money are not easy); (2) an active karma player
+survives (clinic under ~10%, bridging with the blanket and warm food) and gets the cheapo bag by about
+day 13–15; (3) the other numbers below. The human's feel beats the
 bot: after the play-test, staying warm, getting food and getting money felt too easy, and building skill
 felt too slow. The numbers below were tightened accordingly (about 20% harder on warmth, food and money;
 skill about 1.5× faster), and the bot confirms the new versions.
 - Skill: an active player gets near a crag's cap in about 5 sends (not 8–10), and every send shows its gain.
-- Cold is the first pressure, not a death sentence: with no bag or tent, a player who uses the fire
-  survives about 6–8 nights before the clinic.
+- Cold is the first pressure, not a death sentence: with no bag or tent, a player who uses only the
+  fire survives about 6–10 nights before the clinic. Warm gear is a ladder: a moth-eaten wool blanket
+  (about $5, a little warmth), then the Village Store cheapo bag, then a real bag (M2). The campfire
+  (evening or night, once a day) helps but can't carry you through the season alone. Warm food and drink (hot Top Ramen, Degnan's coffee)
+  give warmth, so an active player who spends money and a little time on staying warm lasts until the
+  bag; a passive one doesn't.
 - An active hustler can afford a sleeping bag by about day 7–9. A lazy one gets it much later (around
   day 15 or after), or never if they also pay the fee every night without leaving camp: total
   passivity is allowed to kill you. A campfire warms you once a day (an evening fire), not without limit. A squatter (skips
@@ -361,9 +368,16 @@ skill about 1.5× faster), and the bot confirms the new versions.
 - Squatting is a managed risk, not a timer: squatting every night and scrounging daily gets you evicted
   in most runs, but late (around day 18–24), and a player who mixes squatting with paid nights and
   karma deeds survives the season. (M2's rangers, the 7-day limit and boulder camping build on this.)
+- After the 7-night limit a karma player joins YOSAR (karma 15) for a legal spot, and a dirtbag hides in the
+  boulders or squats; the reference "payer" pays nights 1–7 and then moves to YOSAR.
 - Both sides pay: a karma option pays about 75% of its dirtbag twin in money (plus karma). An *active*
   karma player (pays the fee, picks karma options, works evenings) reaches the bag by about day 9–10 and
   rarely ends in the clinic. A passive player of either kind struggles.
+- **Skill path (M2):** Washington Column's South Face needs skill 40 and has to be topped out in 12–18
+  days, so an active player reaches **skill 40 by about day 10–12**. Swan Slab caps at 20, so this needs
+  After Six and Nutcracker. Their gear (hundreds of dollars new) comes from partners who bring a rack,
+  borrowing and used gear, not from buying it new. Skill 55+ (for Half Dome) by about day 18–20 needs
+  Nutcracker or Outer Limits.
 - Hunger matters: a careless player can collapse, and a bear raid that takes your food hurts for a day.
 
 ## 10. Definition of done

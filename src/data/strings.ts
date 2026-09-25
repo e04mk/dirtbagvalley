@@ -12,6 +12,7 @@ const uiStrings: Strings = {
   hint_camp_down: '[DOWN] YOUR CAMP',
   hint_camp_up: '[UP] BACK',
   hint_enter: '[UP] GO IN',
+  hint_go_down: '[DOWN] GO DOWN',
   hint_act: '[E] {label}',
   hint_help: '[H] HELP',
   hint_help_close: '[H] [ESC] CLOSE HELP',
@@ -45,6 +46,7 @@ const uiStrings: Strings = {
   verb_climb: 'Climb',
   verb_dive: 'Dive',
   verb_sleep: 'Sleep',
+  verb_menu: 'Menu', // several options, name too long for the hint line
 
   // Short flashes in the status bar when something happens
   flash_item_gained: '+{n} {item}',
@@ -55,6 +57,25 @@ const uiStrings: Strings = {
   flash_unstashed: 'OUT OF THE BEAR BOX: {n} {item}',
   flash_raid_chipmunk: 'CHIPMUNKS ATE {n} {item}!',
   flash_raid_bear: 'A BEAR TOOK {n} {item}!',
+  flash_raid_raven: 'A RAVEN TOOK {n} {item}!',
+  flash_raid_crag_chipmunk: 'CHIPMUNKS AT THE BASE ATE {n} {item}!',
+  flash_raid_crag_raven: 'A RAVEN AT THE BASE TOOK {n} {item}!',
+  hint_raid_shoo: '[<][>] SHOO IT',
+  flash_partner_hired: '{name} WILL CLIMB WITH YOU TODAY!',
+  flash_loan_started: 'BORROWED: {item}. BACK BY DAY {day}.',
+  flash_loan_returned: 'RETURNED: {item}.',
+  flash_loan_overdue: '{name} WANTS THE {item} BACK!',
+  status_partner: 'PARTNER: {name}',
+  action_talk: 'Talk',
+
+  // Weather: the forecast board and the short word on the clock
+  forecast_title: "TOMORROW'S FORECAST:",
+  forecast_clear: 'Clear and dry. Cold at night.',
+  forecast_cold_snap: 'Cold snap. Freezing tonight. Stay warm.',
+  forecast_storm: 'Storm. Rain, wind, snow up high. Stay off the rock.',
+  weather_clear: 'CLEAR',
+  weather_cold_snap: 'COLD',
+  weather_storm: 'STORM',
 
   // Menus: pack, map, store
   hint_pack_keys: '[<][>] PICK  [E] USE  [L] LOOK  [ESC] CLOSE',
@@ -73,6 +94,14 @@ const uiStrings: Strings = {
   price_format: '{price}',
   closed: 'CLOSED',
   no_money: 'NOT ENOUGH MONEY.',
+
+  // Climbing a crag in the dark without a headlamp (contracts 13)
+  dark_climb_warning: '(DARK, NO LAMP!)', // appended to the crag action's label
+  flash_benighted: 'A NIGHT ON THE ROCK: -{n} WARMTH',
+  benighted_title: 'BENIGHTED!',
+  benighted_text: 'Yesus. It is dark. I am stuck on {crag}.\nIt is so cold. No headlamp, no moon.\nJust me and the rock until morning.',
+  flash_skill_gain: '+{n} SKILL',
+  flash_edge_map: 'THE VALLEY GOES ON. [M] MAP',
 
   // Chases (the threat's own lines are in threats.ts)
   hint_chase: '[<][>] RUN  [UP] JUMP  [DOWN] SLIDE  [F] DROP FOOD',
@@ -99,6 +128,12 @@ const uiStrings: Strings = {
   reason_no_chase: 'NOTHING IS CHASING YOU.',
   reason_run_over: 'THE SEASON IS OVER.',
   reason_not_now: 'NOT NOW.',
+  reason_not_renewed: 'NO MORE NIGHTS FOR YOU. TIME TO HIDE.',
+  reason_storm: 'STORM. THE ROCK IS CLOSED TODAY.',
+  reason_no_loan: 'THEY WILL NOT LEND TO YOU.',
+  reason_out_of_stock: 'SOLD. COME BACK IN A FEW DAYS.',
+  reason_too_hard: 'TOO HARD FOR YOU. YET.',
+  reason_not_neighbour: 'TOO FAR TO WALK. [M] MAP',
 
   // End screen and high-score entry
   score_title: 'YOUR SCORE',
@@ -108,6 +143,7 @@ const uiStrings: Strings = {
   score_total: 'TOTAL',
   end_story_title: 'THE STORY OF YOUR SEASON',
   hint_end_next: '[E] NEXT',
+  hint_skip: '[E] SKIP',
   highscore_title: 'HIGH SCORES',
   initials_prompt: 'A NEW HIGH SCORE! ENTER YOUR INITIALS',
   hint_initials: '[UP][DOWN] LETTER  [<][>] MOVE  [E] OK',

@@ -290,3 +290,131 @@ paid jobs there when idle.
   (climbing, slab jobs, the village shift), so their numbers are unchanged.
 - `lazy` takes it about 5 times per run. It still keeps only $0.34 a day and never buys the bag,
   which the lead has accepted: total passivity is allowed to kill you (TASK.md 9).
+
+## After the M1 play-test (revised TASK.md 9), 2026-09-24
+Data: content's post-play-test pass (yields about 20% lower, less food, the headlamp at $22.99).
+Tuning: `cragGainRate` 0.38, `nightWarmthLossBase` 32, `hungerPerPhase` 7, heat 5/1,
+`darkClimbBenightedChance` 0.5, `benightedWarmthLoss` 60. 1000 runs each. New in the bot: skill
+measures (sends to 90% of the crag cap, and skill on days 5, 10 and 15).
+
+| | gross/day | keeps/day | bag day | reach day 30 | evicted | sends to 90% cap | skill d5 / d10 / d15 |
+|---|---|---|---|---|---|---|---|
+| payer (active karma) | $4.16 ✓ | $1.05 | 9, but **1.6%** get it | **1.6%** (98% clinic, night ~8) | 0% | 4 ✓ | 11.5 / 17.9 / 19.8 |
+| payer_night_fire | $4.30 | $1.13 | 11, 12.5% | 12% | 0% | 4 | |
+| payer_home_evenings | $4.06 | $0.44 | 27, 29% | **100%** | 0% | 4 | |
+| passive_payer | $3.58 | $0.24 | (0.1%) | 0% | 0% | 4 | 7.3 / 16.7 / 19.0 |
+| squatter | $5.15 ✓ | $4.73 ✓ | **5** ✓ | 0% | 100%, median day 22 (21–28) ✓ | 4 | 11.5 / 16.7 / 19.6 |
+| mixer | $4.85 | $3.39 | 5 | **100%** ✓ | 0% | 4 | |
+| lazy | $2.96 | $0.11 | never ✓ | 0% | 0% | — | |
+| no_gear (active pattern) | $4.15 | $1.04 | — | 0% (clinic, **night 8**, 5–9) ✓ | 0% | 4 | |
+| careless | $4.23 | $1.41 | 9 (2.4%) | 2% | 0% | 5 | collapses **4.7%** ✓ |
+
+What meets the revised targets: skill (4 sends to 90% of the cap, with every send showing a gain), the squatter's
+bag on day 5 and eviction around day 22, the mixer surviving, lazy never getting the bag, no-gear
+survival of 8 nights with the active pattern, careless collapses, and gross $4–5.50. No hustle is above 40%,
+except the lazy player's shelf shift (42%, only a few hustles).
+
+**The targets conflict for the paying player.** The target says a paying karma player gets the
+bag on day 9–10 and rarely ends in the clinic, while a fire user without a bag lasts 6–8 nights.
+The bot shows those can't both hold:
+- An *active* payer works village evenings (the $1.20 Degnan's job), so it travels home at night and
+  gets a fire only every other night. It lasts about 8 nights, but the bag is affordable only around day
+  9–10 (it keeps $1.05 a day), so 98% end in the clinic.
+- A payer who comes home for the fire every evening loses only about 2 warmth a day (−27 night,
+  +10 sun, +15 fire) and survives the whole season **without any bag**. But it keeps $0.44 a day
+  and buys the bag around day 27.
+- So "fire-only survival 6–8 nights" is true only for players who skip every other fire. A
+  disciplined daily fire makes the bag optional.
+
+Possible directions (the lead's call; no proposal is tuned yet):
+1. A cheap warmth bridge for payers, for example a $4–6 used blanket or wool socks (warmth about 6–8),
+   so the karma path survives until the bag on day 9–10.
+2. Relax the paying player's target to "bag by day 9–10, and clinic under about 50% for active
+   payers", accepting that paying is the hard path.
+3. Make the daily fire weaker (+10 in place of +15) so the bag matters even for fire users, and give
+   payers +$0.50 a day so they reach the bag before night 8. That would take both content and systems.
+
+## M1.1: blanket ladder, warm food, fire evening or night (2026-09-24)
+Data: `wool_blanket` (warmth 6, $5 on the Camp 4 board); the cheapo bag at $17.99; warm food (ramen 10, cocoa,
+coffee and soup 8); fire in the evening or at night, once a day (`today_fire`). Tuning: `nightWarmthLossBase` 34,
+`hungerPerPhase` 8, `cragGainRate` 0.38, heat 5/1. 1000 runs each.
+
+Planner changes:
+- It climbs the gear ladder: the cheapest warm gear it doesn't own, bought where it's sold. That
+  means the blanket on the Camp 4 board first, then the cheapo bag in the village.
+- It eats warm food when warmth is below 50, and keeps two warm items in the pack.
+- It lights the fire in the evening or at night.
+- `no_gear` buys and eats only **cold** food, so it measures the fire alone.
+
+The reference **payer** follows TASK.md 9: an active karma player who works evenings (the village
+every other day: the afternoon shift, then Degnan's evening job).
+
+| | reach day 30 | blanket day | cheapo bag day | gross / keeps | target |
+|---|---|---|---|---|---|
+| payer (active karma, works evenings) | **100%** (0% clinic) | 4 | **15** (13–17) | $4.86 / $1.75 | clinic <10% ✓, bag ~13 (2 days late) |
+| payer_home_fire (skips the evening job for the night fire) | 100% | 9 | 27 (12% buy it) | $4.05 / $0.86 | |
+| passive_payer (no slab jobs, village only for food, no warm food) | 100% | 7 | never (0.1%) | $3.27 / $0.11 | struggles ✓ |
+| no_gear (fire only, cold food) | 0% (clinic, **night 7**, 5–7) | — | — | $4.07 | 6–10 nights ✓ |
+| squatter | 0% (evicted, **day 22**, 21–28) | 2 | **5** | $5.15 / $4.94 | bag 5–6 ✓, evicted ~18–24 ✓, keeps ~$4 ✓ |
+| mixer | **100%** | 2 | 6 | $4.86 / $3.66 | survives ✓ |
+| lazy | 100% | 15 (87%) | never | $3.15 / $0.57 | lazy: late or never ✓ |
+| careless (eats at 90) | 99% | 4 | 15 | $4.72 | collapses sometimes: **49%** of runs |
+
+Skill: 4 sends to 90% of the cap (target about 5) ✓. The payer's skill is 11.0 / 16.1 / 19.3 on days 5 / 10 / 15.
+
+Still off, in priority order:
+- (2) **The payer's cheapo bag comes on day 15, not about 13.** It survives (0% clinic), so only the day is off. That's about
+  $0.30 a day short in net income. At a colder `nightWarmthLossBase` (37 or 40) the bag slips to day 17, and the payer still survives.
+- (3) **Careless collapses in 49% of runs.** The target is "sometimes", and with `hungerPerPhase` 8 that's
+  more like half. It's the human's-feel side (food should not be easy), so it's flagged, not proposed.
+
+### M1.1 final (accepted by the lead), 2026-09-25
+The only change since the table above: the wool blanket costs $3 (was $5). 1000 runs each. The planner stays
+on the M1 places (Camp 4, Swan Slab, the Village), so the new M2 places are not in these numbers.
+
+| | reach day 30 | blanket day | cheapo bag day | gross / keeps | verdict |
+|---|---|---|---|---|---|
+| payer (active karma) | **100%** | 2 | **14** (11–15) | $4.86 / $1.76 | priority 2 ✓ |
+| squatter | 0% (evicted, day 24, 21–28) | 1 | 5 | $5.16 / $4.95 | ✓ |
+| mixer | 100% | 1 | 5 | $4.85 / $3.61 | ✓ |
+| no_gear (fire only) | 0% (clinic, night 7) | — | — | $4.07 | ✓ |
+
+Accepted as they are: careless collapses in 49% of runs (priority 1, food is not easy), and the lazy player never gets the bag.
+The balance is frozen until the next play-test.
+
+## M2 wave 2: one measurement (no tuning), 2026-09-25
+Rules: the 7-night limit, then YOSAR or the boulders; dawn ranger sweeps; coyotes; the snack-bag rule; weather;
+partners (`hire_partner`, a partner's rack counts for rack lines); loans; limited used gear on the board. 1000 runs each.
+Bot: pays nights 1–7, then joins YOSAR (karma 15), or the boulders until then. It works up the crags: the highest
+cap still teaching whose needs it can meet today (its own gear, a loan, a partner), respecting `minSkill`. It
+buys used gear. `climber` buys climbing gear right after the blanket; the others after the bag.
+
+| | reach day 30 | skill 40 day | skill 55 day | skill d10 / d20 / d30 | bag day | gross / keeps |
+|---|---|---|---|---|---|---|
+| payer (karma, YOSAR after night 7) | 100% | 17 (13–29) | 21 (17–29) | 17.5 / 52 / 76 | 11 | $3.86 / $2.98 |
+| climber (gear before bag) | 100% | 15 | 17 | 19 / 60 / 80 | 14 | $3.78 / $2.90 |
+| squatter | 10% (evicted 90%, median day 25) | **11** ✓ | 13 (early) | 35 / 70 / 82 | 5 ✓ | $3.99 / $3.78 |
+| mixer | 97% | **11** ✓ | 15 | 31 / 66 / 80 | 6 | $3.76 / $2.88 |
+| no_gear (fire only) | 0% (clinic, night 5, 3–8) | — | — | | — | $3.60 |
+
+Findings, for the lead (no proposals made; tuning is frozen):
+- **The skill path skips crags.** Outer Limits (5.10c, cap 70) has no `minSkill`, and a partner who "brings a rack"
+  also covers its cams. So everyone climbs it at skill about 18, and one send there gives about +20 skill. The
+  bot then reaches Astroman (skill 60) and ends at skill 76–82. After Six and Nutcracker are never needed.
+- The payer is late for skill 40 (day 17, target 10–12) because it goes to the village every other day. The
+  squatter and mixer hit day 11. Skill 55 comes early for squatters (day 13 vs 18–20).
+- Gross is $3.8–4.0, slightly under $4: climbing days replace hustle days.
+- No gear, fire only: 5 nights (target 6–10), a little short, since the night on a village day has no fire.
+- YOSAR works: payers join after night 7 (karma 15) and 100% survive. The squatter is evicted around day 25 (target 18–24).
+
+### With Crag.minSkill (After Six 10, Nutcracker 25, Royal Arches 30, Outer Limits 45), 2026-09-25
+One run, 1000 games each, no tuning. The crags are now climbed in order.
+
+| | skill 40 day (target 10–12) | skill 55 day (target 18–20) | skill d10 / d20 / d30 | reach day 30 | bag day |
+|---|---|---|---|---|---|
+| payer (karma, YOSAR) | 21 (17–25) | 25 (23–29), 90% | 17.5 / 37 / 64 | 100% | 11 |
+| squatter | 15 (13–19) | 21 (17–23), 80% | 23 / 50 / 76 | 17% (evicted 83%) | 5 |
+| mixer | 15 (13–21) | 21 (17–25), 93% | 22 / 48 / 72 | 97% | 6 |
+
+Skill 40 now comes 3–9 days later than the target for every style. The payer is slowest, because it goes to the village every
+other day and so climbs only on even days. Skill 55 is on target for the squatter and mixer (day 21) and late for the payer (25).

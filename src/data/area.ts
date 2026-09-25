@@ -19,5 +19,21 @@ export const area: Area = {
   campsite: {
     settledFlag: 'today_camp4_settled',
     unsettledNight: { heat: 8, dirtbag: 3, karma: 0, tally: 'nights_squatted' },
+    nightLimit: 7, // after seven paid nights the rangers stop renewing you
   },
+  // Sleeping elsewhere in Camp 4: the boulders are cold and suspicious, YOSAR gets rescue calls.
+  campNights: {
+    camp4_boulders: { warmth: -8, heat: 3, dirtbag: 2, karma: 0, tally: 'nights_boulders' },
+    yosar_site: {
+      chance: [{
+        p: 0.2,
+        effect: {
+          event: 'yosar_callout', karma: 5, dirtbag: 0, warmth: -10, tally: 'yosar_callouts',
+          give: [{ item: 'degnans_sandwich', n: 1 }],
+        },
+      }],
+    },
+  },
+  // Autumn in the Valley: mostly clear, a few cold snaps, one or two storms before the snow.
+  weather: { clearChance: 0.8, coldSnapChance: 0.15, stormChance: 0.05, maxStorms: 2 },
 };

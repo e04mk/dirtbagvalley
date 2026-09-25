@@ -77,12 +77,126 @@ const ICONS: Record<string, Icon> = {
   // A 1994 headlamp: a red elastic band, the round lamp at the front, the flat battery at the back.
   headlamp: {
     shapes: (l) => {
-      l.ellipse(8, 9, 6, 3, '#CC0000');
-      l.ellipse(8, 9, 4, 1, '#000011'); // the inside of the band (cleared to see-through)
-      l.rect(11, 5, 4, 5, '#888888'); // lamp housing
-      l.rect(1, 6, 4, 6, '#FF6633'); // flat battery
+      l.ellipse(8, 9, 6, 5, '#CC0000');
+      l.ellipse(8, 9, 4, 3, '#000011'); // the inside of the band (cleared to see-through)
+      l.rect(11, 6, 4, 5, '#888888'); // lamp housing
+      l.rect(0, 6, 4, 6, '#FF6633'); // flat battery
     },
-    details: (l) => { l.rect(14, 6, 1, 3, '#FFFF66'); l.px(12, 6, '#FFFFFF'); l.rect(2, 7, 2, 1, '#FFCC00'); l.rect(2, 10, 2, 1, '#000000'); },
+    details: (l) => { l.rect(14, 7, 1, 3, '#FFFF66'); l.px(12, 7, '#FFFFFF'); l.rect(1, 7, 2, 1, '#FFCC00'); l.rect(1, 10, 2, 1, '#000000'); },
+  },
+  // An instant hot cocoa packet: a brown envelope with a steaming mug printed on it.
+  hot_cocoa: {
+    shapes: (l) => { l.rect(3, 2, 10, 13, '#996633'); },
+    details: (l) => {
+      l.rect(3, 2, 10, 2, '#663300'); // the crimped top edge
+      for (let x = 3; x < 13; x += 2) l.px(x, 3, '#996633');
+      l.rect(5, 9, 5, 4, '#FFFFFF'); // the mug
+      l.rect(10, 10, 1, 2, '#FFFFFF'); // its handle
+      l.rect(6, 9, 3, 1, '#663300'); // cocoa in the mug
+      l.px(6, 7, '#FFFFFF'); // steam
+      l.px(8, 6, '#FFFFFF');
+      l.px(7, 5, '#FFFFFF');
+    },
+  },
+  // Degnan's soup of the day: a squat, wide paper cup (unlike the tall coffee cup) with a domed
+  // lid, Degnan's green band, and steam out of the vent.
+  degnans_soup: {
+    shapes: (l) => {
+      l.poly([[2, 8], [14, 8], [12, 15], [4, 15]], '#FFFFFF');
+      l.ellipse(8, 7, 6, 2, '#EEEEEE'); // the domed lid
+    },
+    details: (l) => {
+      l.rect(3, 11, 10, 2, '#336633'); // the Degnan's band
+      l.px(9, 6, '#000000'); // the vent
+      l.px(9, 4, '#FFFFFF'); // steam
+      l.px(10, 3, '#FFFFFF');
+      l.px(9, 2, '#FFFFFF');
+      l.px(7, 3, '#FFFFFF');
+    },
+  },
+  // An army surplus wool blanket, folded: olive drab, frayed ends, a moth hole or two.
+  wool_blanket: {
+    shapes: (l) => {
+      l.rect(2, 4, 12, 9, '#666633');
+      l.px(5, 7, '#000011'); // moth holes (cleared to see-through, then outlined)
+      l.px(10, 10, '#000011');
+    },
+    details: (l) => {
+      l.rect(2, 8, 12, 1, '#333300'); // the fold
+      l.rect(3, 5, 10, 1, '#999966'); // a faded stripe
+      for (let y = 5; y < 13; y += 2) { l.px(1, y, '#999966'); l.px(14, y + 1, '#999966'); } // frayed ends
+    },
+  },
+  // A climbing rope, coiled and tied off: a ring of cyan with the tie wrapped round the top.
+  rope: {
+    shapes: (l) => { l.ellipse(8, 9, 6, 5, '#00CCCC'); l.ellipse(8, 9, 3, 2, '#000011'); },
+    details: (l) => {
+      for (let t = 0; t < Math.PI * 2; t += 0.5) l.px(Math.round(8 + Math.cos(t) * 5), Math.round(9 + Math.sin(t) * 4), '#009999'); // the strands
+      l.rect(6, 3, 5, 3, '#CC0000'); // the tie-off wrapped round the coil
+      l.rect(6, 4, 5, 1, '#990000');
+    },
+  },
+  // A 1994 harness: the waist belt with its buckle, two leg loops, a gear loop.
+  harness: {
+    shapes: (l) => {
+      l.rect(1, 3, 14, 3, '#CC3300'); // waist belt
+      l.ellipse(5, 11, 3, 3, '#CC3300'); // leg loops
+      l.ellipse(11, 11, 3, 3, '#CC3300');
+      l.ellipse(5, 11, 1, 1, '#000011');
+      l.ellipse(11, 11, 1, 1, '#000011');
+    },
+    details: (l) => { l.rect(7, 3, 2, 3, '#CCCCCC'); l.rect(2, 4, 3, 1, '#FFCC00'); l.rect(11, 4, 3, 1, '#FFCC00'); },
+  },
+  // A figure-eight descender (the 1994 belay device of choice), with its steel shine.
+  belay_device: {
+    shapes: (l) => {
+      l.ellipse(8, 5, 5, 4, '#CCCCCC');
+      l.ellipse(8, 12, 4, 3, '#CCCCCC');
+      l.ellipse(8, 5, 2, 2, '#000011');
+      l.ellipse(8, 12, 2, 1, '#000011');
+    },
+    details: (l) => { l.px(5, 3, '#FFFFFF'); l.px(6, 10, '#FFFFFF'); },
+  },
+  // A small rack: a row of nuts on their wires, clipped to a carabiner.
+  small_rack: {
+    shapes: (l) => {
+      l.ellipse(8, 3, 6, 2, '#CCCCCC'); // the carabiner, lying sideways
+      l.ellipse(8, 3, 4, 0, '#000011');
+      for (const [x, colour] of [[3, '#CC0000'], [6, '#FFCC00'], [9, '#3366CC'], [12, '#339933']] as [number, string][]) {
+        l.rect(x, 6, 1, 4, '#999999'); // the wire
+        l.poly([[x - 1, 10], [x + 2, 10], [x + 1, 14], [x, 14]], colour); // the nut
+      }
+    },
+  },
+  // A cam: the lobes at the bottom, the stem and trigger bar, a sling at the top.
+  cams: {
+    shapes: (l) => {
+      l.ellipse(5, 12, 3, 3, '#CCCCCC'); // two lobes
+      l.ellipse(11, 12, 3, 3, '#CCCCCC');
+      l.rect(7, 3, 2, 9, '#999999'); // stem
+      l.rect(4, 6, 8, 2, '#CCCCCC'); // trigger bar
+      l.rect(6, 1, 4, 2, '#CC0000'); // sling
+    },
+    details: (l) => { l.px(5, 12, '#888888'); l.px(11, 12, '#888888'); l.px(4, 11, '#FFFFFF'); },
+  },
+  // A hot slice from the Pizza Deck: like the cold slice, but steaming and with the cheese running.
+  pizza_hot: {
+    shapes: (l) => { l.poly([[2, 5], [14, 5], [8, 15]], '#FFCC33'); l.rect(2, 4, 12, 2, '#CC9933'); },
+    details: (l) => {
+      l.px(6, 7, '#CC0000'); l.px(10, 8, '#CC0000'); l.px(8, 11, '#CC0000'); l.px(7, 9, '#FFFF99');
+      l.px(9, 12, '#FFFF99'); // cheese running
+      for (const [x, y] of [[5, 2], [6, 1], [9, 2], [10, 0], [12, 2]] as [number, number][]) l.px(x, y, '#FFFFFF'); // steam
+    },
+  },
+  // A 1994 daypack: a red pack with a front pocket, a bungee cord and a padded strap.
+  backpack: {
+    shapes: (l) => { l.rect(4, 2, 9, 12, '#CC3333'); l.rect(2, 4, 3, 8, '#663300'); },
+    details: (l) => {
+      l.rect(6, 8, 6, 5, '#990000'); // front pocket
+      l.rect(5, 2, 7, 2, '#990000'); // the lid
+      l.line(6, 5, 11, 7, '#000000'); // bungee cord
+      l.px(9, 10, '#CCCCCC'); // the zip pull
+    },
   },
   tent: {
     shapes: (l) => { l.poly([[1, 13], [8, 3], [15, 13]], '#CC6633'); },

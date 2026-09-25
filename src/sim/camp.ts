@@ -3,23 +3,27 @@
 
 import type { GameState, RaiderId, SimEvent } from './types';
 import { giveItem, itemCount, takeItem } from './inventory';
-import { currentArea, findItem } from './lookup';
-import { applyEffect } from './effects';
+import { campLocationOf, findItem } from './lookup';
 import { chance, pick } from './rng';
 import { addTally } from './tally';
 import { tune } from './tuning';
 
-function isFood(itemId: string): boolean {
+export function isFood(itemId: string): boolean {
   return findItem(itemId)?.kind === 'food';
 }
 
-function foodCarried(state: GameState): string[] {
+export function foodCarried(state: GameState): string[] {
   return Object.keys(state.items).filter(isFood);
+}
+
+// True when the player stands where they sleep (the boulders and YOSAR site are in Camp 4).
+export function isAtCamp(state: GameState): boolean {
+  return state.location === campLocationOf(state.camp);
 }
 
 // The bear box is at your camp, so you have to be there to use it.
 function atCamp(draft: GameState, events: SimEvent[]): boolean {
-  if (draft.location === draft.camp) return true;
+  if (isAtCamp(draft)) return true;
   events.push({ type: 'rejected', reason: 'not_at_camp' });
   return false;
 }
@@ -56,31 +60,21 @@ export function unstash(draft: GameState, itemId: string | undefined, events: Si
   }
 }
 
-// Runs as the night ends: a night at the campsite that nobody settled (paid, or chose to squat)
-// counts as squatting, so walking past the fee sign is not free. The area data names the flag and
-// what an unsettled night costs.
-export function chargeUnsettledNight(draft: GameState, events: SimEvent[]): void {
-  const campsite = currentArea().campsite;
-  if (campsite === undefined || draft.location !== draft.camp) return;
-  if (draft.flags[campsite.settledFlag]) return;
-  applyEffect(draft, campsite.unsettledNight, events);
-}
-
 // Runs as the night ends. If you slept in camp with food left out, chipmunks may nibble one
 // item and a bear may take the lot.
 export function nightRaids(draft: GameState, events: SimEvent[]): void {
-  if (draft.location !== draft.camp || foodCarried(draft).length === 0) return;
+  if (!isAtCamp(draft) || foodCarried(draft).length === 0) return;
   const tuning = tune(draft);
   if (chance(draft, tuning.nightChipmunkChance)) {
-    raid(draft, 'chipmunk', pick(draft, foodCarried(draft)), 1, events);
+    raid(draft, 'chipmunk', pick(draft, foodCarried(draft)), 1, 'camp', events);
   }
   if (foodCarried(draft).length > 0 && chance(draft, tuning.nightBearChance)) {
-    for (const id of foodCarried(draft)) raid(draft, 'bear', id, itemCount(draft, id), events);
+    for (const id of foodCarried(draft)) raid(draft, 'bear', id, itemCount(draft, id), 'camp', events);
   }
 }
 
-function raid(draft: GameState, by: RaiderId, itemId: string, n: number, events: SimEvent[]): void {
+export function raid(draft: GameState, by: RaiderId, itemId: string, n: number, at: 'camp' | 'crag', events: SimEvent[]): void {
   takeItem(draft, itemId, n, events);
-  events.push({ type: 'raid', by, item: itemId, n });
+  events.push({ type: 'raid', by, item: itemId, n, at });
   addTally(draft, `raided_by_${by}`, n);
 }

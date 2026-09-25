@@ -22,6 +22,7 @@ export const COLORS = {
   lightGreen: 0xccff99,
   palePurple: 0xccccff,   // distant ridges
   darkPine: 0x003300,
+  nightSky: 0x000033,
   tan: 0xcc9966,
   brown: 0x996633,
   darkBrown: 0x663300,

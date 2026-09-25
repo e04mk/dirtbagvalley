@@ -8,6 +8,8 @@
 // --- Fixed rules (not tunable per run) ---
 export const phasesPerDay = 4;           // morning, afternoon, evening, night
 export const dailyFlagPrefix = 'today_'; // flags with this prefix are cleared at dawn
+export const headlampItem = 'headlamp';  // owning one lets you climb crags in the dark
+export const backpackItem = 'backpack';  // carries your food up the crag (the snack-bag rule)
 
 // A missing max means "no upper limit" (the score points only count up).
 export const statRanges = {
@@ -28,7 +30,7 @@ export const defaultTuning = {
   startSkill: 0,
 
   // --- Ticking, per phase that passes ---
-  hungerPerPhase: 7,          // about 28 a day: a meal or two a day, or you collapse in 3 days
+  hungerPerPhase: 8,          // about 32 a day: two meals a day, or you collapse in under 3 days
   hangoverDropPerDayPhase: 1, // morning and afternoon each clear one level
   warmthGainPerDayPhase: 5,   // the sun warms you in the morning and afternoon
   heatDropPerDay: 5,          // ranger heat cools off every morning (a nightly squat adds 8)...
@@ -38,8 +40,8 @@ export const defaultTuning = {
   // --- Nights ---
   // A night costs nightWarmthLossBase minus the warmth of every piece of gear you own
   // (beanie, tent, sleeping bag...), but never less than nightWarmthLossMin.
-  nightWarmthLossBase: 32,    // with only a beanie: 27 a night, so even a fire every other night
-                              // runs out in about 10 nights; the cheapo bag (18) makes it 9
+  nightWarmthLossBase: 34,    // with only a beanie: 29 a night, so one fire a day runs out in
+                              // about 8 nights; the cheapo bag (18) makes it 11
   nightWarmthLossMin: 3,
 
   // --- Night raids on food left out in camp (outside the bear box) ---
@@ -51,13 +53,26 @@ export const defaultTuning = {
   // chase into an escape.
   droppedFoodDistractChance: 0.35,
 
+  // --- Borrowing gear ---
+  loanReturnKarma: 3,         // giving gear back on time
+  loanOverdueKarma: 15,       // a loan past its due day: karma crashes
+
+  // --- Weather (the chances per day are area data) ---
+  coldSnapNightExtra: 8,      // a cold snap makes the night cost this much more
+  stormNightExtra: 20,        // a storm night is brutal, even in a tent
+
+  // --- Rangers: the dawn sweep of the campground ---
+  dawnSweepBase: 0.02,        // a sweep can come any morning...
+  dawnSweepPerHeat: 0.004,    // ...likelier with heat (heat 50 adds 0.2)...
+  dawnSweepAfterSquat: 0.2,   // ...and after a squatted night
+
   // --- Eating and drinking (use_item) ---
   hungerPerCalorie: 0.08,     // Top Ramen (380 kcal) takes off about 30 hunger
   boozeHangover: 1,           // each drink adds a level of hangover
 
   // --- Collapse from hunger ---
   // At maximum hunger you collapse and lose a day. Someone feeds you a little.
-  hungerAfterCollapse: 70,
+  hungerAfterCollapse: 60,    // low enough that the lost day (4 phases) cannot collapse you again
   collapsesBeforeClinic: 3,   // the third collapse sends you to the clinic
 
   // --- Travel ---
@@ -65,11 +80,16 @@ export const defaultTuning = {
 
   // --- Crag climbing ---
   // Gain per send = (crag cap - skill) x cragGainRate, at least 1 while below the cap.
-  cragGainRate: 0.25,
+  cragGainRate: 0.38,         // near a crag's cap in about 5 sends
   hungerPenaltyFrom: 50,      // above this hunger, gains shrink...
   hungerPenaltyAtMax: 0.5,    // ...down to half at maximum hunger
   hangoverPenaltyPerLevel: 0.25, // each hangover level costs a quarter of the gain
   cragHunger: 4,              // climbing makes you hungrier on top of the phase it costs
+  cragChipmunkChance: 0.4,    // food left at the base: chipmunks eat one item...
+  cragRavenChance: 0.15,      // ...and a raven may unzip the bag
+  cragRavenTakes: 2,          // items a raven gets away with
+  darkClimbBenightedChance: 0.5, // climbing in the dark without a headlamp: chance to be stuck
+  benightedWarmthLoss: 60,    // a night stuck on the rock (instead of the normal night cold)
 
   // --- Score (TASK.md 3.12) ---
   scoreSkillWeight: 10,

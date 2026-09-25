@@ -6,11 +6,13 @@ import { rngStateFromSeed, chance, pick } from './rng';
 import { runAction } from './actions';
 import { checkBody } from './time';
 import { currentArea, swedishNamesFemale, swedishNamesMale } from './lookup';
+import { rollWeather } from './weather';
 import { tune, type TuningOverrides } from './tuning';
 
 export { availableActions } from './hotspots';
 export { score } from './score';
 export { checkCondition } from './effects';
+export { campLocationOf } from './lookup';
 export type * from './types';
 export type { ChanceEffect, Condition, Effect, Phase } from './effects';
 
@@ -42,16 +44,26 @@ export function newRun(seed: number, tuningOverrides: TuningOverrides = {}): Gam
     camp: area.campLocation,
     introDialogue: area.introDialogue ?? null,
     tally: {},
+    lastChatter: {},
     collapses: 0,
     fines: 0,
     climb: { wallId: null, multiplier: 0, pitchesClimbed: 0, summited: false },
     chase: null,
+    paidNights: 0,
+    partnerToday: null,
+    loans: [],
+    lendersBurned: [],
+    storeSold: {},
+    weather: { today: 'clear', tomorrow: 'clear' },
+    stormsSoFar: 0,
     over: null,
     tuning: { ...tuningOverrides },
   };
   // Gender and name come from the seeded RNG, so a seed always gives the same climber.
   state.player.gender = chance(state, 0.5) ? 'f' : 'm';
   state.player.name = pick(state, state.player.gender === 'f' ? swedishNamesFemale : swedishNamesMale);
+  // Day 1 is clear; tomorrow is already rolled so the forecast can show it.
+  state.weather.tomorrow = rollWeather(state);
   for (const itemId of area.startKit) state.items[itemId] = (state.items[itemId] ?? 0) + 1;
   return state;
 }

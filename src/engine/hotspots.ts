@@ -27,7 +27,9 @@ export type MenuOption = {
   action: Action | null;    // what to send to the sim, if anything
   dialogue?: string;        // what to show afterwards (a look, a conversation)
   store?: string;           // opens this store's menu
-  opens?: 'pack';           // a screen to open instead of (or after) a sim action
+  opens?: 'pack' | 'forecast'; // a screen to open instead of (or after) a sim action
+  warning?: boolean;        // risky, like climbing in the dark: drawn in red
+  verb?: string;            // 'look', 'talk', 'buy'...: names the action in a short hint
   storeVerb?: string;       // 'buy' lists the stock, anything else what the store buys back
   hotspotId?: string;       // where the store menu asks the sim for its options
   locationId?: string;
@@ -68,8 +70,16 @@ export function visibleHotspots(state: GameState, hotspots: Hotspot[]): Hotspot[
 // What you can do with a target, in the data's order. The sim's availableActions supplies each
 // option; a store stays one line ("Go shopping") that opens the store menu with its items.
 export function optionsFor(state: GameState, target: Target, locationId: string = state.location): MenuOption[] {
+  // People: the sim lists what you can do with them (talk, hire as a partner, borrow, give
+  // back). Talking answers with a 'dialogue' event, which opens the dialogue box.
   if (target.npcId) {
-    return [{ label: t('verb_talk'), enabled: true, action: null, dialogue: target.dialogue }];
+    const withPerson = availableActions(state, { location: locationId, npcId: target.npcId });
+    if (withPerson.length === 0) return [{ label: t('verb_talk'), verb: 'talk', enabled: true, action: { type: 'talk', npc: target.npcId } }];
+    return withPerson.map(option => ({
+      label: option.label.startsWith('action_') ? t(option.label) : option.label,
+      verb: option.verb, enabled: option.enabled, action: option.action, dialogue: option.dialogue,
+      reason: option.reason ? `reason_${option.reason}` : undefined,
+    }));
   }
   const hotspot = target.hotspot;
   if (!hotspot) return [];
@@ -80,13 +90,18 @@ export function optionsFor(state: GameState, target: Target, locationId: string 
   for (const hotspotAction of hotspot.actions) {
     if (!checkCondition(state, hotspotAction.when)) continue;
     if (hotspotAction.store) {
-      options.push({ label: hotspotAction.label, enabled: true, action: null, store: hotspotAction.store, storeVerb: hotspotAction.verb, hotspotId: hotspot.id, locationId });
+      options.push({ label: hotspotAction.label, verb: hotspotAction.verb, enabled: true, action: null, store: hotspotAction.store, storeVerb: hotspotAction.verb, hotspotId: hotspot.id, locationId });
       continue;
     }
     const option = fromSim[simIndex++];
     if (!option) continue;
+    // Climbing outside a crag's hours is allowed, but you may spend the night on the rock.
+    const risky = option.risky === true;
     options.push({
-      label: option.label, enabled: option.enabled,
+      label: risky ? `${option.label} ${t('dark_climb_warning')}` : option.label,
+      warning: risky,
+      verb: option.verb,
+      enabled: option.enabled,
       reason: option.reason ? `reason_${option.reason}` : undefined,
       action: option.action, dialogue: option.dialogue, opens: option.opens,
     });

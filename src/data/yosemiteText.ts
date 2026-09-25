@@ -8,6 +8,13 @@ export const yosemiteText: Strings = {
   loc_camp4: 'Camp 4',
   loc_swan_slab: 'Swan Slab',
   loc_yosemite_village: 'Yosemite Village',
+  loc_yosemite_lodge: 'Yosemite Lodge',
+  loc_curry_village: 'Curry Village',
+  loc_el_cap_meadow: 'El Cap Meadow',
+  loc_manure_pile: 'Manure Pile',
+  loc_cookie_cliff: 'Cookie Cliff',
+  loc_ahwahnee: 'The Ahwahnee',
+  loc_washington_column: 'Washington Column',
 
   // The map
   map_title: 'Yosemite Valley',
@@ -32,6 +39,14 @@ export const yosemiteText: Strings = {
 
   // Chase openers, one per threat (chase_start_<threat>)
   chase_start_bear: 'A BEAR! RUN!',
+  chase_start_ranger: 'RANGER! RUN FOR THE BOULDERS!',
+  chase_start_coyote: 'A COYOTE! GUARD YOUR SNACKS!',
+
+  // Where you sleep tonight (state.camp changes)
+  flash_camp_camp4: 'BACK AT YOUR SITE IN CAMP 4.',
+  flash_camp_camp4_boulders: 'A CAVE UNDER THE BOULDERS. COLD. SECRET.',
+  flash_camp_yosar_site: 'THE YOSAR SITE. LEGAL, AND ON CALL.',
+  flash_yosar_callout: 'YOSAR CALL-OUT! A CARRY-OUT IN THE DARK.',
 
   // Falling asleep in camp
   sleep_fade: 'NIGHT FALLS ON CAMP 4...',
@@ -52,9 +67,28 @@ export const yosemiteText: Strings = {
   story_eaten_granola_bar: 'Granola bars eaten: {n}',
   story_eaten_degnans_sandwich: "Degnan's sandwiches: {n}",
   story_eaten_coffee: 'Coffees: {n}',
+  story_eaten_hot_cocoa: 'Hot cocoas: {n}',
+  story_eaten_degnans_soup: 'Bowls of soup: {n}',
   story_drunk_beer: 'Beers: {n}',
   story_sends_swan_slab: 'Swan Slab sends: {n}',
+  story_sends_after_six: 'After Six sends: {n}',
+  story_sends_nutcracker: 'Nutcracker sends: {n}',
+  story_sends_outer_limits: 'Outer Limits sends: {n}',
+  story_sends_royal_arches: 'Royal Arches sends: {n}',
+  story_sends_astroman: 'Astroman sends: {n}',
+  story_escaped_ranger: 'Rangers outrun: {n}',
+  story_caught_by_ranger: 'Citations collected: {n}',
+  story_escaped_coyote: 'Coyotes shooed: {n}',
+  story_caught_by_coyote: 'Snacks lost to coyotes: {n}',
+  story_lounge_visits: 'Naps in the Ahwahnee: {n}',
+  story_yosar_callouts: 'YOSAR carry-outs: {n}',
+  story_nights_boulders: 'Nights under the boulders: {n}',
+  story_eaten_pizza_hot: 'Hot slices bought: {n}',
+  story_showers: 'Showers paid for: {n}',
+  story_showers_stolen: 'Showers stolen: {n}',
   story_booty_found: 'Booty gear found: {n}',
+  story_dark_sends: 'Sends in the dark: {n}',
+  story_benighted: 'Nights stuck on the rock: {n}',
   story_escaped_bear: 'Bears outrun: {n}',
   story_caught_by_bear: 'Dinners lost to bears: {n}',
   story_food_dropped: 'Snacks thrown to wildlife: {n}',

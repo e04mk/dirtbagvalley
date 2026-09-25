@@ -5,13 +5,16 @@ import type { ActionContext, ActionOption, GameState } from './types';
 import type { HotspotAction, Store } from '../data/schema';
 import { checkCondition } from './effects';
 import { findCrag, findHotspot, findItem, findStore } from './lookup';
+import { npcOptions } from './npcOptions';
+import { soldSinceRestock } from './shops';
 import { cragOpen, meetsRequirement } from './crags';
 import { itemCount } from './inventory';
 import { canSleep } from './actions';
 
-// With a hotspot: its actions whose `when` holds. Without one: wait and sleep.
+// Facing an NPC: talk, hire, borrow, return. With a hotspot: its actions whose `when` holds. Otherwise: wait and sleep.
 export function availableActions(state: GameState, context: ActionContext): ActionOption[] {
   if (state.over !== null || state.chase !== null) return [];
+  if (context.npcId !== undefined) return npcOptions(state, context.npcId);
   if (context.hotspotId === undefined) return generalOptions(state);
 
   const hotspot = findHotspot(context.location, context.hotspotId);
@@ -43,15 +46,24 @@ function optionsFor(state: GameState, hotspotAction: HotspotAction): ActionOptio
   if (hotspotAction.crag !== undefined) {
     const crag = findCrag(hotspotAction.crag);
     const here = crag !== undefined && crag.locationId === state.location;
-    const open = here && cragOpen(state, crag);
-    const ready = open && crag.needs.every((need) => meetsRequirement(state, need));
-    return [{
+    const geared = crag !== undefined && crag.needs.every((need) => meetsRequirement(state, need));
+    const stormy = state.weather.today === 'storm';
+    const skilled = crag === undefined || crag.minSkill === undefined || state.stats.skill >= crag.minSkill;
+    const ready = here && geared && !stormy && skilled;
+    // A closed crag is still offered, as a risky climb in the dark.
+    const dark = here && !cragOpen(state, crag);
+    const option: ActionOption = {
       action: { type: 'climb_crag', crag: hotspotAction.crag, effect: hotspotAction.effect },
       label: hotspotAction.label,
       verb,
       enabled: ready,
-      reason: ready ? undefined : !here ? 'not_here' : !open ? 'closed' : 'missing_gear',
-    }];
+      reason: ready ? undefined : !here ? 'not_here' : !skilled ? 'too_hard' : stormy ? 'storm' : 'missing_gear',
+    };
+    if (dark) {
+      option.action = { type: 'climb_crag', crag: hotspotAction.crag, effect: hotspotAction.effect, inDark: true };
+      option.risky = true;
+    }
+    return [option];
   }
   if (hotspotAction.store !== undefined) return storeOptions(state, hotspotAction.store, verb);
   if (hotspotAction.simAction !== undefined) return [campOption(state, hotspotAction)];
@@ -100,12 +112,17 @@ function storeOptions(state: GameState, storeId: string, verb: string): ActionOp
   if (verb !== 'buy') return sellOptions(state, store, open);
   for (const line of store.stock) {
     const affordable = line.price <= state.stats.money;
+    const inStock = line.limit === undefined || soldSinceRestock(state, storeId, line.itemId) < line.limit;
+    let reason: string | undefined;
+    if (!open) reason = 'closed';
+    else if (!inStock) reason = 'out_of_stock';
+    else if (!affordable) reason = 'no_money';
     options.push({
       action: { type: 'buy', store: storeId, item: line.itemId },
       label: findItem(line.itemId)?.name ?? line.itemId,
       verb,
-      enabled: open && affordable,
-      reason: !open ? 'closed' : affordable ? undefined : 'no_money',
+      enabled: reason === undefined,
+      reason,
     });
   }
   return options;

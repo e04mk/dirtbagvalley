@@ -17,8 +17,13 @@ export const gearItems: Item[] = [
   // Shelter. The cheapo bag from the Village Store is thin, but it is a bag. The real bag
   // (a synthetic mummy, about $90 in 1994) comes to the Mountain Shop in M2.
   gear('cheapo_bag', 'Village Store cheapo bag', 900, 3, 18),
+  // Moth-eaten army surplus, pinned to the Camp 4 board by someone who went home. The first
+  // rung on the warmth ladder: better than nothing, far from a bag.
+  gear('wool_blanket', 'Army wool blanket', 250, 4, 6),
   gear('sleeping_bag', 'Sleeping bag', 4500, 4, 30),
   gear('tent', 'Dome tent', 4500, 6, 15),
+  // A Petzl Zoom-style headlamp on a flat 4.5 V battery. Lets you climb crags after dark.
+  gear('headlamp', 'Headlamp', 1200, 0.4),
   // Booty: what careless parties leave on routes.
   gear('carabiner', 'Booty carabiner', 400, 0.1),
   gear('stopper', 'Booty stopper', 500, 0.1),

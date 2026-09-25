@@ -44,9 +44,9 @@
  {
   "id": "animal_chipmunk",
   "file": "animal_chipmunk.png",
-  "w": 48,
+  "w": 72,
   "h": 9,
-  "frames": 4,
+  "frames": 6,
   "frameW": 12,
   "anims": {
    "idle": {
@@ -62,15 +62,63 @@
      2,
      3
     ]
+   },
+   "nibble": {
+    "fps": 6,
+    "frames": [
+     4,
+     5
+    ]
+   }
+  }
+ },
+ {
+  "id": "animal_coyote",
+  "file": "animal_coyote.png",
+  "w": 286,
+  "h": 16,
+  "frames": 11,
+  "frameW": 26,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 7,
+    "frames": [
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "run": {
+    "fps": 12,
+    "frames": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "howl": {
+    "fps": 1,
+    "frames": [
+     10
+    ]
    }
   }
  },
  {
   "id": "animal_raven",
   "file": "animal_raven.png",
-  "w": 112,
+  "w": 140,
   "h": 12,
-  "frames": 8,
+  "frames": 10,
   "frameW": 14,
   "anims": {
    "idle": {
@@ -102,8 +150,31 @@
      6,
      6
     ]
+   },
+   "unzip": {
+    "fps": 5,
+    "frames": [
+     8,
+     9,
+     8,
+     9,
+     8,
+     8
+    ]
    }
   }
+ },
+ {
+  "id": "bg_ahwahnee_0",
+  "file": "bg_ahwahnee_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_ahwahnee_0_night",
+  "file": "bg_ahwahnee_0_night.png",
+  "w": 320,
+  "h": 168
  },
  {
   "id": "bg_camp4_0",
@@ -130,6 +201,78 @@
   "h": 168
  },
  {
+  "id": "bg_cookie_cliff_0",
+  "file": "bg_cookie_cliff_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_cookie_cliff_0_night",
+  "file": "bg_cookie_cliff_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_curry_village_0",
+  "file": "bg_curry_village_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_curry_village_0_night",
+  "file": "bg_curry_village_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_curry_village_1",
+  "file": "bg_curry_village_1.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_curry_village_1_night",
+  "file": "bg_curry_village_1_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_el_cap_meadow_0",
+  "file": "bg_el_cap_meadow_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_el_cap_meadow_0_night",
+  "file": "bg_el_cap_meadow_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_el_cap_meadow_1",
+  "file": "bg_el_cap_meadow_1.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_el_cap_meadow_1_night",
+  "file": "bg_el_cap_meadow_1_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_manure_pile_0",
+  "file": "bg_manure_pile_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_manure_pile_0_night",
+  "file": "bg_manure_pile_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
   "id": "bg_swan_slab_0",
   "file": "bg_swan_slab_0.png",
   "w": 320,
@@ -138,6 +281,42 @@
  {
   "id": "bg_swan_slab_0_night",
   "file": "bg_swan_slab_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_washington_column_0",
+  "file": "bg_washington_column_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_washington_column_0_night",
+  "file": "bg_washington_column_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_yosemite_lodge_0",
+  "file": "bg_yosemite_lodge_0.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_yosemite_lodge_0_night",
+  "file": "bg_yosemite_lodge_0_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_yosemite_lodge_1",
+  "file": "bg_yosemite_lodge_1.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "bg_yosemite_lodge_1_night",
+  "file": "bg_yosemite_lodge_1_night.png",
   "w": 320,
   "h": 168
  },
@@ -166,6 +345,30 @@
   "h": 168
  },
  {
+  "id": "chase_camp4_far",
+  "file": "chase_camp4_far.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_camp4_far_night",
+  "file": "chase_camp4_far_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_camp4_near",
+  "file": "chase_camp4_near.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_camp4_near_night",
+  "file": "chase_camp4_near_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
   "id": "chase_far",
   "file": "chase_far.png",
   "w": 320,
@@ -178,10 +381,52 @@
   "h": 168
  },
  {
+  "id": "chase_fence",
+  "file": "chase_fence.png",
+  "w": 24,
+  "h": 13
+ },
+ {
+  "id": "chase_firering",
+  "file": "chase_firering.png",
+  "w": 22,
+  "h": 5
+ },
+ {
+  "id": "chase_guyline",
+  "file": "chase_guyline.png",
+  "w": 20,
+  "h": 9
+ },
+ {
   "id": "chase_log",
   "file": "chase_log.png",
   "w": 26,
   "h": 11
+ },
+ {
+  "id": "chase_meadow_far",
+  "file": "chase_meadow_far.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_meadow_far_night",
+  "file": "chase_meadow_far_night.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_meadow_near",
+  "file": "chase_meadow_near.png",
+  "w": 320,
+  "h": 168
+ },
+ {
+  "id": "chase_meadow_near_night",
+  "file": "chase_meadow_near_night.png",
+  "w": 320,
+  "h": 168
  },
  {
   "id": "chase_near",
@@ -390,6 +635,12 @@
   "h": 64
  },
  {
+  "id": "fx_anchor",
+  "file": "fx_anchor.png",
+  "w": 9,
+  "h": 9
+ },
+ {
   "id": "fx_benighted",
   "file": "fx_benighted.png",
   "w": 68,
@@ -430,6 +681,55 @@
   }
  },
  {
+  "id": "fx_chalk_puff",
+  "file": "fx_chalk_puff.png",
+  "w": 36,
+  "h": 9,
+  "frames": 4,
+  "frameW": 9,
+  "anims": {
+   "puff": {
+    "fps": 10,
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "id": "fx_rain",
+  "file": "fx_rain.png",
+  "w": 96,
+  "h": 32,
+  "frames": 3,
+  "frameW": 32,
+  "anims": {
+   "fall": {
+    "fps": 10,
+    "frames": [
+     0,
+     1,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "id": "fx_rope",
+  "file": "fx_rope.png",
+  "w": 1,
+  "h": 4
+ },
+ {
+  "id": "icon_backpack",
+  "file": "icon_backpack.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_beanie",
   "file": "icon_beanie.png",
   "w": 16,
@@ -438,6 +738,18 @@
  {
   "id": "icon_beer",
   "file": "icon_beer.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_belay_device",
+  "file": "icon_belay_device.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_cams",
+  "file": "icon_cams.png",
   "w": 16,
   "h": 16
  },
@@ -490,6 +802,12 @@
   "h": 16
  },
  {
+  "id": "icon_degnans_soup",
+  "file": "icon_degnans_soup.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_empty_can",
   "file": "icon_empty_can.png",
   "w": 16,
@@ -502,8 +820,26 @@
   "h": 16
  },
  {
+  "id": "icon_harness",
+  "file": "icon_harness.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_headlamp",
   "file": "icon_headlamp.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_hot_cocoa",
+  "file": "icon_hot_cocoa.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_pizza_hot",
+  "file": "icon_pizza_hot.png",
   "w": 16,
   "h": 16
  },
@@ -514,8 +850,20 @@
   "h": 16
  },
  {
+  "id": "icon_rope",
+  "file": "icon_rope.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_sleeping_bag",
   "file": "icon_sleeping_bag.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_small_rack",
+  "file": "icon_small_rack.png",
   "w": 16,
   "h": 16
  },
@@ -544,14 +892,37 @@
   "h": 16
  },
  {
+  "id": "icon_wool_blanket",
+  "file": "icon_wool_blanket.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "map_valley",
   "file": "map_valley.png",
   "w": 320,
   "h": 168
  },
  {
-  "id": "npc_lasse",
-  "file": "npc_lasse.png",
+  "id": "npc_ahwahnee_guests",
+  "file": "npc_ahwahnee_guests.png",
+  "w": 120,
+  "h": 42,
+  "frames": 2,
+  "frameW": 60,
+  "anims": {
+   "idle": {
+    "fps": 1,
+    "frames": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_bartender",
+  "file": "npc_bartender.png",
   "w": 192,
   "h": 42,
   "frames": 8,
@@ -573,6 +944,229 @@
      5,
      6,
      7
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_lasse",
+  "file": "npc_lasse.png",
+  "w": 240,
+  "h": 42,
+  "frames": 10,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "sit": {
+    "fps": 1,
+    "frames": [
+     8,
+     8,
+     8,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_nigel",
+  "file": "npc_nigel.png",
+  "w": 240,
+  "h": 42,
+  "frames": 10,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "sit": {
+    "fps": 1,
+    "frames": [
+     8,
+     8,
+     8,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_ranger",
+  "file": "npc_ranger.png",
+  "w": 336,
+  "h": 42,
+  "frames": 14,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "run": {
+    "fps": 14,
+    "frames": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_security",
+  "file": "npc_security.png",
+  "w": 192,
+  "h": 42,
+  "frames": 8,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_shop_clerk",
+  "file": "npc_shop_clerk.png",
+  "w": 192,
+  "h": 42,
+  "frames": 8,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_skye",
+  "file": "npc_skye.png",
+  "w": 240,
+  "h": 42,
+  "frames": 10,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "sit": {
+    "fps": 1,
+    "frames": [
+     8,
+     8,
+     8,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_tourist_binoculars",
+  "file": "npc_tourist_binoculars.png",
+  "w": 128,
+  "h": 42,
+  "frames": 2,
+  "frameW": 64,
+  "anims": {
+   "idle": {
+    "fps": 1,
+    "frames": [
+     0,
+     1
     ]
    }
   }
@@ -651,10 +1245,68 @@
   }
  },
  {
+  "id": "npc_yosar_captain",
+  "file": "npc_yosar_captain.png",
+  "w": 192,
+  "h": 42,
+  "frames": 8,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  }
+ },
+ {
+  "id": "sign_ahwahnee",
+  "file": "sign_ahwahnee.png",
+  "w": 135,
+  "h": 25
+ },
+ {
   "id": "sign_camp4",
   "file": "sign_camp4.png",
   "w": 71,
   "h": 28
+ },
+ {
+  "id": "sign_cookie_cliff",
+  "file": "sign_cookie_cliff.png",
+  "w": 112,
+  "h": 30
+ },
+ {
+  "id": "sign_curry_village",
+  "file": "sign_curry_village.png",
+  "w": 123,
+  "h": 30
+ },
+ {
+  "id": "sign_el_cap_meadow",
+  "file": "sign_el_cap_meadow.png",
+  "w": 148,
+  "h": 30
+ },
+ {
+  "id": "sign_manure_pile",
+  "file": "sign_manure_pile.png",
+  "w": 115,
+  "h": 25
  },
  {
   "id": "sign_swan_slab",
@@ -663,14 +1315,38 @@
   "h": 27
  },
  {
+  "id": "sign_washington_column",
+  "file": "sign_washington_column.png",
+  "w": 174,
+  "h": 30
+ },
+ {
+  "id": "sign_yosemite_lodge",
+  "file": "sign_yosemite_lodge.png",
+  "w": 139,
+  "h": 30
+ },
+ {
   "id": "sign_yosemite_village",
   "file": "sign_yosemite_village.png",
   "w": 147,
   "h": 30
  },
  {
+  "id": "strip_backpack",
+  "file": "strip_backpack.png",
+  "w": 320,
+  "h": 56
+ },
+ {
   "id": "strip_bearbox",
   "file": "strip_bearbox.png",
+  "w": 320,
+  "h": 56
+ },
+ {
+  "id": "strip_camp4_boulders",
+  "file": "strip_camp4_boulders.png",
   "w": 320,
   "h": 56
  },
@@ -742,6 +1418,18 @@
   "h": 56
  },
  {
+  "id": "strip_headlamp",
+  "file": "strip_headlamp.png",
+  "w": 320,
+  "h": 56
+ },
+ {
+  "id": "strip_pack_open",
+  "file": "strip_pack_open.png",
+  "w": 320,
+  "h": 56
+ },
+ {
   "id": "strip_sleeping_bag",
   "file": "strip_sleeping_bag.png",
   "w": 320,
@@ -756,6 +1444,24 @@
  {
   "id": "strip_tent",
   "file": "strip_tent.png",
+  "w": 320,
+  "h": 56
+ },
+ {
+  "id": "strip_tent_torn",
+  "file": "strip_tent_torn.png",
+  "w": 320,
+  "h": 56
+ },
+ {
+  "id": "strip_wool_blanket",
+  "file": "strip_wool_blanket.png",
+  "w": 320,
+  "h": 56
+ },
+ {
+  "id": "strip_yosar_site",
+  "file": "strip_yosar_site.png",
   "w": 320,
   "h": 56
  }

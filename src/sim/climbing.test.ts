@@ -1,7 +1,7 @@
 // Unit tests for crag climbing: gains, the cap, penalties, requirements and booty.
 
 import { describe, expect, it } from 'vitest';
-import { apply, availableActions, newRun } from './index';
+import { apply, availableActions, isOver, newRun } from './index';
 import { cragSkillGain } from './crags';
 import { findCrag } from './lookup';
 import { play, runAt } from './testHelpers';
@@ -51,13 +51,60 @@ describe('climb_crag', () => {
     expect(apply(runAt('camp4'), send).events).toEqual([{ type: 'rejected', reason: 'not_here' }]);
   });
 
-  it('is daylight only: refused in the evening and shown as closed', () => {
+  it('outside the crag hours: refused as a plain climb, offered as a risky dark climb', () => {
     const evening = play(runAt('swan_slab'), [{ type: 'wait' }, { type: 'wait' }]).state;
     expect(evening.phase).toBe('evening');
     expect(apply(evening, send).events).toEqual([{ type: 'rejected', reason: 'closed' }]);
     const option = availableActions(evening, { location: 'swan_slab', hotspotId: 'swan_slab_rock' })
       .find((candidate) => candidate.action.type === 'climb_crag');
-    expect(option).toMatchObject({ enabled: false, reason: 'closed' });
+    expect(option).toMatchObject({ enabled: true, risky: true, action: { type: 'climb_crag', inDark: true } });
+  });
+
+  it('a headlamp makes the dark climb a normal one', () => {
+    const evening = play(runAt('swan_slab', { items: { headlamp: 1 } }), [{ type: 'wait' }, { type: 'wait' }]).state;
+    const { state, events } = apply(evening, send);
+    expect(events.some((event) => event.type === 'climbed')).toBe(true);
+    expect(events.some((event) => event.type === 'benighted')).toBe(false);
+    expect(state.phase).toBe('night');
+    const option = availableActions(evening, { location: 'swan_slab', hotspotId: 'swan_slab_rock' })
+      .find((candidate) => candidate.action.type === 'climb_crag');
+    expect(option?.risky).toBeUndefined();
+  });
+
+  it('climbing in the dark counts the send and sometimes leaves you benighted until morning', () => {
+    const darkSend: Action = { type: 'climb_crag', crag: 'swan_slab', inDark: true };
+    let benightedRuns = 0;
+    for (let seed = 0; seed < 100; seed++) {
+      const evening = play(newRun(seed), [{ type: 'debug_goto', location: 'swan_slab' }, { type: 'wait' }, { type: 'wait' }]).state;
+      const { state, events } = apply(evening, darkSend);
+      expect(state.tally.dark_sends).toBe(1);
+      expect(state.stats.skill).toBeGreaterThan(0);
+      const stuck = events.find((event) => event.type === 'benighted');
+      if (stuck === undefined) {
+        expect(state.phase).toBe('night');
+        continue;
+      }
+      benightedRuns++;
+      expect(stuck).toEqual({ type: 'benighted', crag: 'swan_slab', warmthLost: tuning.benightedWarmthLoss });
+      expect(state.tally.benighted).toBe(1);
+      expect(state.day).toBe(2);
+      expect(state.phase).toBe('morning');
+      // The rock replaces the normal night cold, so no night_cold event.
+      expect(events.some((event) => event.type === 'night_cold')).toBe(false);
+    }
+    expect(benightedRuns).toBeGreaterThan(30);
+    expect(benightedRuns).toBeLessThan(70);
+  });
+
+  it('a benighted night at low warmth ends in the clinic', () => {
+    const cold = play(newRun(1, { darkClimbBenightedChance: 1 }), [
+      { type: 'debug_goto', location: 'swan_slab' },
+      { type: 'wait' }, { type: 'wait' },
+      { type: 'debug_set_stat', stat: 'warmth', value: 30 },
+    ]).state;
+    const { state, events } = apply(cold, { type: 'climb_crag', crag: 'swan_slab', inDark: true });
+    expect(isOver(state)).toBe('clinic');
+    expect(events).toContainEqual({ type: 'run_over', cause: 'clinic' });
   });
 
   it('refuses without the needed gear', () => {

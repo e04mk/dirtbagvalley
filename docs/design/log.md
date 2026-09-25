@@ -76,3 +76,59 @@ Short notes on decisions the lead should know about.
     (75 cents and karma, or 75 cents plus their Pringles and dirtbag), fire-ring cans 12.
   - Frozen for the play-test (lead), including the site-sitting job and 12 fire-ring cans.
     Known issue: a karma payer buys the bag around day 12 (target 6-7); tune after the play-test.
+
+## After the M1 play-test
+- The human found money and food too easy. Yields are down about 20%, with the spread and the
+  75% karma rule kept: posing $1, rope job $1.60, shelf $2, Degnan's $1.20, site-sitting 60
+  cents, gawkers 60/80 cents, cart tourists 90 cents/$1.20, the Ohio dad 45/60, the German 30/40.
+  Cans: Swan 8, fire ring 10, dives 11. Dive change 40 cents.
+- Food is scarcer: day dives give a bagel at p 0.4 and pizza at p 0.2; night dives a bagel at
+  p 0.6 and pizza at p 0.35. The board's free-food ad gives 1 Top Ramen.
+- A `headlamp` ($22.99 at the Village Store) lets you climb crags after dark. Without one the
+  dark climb is a risky menu option (the crag action label plus `dark_climb_warning`), and getting
+  benighted shows `benighted_title` and `benighted_text`.
+- Warm food carries the payer through cold nights (lead): Top Ramen warmth 10, a hot cocoa packet
+  (new, 45 cents, warmth 8), coffee 6, canned beans 4. Cold food gives no warmth. No money changes.
+  Village hot drinks: coffee, cocoa and a new Degnan's soup of the day ($2.25) all give warmth 8
+  (lead: at most 8; the fix for village days is structural, a fire in the evening or at night).
+- The warmth ladder (lead): beanie (5), then an army wool blanket ($5 on the Camp 4 board,
+  warmth 6), then the cheapo bag ($17.99, warmth 18), then the real bag (M2). The board now
+  sells used gear as well as buying booty.
+- Payer target relaxed by the lead: survives (clinic under about 10%) with the blanket and warm
+  food, and gets the cheapo bag by about day 13. No money changes.
+
+## M2 wave 1
+- New places: Yosemite Lodge (bar, dish pit $1.80 in the evening, dumpsters), Curry Village
+  (Mountain Shop, school ropes $1.60 sharing the daily school flag with Swan Slab, Pizza Deck
+  leftovers at closing, showers $2 or stolen), El Cap Meadow (binocular tourists, river cans,
+  trails up to the Manure Pile and Cookie Cliff). Swan Slab and the Lodge are walking neighbours.
+- New jobs mostly compete for the same four phases, so they add choice more than income.
+- Mountain Shop 1994 prices: harness $49.95, figure-eight $14.95, 50 m rope $139.95, small rack
+  $119.95, Friends $219.95, sleeping bag $89.95, headlamp $24.95. Open issue for the lead: the
+  After Six kit costs about $325 new, far above what hustling earns; wave 2's borrowing, used
+  gear and partners must carry most of it.
+- Random chatter pools (Lasse, Nigel, Skye, bartender, clerk) and 8 ambient conversations.
+- schema.ts is now a short index; the types live by topic in src/data/types/.
+
+## Plan for wave 2: the dirtbag gear economy (lead: the shop stays at full price)
+Used gear on the Camp 4 board at about 30-40% of new, with a flaw in the name so it reads as used:
+| Item | New (Mountain Shop) | Used on the board | Note |
+|---|---|---|---|
+| harness | $49.95 | $15 | "faded, one buckle sticky" |
+| belay_device | $14.95 | $5 | a figure-eight with a groove |
+| rope | $139.95 | $45 | "a few core shots, cut to 45 m" |
+| small_rack | $119.95 | $40 | stoppers with frayed wires, two hexes |
+| cams | $219.95 | $75 | "two Friends, one sticky trigger" |
+Stock is limited (one of each, restocked every few days), so the board is a race, not a store.
+Borrowing (karma gated, must be returned), partners who bring a rack, and booty fill the rest.
+- Money frozen until wave 2's used gear (lead). The blanket stays at $3; the payer's cheapo bag
+  on about day 15 is accepted (TASK 9: day 13-15).
+
+## M2 wave 2
+- Night limit 7; boulder camping (Columbia Boulder, cold and suspicious) and the YOSAR site (karma
+  15 to join, a 20% nightly call-out that pays karma and a sandwich) move `state.camp`.
+- Rangers: a $25 citation plus heat when caught; coyotes in the meadow at dusk steal one snack.
+- Skill path to 40 by day 10-12 without buying new: Swan Slab to about 20, then After Six with a
+  partner (Nigel, Skye or Lasse bring the rack), a harness from Skye (granola) or Lasse's loan,
+  Nigel's spare figure-eight (a beer) and his rope (3-day loan), then Nutcracker to 40.
+- Used gear on the Camp 4 board at a third of new, one of each, restocked every 4 days.

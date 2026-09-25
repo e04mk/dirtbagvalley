@@ -1,0 +1,26 @@
+# icon_rope: the rope in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #CC0000
+  b #000000
+  c #990000
+  d #00CCCC
+  e #009999
+frame 0
+................
+................
+................
+......aaaaa.....
+....bbcccccbb...
+...bddaaaaaddb..
+..bddeddddddedb.
+..bdddddbdddddb.
+.bdedbbb.bbbdedb
+.bdddb.....bdedb
+.bdedbbb.bbbdddb
+..bdedddbdddedb.
+..bddddddddeddb.
+...bddededdddb..
+....bbbbdbbbb...
+........b.......

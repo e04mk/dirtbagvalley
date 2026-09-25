@@ -3,8 +3,9 @@
 
 import { viewRandomBetween, viewRandom } from './viewRandom';
 
-// Logs and rocks are jumped (↑), branches are slid under (↓). x is in chase distance (px).
-export type Obstacle = { kind: 'log' | 'rock' | 'branch'; x: number };
+// 'jump' obstacles (logs, rocks, guylines: art picked by `art`) are jumped with ↑; low
+// branches are slid under with ↓. x is in chase distance (px).
+export type Obstacle = { kind: 'jump' | 'branch'; art: number; x: number };
 
 export type ChaseRun = {
   distance: number;          // how far you have run
@@ -62,9 +63,8 @@ export function stepChase(run: ChaseRun, direction: number, dt: number): 'escape
 
   // New obstacles appear ahead, just off the right edge of the screen.
   while (run.nextObstacleAt < run.distance + 200 && run.nextObstacleAt < run.length - 40) {
-    const roll = viewRandom();
-    const kind = roll < 0.4 ? 'log' : roll < 0.65 ? 'rock' : 'branch';
-    run.obstacles.push({ kind, x: run.nextObstacleAt });
+    const kind = viewRandom() < 0.65 ? 'jump' : 'branch';
+    run.obstacles.push({ kind, art: Math.floor(viewRandom() * 1000), x: run.nextObstacleAt });
     run.nextObstacleAt += viewRandomBetween(110, 210);
   }
   for (const obstacle of run.obstacles) {

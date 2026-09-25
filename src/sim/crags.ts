@@ -9,20 +9,28 @@ import { changeStat } from './stats';
 import { giveItem, itemCount } from './inventory';
 import { findCrag } from './lookup';
 import { chance, pick } from './rng';
-import { passPhases } from './time';
+import { passPhases, passUntilMorning } from './time';
 import { addTally } from './tally';
-import { statRanges, tune } from './tuning';
+import { backpackItem, headlampItem, statRanges, tune } from './tuning';
+import { foodCarried, raid } from './camp';
+import { partnerBringsRack } from './partners';
 
-// Partners arrive in M2; until then a partner requirement is never met.
+// One checklist line: any of its alternatives, a partner for today, or the gear (a partner who
+// brings a rack covers the rack lines).
 export function meetsRequirement(state: GameState, requirement: Requirement): boolean {
-  if (requirement.partner === true) return false;
-  if (requirement.item !== undefined) return itemCount(state, requirement.item) >= (requirement.count ?? 1);
+  if (requirement.anyOf !== undefined && !requirement.anyOf.some((option) => meetsRequirement(state, option))) return false;
+  if (requirement.partner === true && state.partnerToday === null) return false;
+  if (requirement.item !== undefined && itemCount(state, requirement.item) < (requirement.count ?? 1)) {
+    return requirement.rack === true && partnerBringsRack(state);
+  }
   return true;
 }
 
-// Crags without hours are always open; the ones with hours are daylight only.
+// Crags without hours are always open; the ones with hours are daylight only, unless you own a
+// headlamp.
 export function cragOpen(state: GameState, crag: Crag): boolean {
-  return crag.hours === undefined || crag.hours.includes(state.phase);
+  if (crag.hours === undefined || crag.hours.includes(state.phase)) return true;
+  return itemCount(state, headlampItem) > 0;
 }
 
 // How much one send teaches you right now. It is 0 at or above the cap.
@@ -40,7 +48,9 @@ export function cragSkillGain(state: GameState, crag: Crag): number {
 }
 
 // `bonus` is the hotspot action's own effect (for example dirtbag points for soloing it).
-export function climbCrag(draft: GameState, cragId: string, bonus: Effect | undefined, events: SimEvent[]): void {
+// `inDark` is the player's choice to climb a closed crag without a headlamp: the send counts,
+// but you may be benighted.
+export function climbCrag(draft: GameState, cragId: string, bonus: Effect | undefined, inDark: boolean, events: SimEvent[]): void {
   const crag = findCrag(cragId);
   if (crag === undefined) {
     events.push({ type: 'rejected', reason: 'no_crag' });
@@ -50,7 +60,16 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
     events.push({ type: 'rejected', reason: 'not_here' });
     return;
   }
-  if (!cragOpen(draft, crag)) {
+  if (crag.minSkill !== undefined && draft.stats.skill < crag.minSkill) {
+    events.push({ type: 'rejected', reason: 'too_hard' });
+    return;
+  }
+  if (draft.weather.today === 'storm') {
+    events.push({ type: 'rejected', reason: 'storm' });
+    return;
+  }
+  const dark = !cragOpen(draft, crag);
+  if (dark && !inDark) {
     events.push({ type: 'rejected', reason: 'closed' });
     return;
   }
@@ -58,6 +77,7 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
     events.push({ type: 'rejected', reason: 'missing_gear' });
     return;
   }
+  leaveSnackBag(draft, events);
   const gain = cragSkillGain(draft, crag);
   changeStat(draft, 'skill', gain, events);
   changeStat(draft, 'hunger', tune(draft).cragHunger, events);
@@ -71,5 +91,34 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
     addTally(draft, 'booty_found', 1);
   }
   if (bonus !== undefined) applyEffect(draft, bonus, events);
+  if (dark) {
+    addTally(draft, 'dark_sends', 1);
+    if (chance(draft, tune(draft).darkClimbBenightedChance)) {
+      benighted(draft, crag.id, events);
+      return;
+    }
+  }
   passPhases(draft, crag.phaseCost, events);
+}
+
+// The snack-bag rule: without a backpack your food waits at the base, and the chipmunks and
+// ravens get there first.
+function leaveSnackBag(draft: GameState, events: SimEvent[]): void {
+  if (itemCount(draft, backpackItem) > 0 || foodCarried(draft).length === 0) return;
+  const tuning = tune(draft);
+  if (chance(draft, tuning.cragChipmunkChance)) raid(draft, 'chipmunk', pick(draft, foodCarried(draft)), 1, 'crag', events);
+  if (foodCarried(draft).length > 0 && chance(draft, tuning.cragRavenChance)) {
+    const item = pick(draft, foodCarried(draft));
+    raid(draft, 'raven', item, Math.min(tuning.cragRavenTakes, itemCount(draft, item)), 'crag', events);
+  }
+}
+
+// Stuck on the rock until morning: a cold that replaces the normal night, and at 0 warmth the
+// clinic (checkBody ends the run as the first phase passes).
+function benighted(draft: GameState, cragId: string, events: SimEvent[]): void {
+  const warmthLost = tune(draft).benightedWarmthLoss;
+  addTally(draft, 'benighted', 1);
+  events.push({ type: 'benighted', crag: cragId, warmthLost });
+  changeStat(draft, 'warmth', -warmthLost, events);
+  passUntilMorning(draft, events, false);
 }

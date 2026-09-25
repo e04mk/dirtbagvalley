@@ -3,5 +3,9 @@
 import type { Npc } from '../schema';
 import { lasse } from './lasse';
 import { touristUs, touristDe } from './tourists';
+import { nigel } from './nigel';
+import { skye } from './skye';
+import { bartender, shopClerk } from './staff';
+import { ranger, security, yosarCaptain } from './officials';
 
-export const npcs: Npc[] = [lasse, touristUs, touristDe];
+export const npcs: Npc[] = [lasse, touristUs, touristDe, nigel, skye, bartender, shopClerk, ranger, security, yosarCaptain];

@@ -14,4 +14,5 @@ export { threats } from './threats';
 export { endings } from './endings';
 export { animals } from './animals';
 export { campStrip } from './campStrip';
+export { conversations } from './conversations';
 export type * from './schema';

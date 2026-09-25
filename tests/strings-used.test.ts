@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { campStrip } from '../src/data/campStrip';
 import { strings } from '../src/data/strings';
 import { conditionsAndEffects, loadGameData } from './helpers/game-data';
 
@@ -54,6 +55,19 @@ function tallyIds(): string[] {
   ];
 }
 
+// Every camp you can sleep at: the area's campground plus each camp an effect can move you to.
+function campIds(): string[] {
+  const moved = conditionsAndEffects(data).map(({ effect }) => effect?.setCamp).filter((camp): camp is string => typeof camp === 'string');
+  return [...new Set([...data.areas.map((area) => area.campLocation as string), ...moved])];
+}
+
+function verbsInData(): string[] {
+  const world = data.locations.flatMap((location) => (location.hotspots ?? []).flatMap((hotspot: { actions: { verb: string }[] }) =>
+    hotspot.actions.map((action) => action.verb)));
+  const strip = campStrip.hotspots.flatMap((hotspot) => hotspot.actions.map((action) => action.verb));
+  return [...new Set([...world, ...strip, 'menu'])];
+}
+
 // The values each known template prefix can be filled with.
 const templateValues: Record<string, () => string[]> = {
   phase_: () => ['morning', 'afternoon', 'evening', 'night'],
@@ -62,12 +76,22 @@ const templateValues: Record<string, () => string[]> = {
   end_cause_: () => unionMembers('EndCause'),
   reason_: () => [...new Set([...simSource.matchAll(/reason: '([a-z_]+)'/g)].map((match) => match[1])), 'not_now'],
   story_: tallyIds,
+  // Menu verbs: every HotspotAction.verb in the data (world and camp strip), plus the generic 'menu'.
+  verb_: verbsInData,
+  weather_: () => unionMembers('Weather'),
+  forecast_: () => unionMembers('Weather'),
+  flash_camp_: campIds,
 };
 
-// Finds t('key') calls, and expands t(`prefix${...}`) templates by their prefix.
+// Finds t('key') calls (also both sides of t(a ? 'x' : 'y')), and expands t(`prefix${...}`)
+// templates by their prefix.
 function keysUsedIn(file: string): { keys: string[]; unknownTemplates: string[] } {
   const code = readFileSync(file, 'utf8');
   const keys = [...code.matchAll(/\bt\(\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  // t(condition ? 'key_a' : 'key_b'): both branches are keys.
+  for (const match of code.matchAll(/\bt\(\s*[^?(),]+\?\s*['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)) {
+    keys.push(match[1], match[2]);
+  }
   const unknownTemplates: string[] = [];
   for (const match of code.matchAll(/\bt\(\s*`([^`$]*)\$\{[^}]*\}([^`]*)`/g)) {
     const [, prefix, suffix] = match;

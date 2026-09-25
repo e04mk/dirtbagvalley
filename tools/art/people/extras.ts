@@ -15,6 +15,16 @@ export type Extras = {
   backpack?: { colour: string; flap: string };
   glasses?: boolean;
   cheeks?: boolean; // pink sunburnt cheeks
+  tieDye?: string[]; // a tie-dye tee: big blotches of these colours
+  belt?: string;
+  badge?: boolean; // a ranger's gold badge on the chest
+  shades?: boolean; // sunglasses
+  mustache?: string;
+  mug?: boolean; // a mug of tea in the hand
+  apron?: string; // a bar apron over the lower shirt
+  logo?: string; // a small print on a T-shirt's chest (the Chamonix T-shirt)
+  binoculars?: boolean; // held up to the eyes, aimed up at the wall
+  crashPad?: string; // a bouldering pad carried on the back
   seed?: number;
 };
 
@@ -25,10 +35,26 @@ export function decorateShirt(layer: Layer, extras: Extras, left: number, top: n
     if (extras.plaid && (x % 3 === 0 || y % 3 === 0)) layer.px(x, y, extras.plaid);
     if (extras.stripes && (y - top) % 2 === 1) layer.px(x, y, extras.stripes);
     if (extras.flowers && random() < 0.22) layer.px(x, y, extras.flowers[randomInt(random, extras.flowers.length)]);
+    if (extras.tieDye && random() < 0.55) layer.px(x, y, extras.tieDye[randomInt(random, extras.tieDye.length)]);
   });
   if (extras.yoke) layer.rect(left, top + 2, width, 2, extras.yoke);
   if (extras.zip) layer.rect(left + width - 2, top + 1, 1, height - 1, extras.zip);
   if (extras.fannyPack) layer.rect(left, top + height - 2, width + 2, 2, extras.fannyPack);
+  if (extras.logo) layer.rect(left + width - 2, top + 2, 2, 3, extras.logo); // on the chest, in front of the arm
+  if (extras.belt) layer.rect(left, top + height - 1, width, 1, extras.belt);
+  if (extras.badge) layer.px(left + width - 2, top + 2, '#FFCC00');
+}
+
+/** A white mug of tea held at the hand, with a dark brew showing at the top. */
+export function drawMug(layer: Layer, handX: number, handY: number): void {
+  layer.rect(handX + 2, handY - 1, 3, 3, '#FFFFFF');
+  layer.px(handX + 5, handY, '#FFFFFF'); // handle
+}
+
+/** Face details that go over the finished head: shades and a moustache. */
+export function drawFaceExtras(frame: Layer, extras: Extras, headLeft: number, headTop: number): void {
+  if (extras.shades) frame.rect(headLeft + 5, headTop + 4, 4, 1, '#000000');
+  if (extras.mustache) frame.rect(headLeft + 7, headTop + 7, 2, 1, extras.mustache);
 }
 
 /** A backpack behind the shoulders: a tall block with a darker flap on top. */
@@ -36,6 +62,18 @@ export function drawBackpack(layer: Layer, extras: Extras, torsoLeft: number, to
   if (!extras.backpack) return;
   layer.rect(torsoLeft - 3, torsoTop + 1, 3, torsoHeight - 1, extras.backpack.colour);
   layer.rect(torsoLeft - 3, torsoTop + 1, 3, 1, extras.backpack.flap);
+}
+
+/** Big binoculars held at the eyes, tilted up toward the wall. */
+export function drawBinoculars(layer: Layer, centreX: number, headTop: number): void {
+  layer.rect(centreX + 6, headTop + 3, 3, 3, '#333333');
+  layer.rect(centreX + 8, headTop + 1, 2, 3, '#333333'); // the barrels, pointing up
+}
+
+/** A crash pad on the back: a big folded foam block. */
+export function drawCrashPad(layer: Layer, colour: string, torsoLeft: number, torsoTop: number): void {
+  layer.rect(torsoLeft - 6, torsoTop - 2, 6, 14, colour);
+  layer.rect(torsoLeft - 6, torsoTop + 5, 6, 1, '#000000'); // the fold
 }
 
 /** The camcorder, held up in front of the face. */

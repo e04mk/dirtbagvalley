@@ -3,26 +3,26 @@ size 16x16
 legend
   . transparent
   a #000000
-  b #888888
+  b #CC0000
   c #FF6633
-  d #CC0000
-  e #FFFFFF
-  f #FFFF66
-  g #FFCC00
+  d #888888
+  e #FFCC00
+  f #FFFFFF
+  g #FFFF66
 frame 0
 ................
 ................
 ................
-................
-...........aaaa.
-.aaaa...a.abbbba
-accccaaadaabebfa
-acggcddddddbbbfa
-accccdddaddbbbfa
-accccaaa.aabbbba
-acaacdddadddddda
-accccddddddddaa.
-.aaaaaaadaaaa...
 ........a.......
-................
-................
+....aaaabaaaa...
+aaaabbbbbbbbbaa.
+ccccbbbbabbdddda
+ceecbaaa.aadfdga
+cccca.....adddga
+cccca.....adddga
+caaca.....adddda
+ccccbaaa.aaabba.
+aaabbbbbabbbbba.
+...abbbbbbbbba..
+....aaaabaaaa...
+........a.......

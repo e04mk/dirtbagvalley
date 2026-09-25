@@ -70,3 +70,13 @@ The owner is learning TypeScript through this project, so readability beats clev
   tool before you say something is done.
 - Systems, content: `npm test` must pass. Content changes must pass the data validation tests.
 - Everyone: keep the `window.__dv` debug hook working (see the contract), since QA depends on it.
+
+## Working lean (token budget)
+Session limits are tight, so:
+- Start from `docs/status/<your-name>.md` (your own short status note) and the sections of
+  `docs/contracts.md` you need. Don't read whole large files (grep first), and look at screenshots only when
+  a visual check is the point of the task.
+- Send **one** short final report per task (at most about 8 lines: what's done, test status, blockers).
+  No FYI messages to the lead. Message another teammate only when you're blocked on them.
+- Before you finish a task, update `docs/status/<your-name>.md` (at most 30 lines: current state, open
+  items, gotchas), so a fresh agent can take over without the old conversation.

@@ -14,7 +14,10 @@ export const swanSlab: Location = {
   bg: ['bg_swan_slab_0'],
   bgNight: ['bg_swan_slab_0_night'],
   groundY: 150,
-  exits: [{ side: 'left', to: 'camp4', toScreen: 1 }],
+  exits: [
+    { side: 'left', to: 'camp4', toScreen: 1 },
+    { side: 'right', to: 'yosemite_lodge', toScreen: 0 },
+  ],
   hotspots: [
     {
       id: 'swan_slab_cans',
@@ -26,7 +29,7 @@ export const swanSlab: Location = {
           verb: 'take', label: 'Grab the cans',
           when: { notFlag: 'today_swan_cans' },
           effect: {
-            give: [{ item: 'empty_can', n: 10 }], dirtbag: 1, karma: 0,
+            give: [{ item: 'empty_can', n: 8 }], dirtbag: 1, karma: 0,
             setFlag: 'today_swan_cans',
           },
         },
@@ -34,7 +37,7 @@ export const swanSlab: Location = {
           verb: 'use', label: 'Pack out all the trash',
           when: { notFlag: 'today_swan_cans' },
           effect: {
-            give: [{ item: 'empty_can', n: 10 }], karma: 3, dirtbag: 0,
+            give: [{ item: 'empty_can', n: 8 }], karma: 3, dirtbag: 0,
             setFlag: 'today_swan_cans',
           },
         },
@@ -56,14 +59,14 @@ export const swanSlab: Location = {
           // Odd job: the Mountaineering School teaches here and always needs hands.
           verb: 'use', label: 'Pull ropes for the climbing school',
           cost: { phase: 1 },
-          when: { phase: ['morning', 'afternoon'], notFlag: 'today_swan_school' },
-          effect: { money: 200, karma: 1, dirtbag: 0, setFlag: 'today_swan_school', tally: 'shifts_worked' },
+          when: { phase: ['morning', 'afternoon'], notFlag: 'today_school_job' },
+          effect: { money: 160, karma: 1, dirtbag: 0, setFlag: 'today_school_job', tally: 'shifts_worked' },
         },
         {
           verb: 'use', label: 'Pose on the slab for tips',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_swan_posed' },
-          effect: { money: 125, dirtbag: 2, karma: 0, setFlag: 'today_swan_posed' },
+          effect: { money: 100, dirtbag: 2, karma: 0, setFlag: 'today_swan_posed' },
         },
       ],
     },

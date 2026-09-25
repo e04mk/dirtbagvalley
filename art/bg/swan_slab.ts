@@ -3,7 +3,7 @@
 // Positions follow src/data/locations/swanSlab.ts. Ground line at y 150.
 import type { BackgroundScript, Scene } from '../../tools/art/backgrounds';
 import type { Layer } from '../../tools/art/layer';
-import { drawRock, drawRidge, drawTalus } from '../../tools/art/scenery/granite';
+import { drawRock, drawRidge, drawTalus, drawRouteLine } from '../../tools/art/scenery/granite';
 import { drawPine, drawOak } from '../../tools/art/scenery/trees';
 import { drawGround, drawTufts, drawPebbles, prop } from '../../tools/art/scenery/props';
 import { seededRandom, randomInt } from '../../tools/art/random';
@@ -59,6 +59,8 @@ function screen(scene: Scene): void {
     // Oak Tree Flake and the other easy cracks: long, continuous lines up the slab.
     longCracks: [{ x: 102, y: 38, length: 110 }, { x: 128, y: 20, length: 128 }, { x: 170, y: 20, length: 125 }, { x: 196, y: 44, length: 100 }],
   });
+  // The chalked beginner route the climbing animation follows: the crack at x 128, up to y 24.
+  drawRouteLine(scene.far, [[128, 150], [127, 110], [129, 70], [128, 24]], 71);
   drawTalus(scene.far, 150, 320, GROUND - 1, 64);
 
   // Pines on the slab's crest, and a black oak over the bushes at its foot.

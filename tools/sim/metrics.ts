@@ -6,6 +6,11 @@ import * as world from './world';
 const canPrice = world.buyerOf('empty_can')?.price ?? 0;
 // Warm gear any store sells (the start kit's beanie is not for sale, so it does not count).
 const warmGear = world.warmGearForSale().map((offer) => offer.itemId);
+// A bag or tent: warm gear that isn't a small extra layer like the wool blanket.
+const shelterWarmth = 10;
+const shelter = world.warmGearForSale().filter((offer) => offer.warmth >= shelterWarmth).map((offer) => offer.itemId);
+// "Near the cap" for the skill target: 90% of the first crag's cap.
+const nearCap = Math.ceil(0.9 * (world.firstCrag()?.skillCap ?? 100));
 
 export type ChaseCost = { caught: boolean; foodValueLost: number; warmthLost: number; phasesLost: number };
 
@@ -13,13 +18,16 @@ export type RunMetrics = {
   cashByHustle: Record<string, number>;      // cents earned (cans at their buy-back price), by "why"
   spendByWhy: Record<string, number>;        // cents spent, by label (fee_paid, buy_food, buy_gear...)
   foodByHustle: Record<string, number>;      // food found or earned, priced by calories (cents), by label
-  bagDay: number | null;                     // first day you owned warm gear (a bag or tent)
+  bagDay: number | null;                     // first day you owned a bag or tent (not the blanket)
+  gearDays: Record<string, number>;          // first day you owned each piece of warm gear
   chases: ChaseCost[];
+  sends: number;                             // successful crag sends so far
+  sendsToNearCap: number | null;             // sends it took to reach 90% of the first crag's cap
   actionCounts: Record<string, number>;
 };
 
 export function newMetrics(): RunMetrics {
-  return { cashByHustle: {}, spendByWhy: {}, foodByHustle: {}, bagDay: null, chases: [], actionCounts: {} };
+  return { cashByHustle: {}, spendByWhy: {}, foodByHustle: {}, bagDay: null, gearDays: {}, chases: [], sends: 0, sendsToNearCap: null, actionCounts: {} };
 }
 
 function foodValue(state: GameState): number {
@@ -47,7 +55,14 @@ export function recordStep(metrics: RunMetrics, before: GameState, after: GameSt
   // Food bought is spending, not income; eating is not a loss either.
   const foodGained = foodValue(after) - foodValue(before);
   if (foodGained > 0 && !why.startsWith('buy')) add(metrics.foodByHustle, why, foodGained);
-  if (metrics.bagDay === null && warmGear.some((id) => (after.items[id] ?? 0) > 0)) metrics.bagDay = after.day;
+  if (!rejected && after.stats.skill > before.stats.skill && why.startsWith('climb')) {
+    metrics.sends++;
+    if (metrics.sendsToNearCap === null && after.stats.skill >= nearCap) metrics.sendsToNearCap = metrics.sends;
+  }
+  for (const id of warmGear) {
+    if (metrics.gearDays[id] === undefined && (after.items[id] ?? 0) > 0) metrics.gearDays[id] = after.day;
+  }
+  if (metrics.bagDay === null && shelter.some((id) => (after.items[id] ?? 0) > 0)) metrics.bagDay = after.day;
 }
 
 export function recordChase(metrics: RunMetrics, before: GameState, after: GameState, success: boolean): void {

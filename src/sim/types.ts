@@ -27,6 +27,11 @@ export type ThreatId = 'bear' | 'ranger' | 'coyote';
 // Animals that raid food left out in camp.
 export type RaiderId = 'chipmunk' | 'raven' | 'bear';
 
+export type Weather = 'clear' | 'cold_snap' | 'storm';
+
+// Gear borrowed from an NPC, to be given back by the end of `dueDay`.
+export type Loan = { npc: string; item: string; dueDay: number };
+
 // What the engine needs to run a chase scene. The numbers come from src/data/threats.ts.
 export type ChaseParams = {
   threat: ThreatId;
@@ -48,6 +53,7 @@ export type GameState = {
   introDialogue: string | null;       // the area's opening dialogue; engine shows it when the run starts
   camp: string;                       // where you sleep and stash things (the camp strip shows it)
   tally: Record<string, number>;      // counters for the end-screen story ("pizza slices eaten")
+  lastChatter: Record<string, string>; // npc id -> the chatter dialogue they used last time
   collapses: number;                  // times you collapsed from hunger
   fines: number;                      // cents paid in fines, subtracted from the score
   climb: {
@@ -57,6 +63,13 @@ export type GameState = {
     summited: boolean;
   };
   chase: ChaseParams | null;          // the chase waiting for its chase_result
+  paidNights: number;                 // nights paid at the area's campsite (it has a limit)
+  partnerToday: string | null;        // npc id of today's climbing partner, cleared at dawn
+  loans: Loan[];                      // borrowed gear you still have to give back
+  lendersBurned: string[];            // npcs who won't lend again after an overdue loan
+  storeSold: Record<string, Record<string, number>>; // store -> item -> sold since the last restock
+  weather: { today: Weather; tomorrow: Weather };
+  stormsSoFar: number;                // storms rolled this season (the area caps them)
   over: EndCause | null;              // set once the run has ended
   tuning: TuningOverrides;            // balance numbers changed for this run only (see tuning.ts)
 };
@@ -74,6 +87,10 @@ export type Action =
   // effect: a bonus on top of the send. inDark: climb outside the crag's hours without a
   // headlamp, risking a night stuck on the rock.
   | { type: 'climb_crag'; crag: string; effect?: Effect; inDark?: boolean }
+  | { type: 'talk'; npc: string }                         // chat with someone standing here
+  | { type: 'hire_partner'; npc: string }                 // climb with them today
+  | { type: 'borrow'; npc: string; item: string }
+  | { type: 'return_item'; npc: string; item: string }
   | { type: 'stash'; item?: string }                       // into the bear box; no item = all food
   | { type: 'unstash'; item?: string }                     // out of the bear box; no item = all
   // droppedFood: food items dropped with F during the chase (0 if none)
@@ -93,6 +110,7 @@ export type ActionCost = { phase?: number; money?: number };
 export type ActionContext = {
   location: string;
   hotspotId?: string;
+  npcId?: string;       // the NPC the player is facing, for the talk option
 };
 
 // One entry in a menu the engine can show.
@@ -103,7 +121,7 @@ export type ActionOption = {
   enabled: boolean;
   reason?: string;      // why it is disabled
   dialogue?: string;    // a dialogue the engine opens when this option is picked
-  opens?: 'pack';       // a screen the engine opens (its `action` is then a no-op)
+  opens?: 'pack' | 'forecast'; // a screen the engine opens (its `action` is then a no-op)
   risky?: boolean;      // the engine shows a warning (climbing in the dark without a headlamp)
 };
 
@@ -122,7 +140,13 @@ export type SimEvent =
   | { type: 'collapsed' }
   | { type: 'stashed'; item: string; n: number }
   | { type: 'unstashed'; item: string; n: number }
-  | { type: 'raid'; by: RaiderId; item: string; n: number }
+  | { type: 'raid'; by: RaiderId; item: string; n: number; at: 'camp' | 'crag' }
+  | { type: 'weather'; today: Weather; tomorrow: Weather }  // at dawn
+  | { type: 'partner_hired'; npc: string }
+  | { type: 'loan_started'; npc: string; item: string; dueDay: number }
+  | { type: 'loan_returned'; npc: string; item: string }
+  | { type: 'loan_overdue'; npc: string; item: string }
+  | { type: 'camp_changed'; camp: string }
   | ({ type: 'chase_start' } & ChaseParams)
   | { type: 'chase_over'; threat: ThreatId; success: boolean; distracted: boolean }
   | { type: 'climbed'; crag: string; skillGained: number }

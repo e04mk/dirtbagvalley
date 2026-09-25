@@ -1,0 +1,109 @@
+// Skye, a stoner Californian who lives at Columbia Boulder and forgets things at random.
+// Slow and low; the voice is American, so `say` is plain English with long vowels.
+
+import type { Npc, Dialogue } from '../schema';
+import { withMenu } from './menu';
+
+export const skye: Npc = {
+  id: 'skye',
+  name: 'Skye',
+  sprite: 'npc_skye',
+  origin: 'Santa Cruz, California',
+  voice: 'skye',
+  places: [{ location: 'camp4', x: 400, when: { phase: ['morning', 'afternoon', 'evening'] } }],
+  barks: [
+    { id: 'gnarly', text: 'Duuude... so gnarly.', say: "Duuude... that's, like, so gnarly." },
+    { id: 'chipmunks', text: 'Whoa. Chipmunks, man.', say: 'Whoaaa. Chipmunks, man? Radical.' },
+    { id: 'sending', text: 'Totally sending it.', say: "Bro, I'm totally sending it? So stoked!" },
+    { id: 'radical_m', text: 'Radical, bro.', say: 'Radical, brooo.', when: { gender: 'm' } },
+    { id: 'radical_f', text: 'Radical, sister.', say: 'Radical, sisterrr.', when: { gender: 'f' } },
+  ],
+  dialogue: 'skye_talk',
+  dialogueWhen: { notFlag: 'met_skye' },
+  chatter: ['skye_chat_boulder', 'skye_chat_ledge', 'skye_chat_chipmunk', 'skye_chat_forgot', 'skye_chat_ikea'],
+  partner: {
+    unlock: { flag: 'met_skye' },
+    demand: { money: -100 },
+    demandText: 'A dollar for gas, man.',
+    quirk: 'Brings a portaledge, forgets something at random.',
+    bringsRack: true,
+  },
+  lends: [{ item: 'backpack', minKarma: 3, days: 4 }],
+};
+
+function chat(id: string, say: string, text: string): Dialogue {
+  return { id, nodes: { start: { speaker: 'skye', say, text } } };
+}
+
+const skyeTalk: Dialogue = {
+  id: 'skye_talk',
+  nodes: {
+    start: {
+      speaker: 'skye',
+      say: 'Whoaaa. Hey.',
+      text: "Whoa. Hey. I'm Skye. I live here. Like, on\nthis boulder. Spiritually. Want some trail mix?\nIt's mostly raisins now.",
+      choices: [
+        {
+          text: 'Share my granola with you.',
+          next: 'shared',
+          when: { hasItem: 'granola_bar' },
+          effect: { take: [{ item: 'granola_bar', n: 1 }], karma: 2, dirtbag: 0, setFlag: 'met_skye' },
+        },
+        {
+          text: 'Eat the good bits out of the trail mix.',
+          next: 'picked',
+          effect: { hunger: -5, dirtbag: 2, karma: 0, setFlag: 'met_skye' },
+        },
+      ],
+    },
+    shared: { speaker: 'skye', text: "Dude. That's, like, so generous. You're good\npeople. Swedish people. Good Swedish people." },
+    picked: { speaker: 'skye', text: 'You took all the M&Ms. Respect, man. Total\ndirtbag move.' },
+  },
+};
+
+const skyeChats: Dialogue[] = [
+  chat('skye_chat_boulder', 'Duuude.',
+    "I've been on this one problem for, like, three\nweeks? Or days. Time is kind of a construct here."),
+  chat('skye_chat_ledge', 'Whoaaa.',
+    "I've got a portaledge, man. It's like a hammock\nbut for the sky. Mostly it lives in my van."),
+  chat('skye_chat_chipmunk', 'Ha, radical.',
+    "The chipmunks took my trail mix. It's cool.\nThey need it more. They have, like, tiny hands."),
+  chat('skye_chat_forgot', 'Oh, dude.',
+    'I left my shoes at the base of the Column. Or\nmy other shoes. I have a lot of left shoes.'),
+  chat('skye_chat_ikea', 'Sweden, right?',
+    "Sweden, right? Where IKEA lives? Could you build\nme a portaledge with one of those little keys?"),
+];
+
+export const skyeDialogues: Dialogue[] = [skyeTalk, ...withMenu(skyeChats, 'skye', [
+  {
+    key: 'hired',
+    choice: {
+      text: 'Climb with me today? ($1 for gas)',
+      when: { flag: 'met_skye', minMoney: 100 },
+      sim: { type: 'hire_partner' },
+    },
+    reply: "Stoked! I'll bring my rack. Most of it.\nProbably. Let's find out at the base, dude.",
+  },
+  {
+    key: 'lent',
+    choice: { text: 'Can I borrow your backpack?', when: { minKarma: 3 }, sim: { type: 'borrow', item: 'backpack' } },
+    reply: 'Totally. Keep it four days. Or, like,\nwhenever. No. Four. My mom says boundaries.',
+  },
+  {
+    key: 'returned',
+    choice: { text: 'Here is your backpack.', when: { hasItem: 'backpack' }, sim: { type: 'return_item', item: 'backpack' } },
+    reply: 'Whoa, you brought it back? Nobody brings stuff\nback. You are, like, a legend.',
+  },
+  {
+    key: 'traded',
+    choice: {
+      text: 'My granola bar for your old harness?',
+      when: { hasItem: 'granola_bar', notFlag: 'skye_traded' },
+      effect: {
+        take: [{ item: 'granola_bar', n: 1 }], give: [{ item: 'harness', n: 1 }],
+        dirtbag: 2, karma: 0, setFlag: 'skye_traded',
+      },
+    },
+    reply: "Deal, dude. It's a little frayed. So is\neverything. So are we, man.",
+  },
+])];

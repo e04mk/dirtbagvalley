@@ -1,0 +1,26 @@
+# icon_backpack: the backpack in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CC3333
+  c #990000
+  d #663300
+  e #CCCCCC
+frame 0
+................
+....aaaaaaaaa...
+...abcccccccba..
+..aabcccccccba..
+.adddbbbbbbbba..
+.adddbaabbbbba..
+.adddbbbaabbba..
+.adddbbbbbaaba..
+.adddbccccccba..
+.adddbccccccba..
+.adddbccceccba..
+.adddbccccccba..
+..aabbccccccba..
+...abbbbbbbbba..
+....aaaaaaaaa...
+................

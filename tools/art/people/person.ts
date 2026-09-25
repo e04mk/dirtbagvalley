@@ -2,7 +2,7 @@
 // dot eye, visible ear, and every body part cut out with its own 1 px black outline.
 import { Layer, outlinedPart } from '../layer';
 import type { ArmPose, Pose } from './poses';
-import { decorateShirt, drawBackpack, drawCamcorder, drawMap, drawGlasses, type Extras } from './extras';
+import { decorateShirt, drawBackpack, drawCamcorder, drawBinoculars, drawCrashPad, drawMap, drawGlasses, drawMug, drawFaceExtras, type Extras } from './extras';
 
 export type Look = Extras & {
   skin: string;
@@ -16,7 +16,7 @@ export type Look = Extras & {
   patch?: string; // a knee patch on the front leg
   shoes: string;
   hair: string;
-  hairStyle: 'short' | 'braid' | 'long' | 'bald' | 'perm';
+  hairStyle: 'short' | 'braid' | 'long' | 'bald' | 'perm' | 'dreads';
   hat?: { kind: 'beanie' | 'cap' | 'ranger' | 'bucket' | 'visor'; colour: string; band?: string };
   beard?: string;
   chalkBag?: boolean;
@@ -51,8 +51,17 @@ type Body = { legTop: number; legLength: number; torsoTop: number; headTop: numb
  * One leg from the hip (hipX) to the foot (footX). With a knee bend the leg goes hip → knee → foot,
  * with the knee pushed forward; `lift` raises the foot off the ground.
  */
-function drawLeg(look: Look, body: Body, hipX: number, footX: number, lift: number, knee: number, front: boolean): Layer {
+function drawLeg(look: Look, body: Body, hipX: number, footX: number, lift: number, knee: number, front: boolean, sit: boolean): Layer {
   return part((layer) => {
+    if (sit) {
+      // Sitting: the thigh straight forward, the shin straight down to the shoe.
+      const kneeX = hipX + 8;
+      layer.rect(hipX, body.legTop, 9, body.legWidth, look.pants);
+      layer.rect(kneeX, body.legTop, body.legWidth, FEET - 1 - body.legTop, look.shorts ? look.skin : look.pants);
+      if (look.socks) layer.rect(kneeX, FEET - 3, body.legWidth, 2, '#FFFFFF');
+      layer.rect(kneeX, FEET - 1, body.legWidth + 2, 2, look.shoes);
+      return;
+    }
     const footY = FEET - lift;
     const span = Math.max(1, footY - 2 - body.legTop);
     const kneeY = body.legTop + span * 0.5;
@@ -97,8 +106,13 @@ function drawArm(look: Look, body: Body, arm: ArmPose, swing: number): Layer {
     } else if (arm === 'reachLow') {
       limb(layer, shoulderX, top + 1, shoulderX + 5, top - 2, width, sleeve);
       layer.rect(shoulderX + 5, top - 4, width, 2, look.skin);
-    } else if (look.camcorder) {
-      // Elbow out, hand up at the face holding the camcorder.
+    } else if (arm === 'rest') {
+      // Upper arm down, forearm forward along the thigh, hand on the knee.
+      layer.rect(shoulderX, top + 1, width, 5, sleeve);
+      layer.rect(shoulderX + width, top + 4, 4, 2, sleeve);
+      layer.rect(shoulderX + width + 4, top + 4, 2, 2, look.skin);
+    } else if (look.camcorder || look.binoculars) {
+      // Elbow out, hand up at the face holding the camcorder or binoculars.
       layer.rect(shoulderX, top + 1, width, 3, sleeve);
       layer.rect(shoulderX + width, top + 1, 4, 2, sleeve);
       layer.rect(shoulderX + width + 3, top - 1, 2, 2, look.skin);
@@ -141,6 +155,10 @@ function drawHair(layer: Layer, look: Look, left: number, top: number): void {
   } else if (look.hairStyle === 'long') {
     layer.rect(left + 1, top, 7, 2, hair);
     layer.rect(left - 1, top + 2, 3, 11, hair);
+  } else if (look.hairStyle === 'dreads') {
+    layer.rect(left + 1, top, 7, 2, hair);
+    layer.rect(left - 1, top + 2, 3, 11, hair);
+    for (let y = top + 4; y < top + 13; y += 2) layer.px(left - 1, y, '#663300'); // the ropes of the dreads
   } else if (look.hairStyle === 'perm') {
     // A big 1994 perm: a checkered cloud round the back of the head.
     for (let y = top - 3; y < top + 8; y++) {
@@ -203,13 +221,14 @@ function drawFace(frame: Layer, look: Look, body: Body): void {
     }
   }
   if (look.glasses) drawGlasses(frame, left, top);
+  drawFaceExtras(frame, look, left, top);
 }
 
 /** Where the head's top-left corner lands in a finished frame, for overlays like the headlamp. */
 export function headPosition(look: Look, pose: Pose, frameTop: number): { left: number; top: number } {
   const legLength = look.body === 'tall' ? 16 : look.body === 'fat' ? 9 : 11;
   const torsoHeight = look.body === 'tall' || look.body === 'fat' ? 12 : 10;
-  const torsoTop = FEET - 1 - legLength + pose.bob + pose.crouch - torsoHeight + 1;
+  const torsoTop = FEET - 1 - legLength + pose.bob + pose.crouch + (pose.sit ? legLength - 3 : 0) - torsoHeight + 1;
   return { left: CENTRE - 4 + pose.lean, top: torsoTop - 11 - frameTop };
 }
 
@@ -217,7 +236,8 @@ export function headPosition(look: Look, pose: Pose, frameTop: number): { left: 
 export function drawPerson(look: Look, pose: Pose, frameTop: number): Layer {
   const legLength = look.body === 'tall' ? 16 : look.body === 'fat' ? 9 : 11;
   const torsoHeight = look.body === 'tall' || look.body === 'fat' ? 12 : 10;
-  const legTop = FEET - 1 - legLength + pose.bob + pose.crouch;
+  // Sitting lowers the hips to knee height.
+  const legTop = FEET - 1 - legLength + pose.bob + pose.crouch + (pose.sit ? legLength - 3 : 0);
   const torsoTop = legTop - torsoHeight + 1;
   const body: Body = {
     legTop, legLength, torsoTop, headTop: torsoTop - 11, torsoHeight, lean: pose.lean,
@@ -230,10 +250,19 @@ export function drawPerson(look: Look, pose: Pose, frameTop: number): Layer {
   if (pose.backArm) frame.blit(drawArm(look, body, pose.backArm, 0), 0, 0);
   const backHip = CENTRE - 2 - (look.body === 'fat' ? 1 : 0);
   const frontHip = CENTRE - 1 + (look.body === 'fat' ? 1 : 0);
-  frame.blit(drawLeg(look, body, backHip, backHip - pose.stride, pose.liftBack, pose.kneeBack, false), 0, 0);
-  frame.blit(drawLeg(look, body, frontHip, frontHip + pose.stride, pose.liftFront, pose.kneeFront, true), 0, 0);
+  frame.blit(drawLeg(look, body, backHip, backHip - pose.stride, pose.liftBack, pose.kneeBack, false, pose.sit), 0, 0);
+  frame.blit(drawLeg(look, body, frontHip, frontHip + pose.stride, pose.liftFront, pose.kneeFront, true, pose.sit), 0, 0);
   if (look.backpack) frame.blit(part((layer) => drawBackpack(layer, look, torsoLeft, torsoTop, torsoHeight)), 0, 0);
+  if (look.crashPad) {
+    const pad = look.crashPad;
+    frame.blit(part((layer) => drawCrashPad(layer, pad, torsoLeft, torsoTop)), 0, 0);
+  }
   frame.blit(drawTorso(look, body), 0, 0);
+  if (look.apron) {
+    // The apron hangs from the waist over the thighs, in front of the arm swing's reach.
+    const apron = look.apron;
+    frame.blit(part((layer) => layer.rect(torsoLeft + 1, torsoTop + 5, body.torsoWidth, torsoHeight - 5 + 5, apron)), 0, 0);
+  }
 
   if (look.chalkBag) frame.blit(part((layer) => layer.rect(torsoLeft - 1, legTop - 1, 3, 3, '#FFCC33')), 0, 0);
   if (look.rope) {
@@ -248,7 +277,9 @@ export function drawPerson(look: Look, pose: Pose, frameTop: number): Layer {
   frame.blit(drawArm(look, body, pose.frontArm, swing), 0, 0);
   const handsFree = pose.frontArm === 'swing';
   if (look.camcorder && handsFree) frame.blit(part((layer) => drawCamcorder(layer, CENTRE + body.lean, body.headTop)), 0, 0);
+  if (look.binoculars && handsFree) frame.blit(part((layer) => drawBinoculars(layer, CENTRE + body.lean, body.headTop)), 0, 0);
   if (look.map && handsFree) frame.blit(part((layer) => drawMap(layer, CENTRE + 1 + swing, torsoTop + torsoHeight - 4)), 0, 0);
+  if (look.mug && handsFree) frame.blit(part((layer) => drawMug(layer, CENTRE - 1 + swing, torsoTop + torsoHeight)), 0, 0);
   frame.blit(drawHead(look, body), 0, 0);
   drawFace(frame, look, body);
 

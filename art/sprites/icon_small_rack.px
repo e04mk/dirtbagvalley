@@ -1,0 +1,28 @@
+# icon_small_rack: the small rack in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CCCCCC
+  c #999999
+  d #CC0000
+  e #FFCC00
+  f #3366CC
+  g #339933
+frame 0
+........a.......
+...aaaaabaaaaa..
+..abbbbbbbbbbba.
+.abbbbbbbbbbbbba
+..abbbbbbbbbbba.
+...aaaaabaaaaa..
+..acaacaacaaca..
+..acaacaacaaca..
+..acaacaacaaca..
+..acaacaacaaca..
+.adddeeefffggga.
+.adddeeefffggga.
+..adaaeaafaaga..
+..adaaeaafaaga..
+...a..a..a..a...
+................

@@ -47,6 +47,7 @@ export class BootScene extends Phaser.Scene {
     buildDitherTextures(this);
     // Scenes started later draw on top, so the camp strip (and the hop into it) is above the bar.
     this.scene.launch('Location');
+    this.scene.launch('Rain');
     this.scene.launch('StatusBar');
     this.scene.launch('CampStrip');
     this.scene.launch('Flash');

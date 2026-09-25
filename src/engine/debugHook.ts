@@ -1,7 +1,7 @@
 // window.__dv (contracts section 5): lets QA's Playwright scripts drive and inspect the game.
 // Every change still goes through the sim's apply(), using its debug actions.
 
-import type { Action, GameState, StatName, SimEvent } from '../sim';
+import type { Action, GameState, StatName, SimEvent, Weather } from '../sim';
 import { act, currentState, startRun } from './session';
 import { tapKey, ALL_GAME_KEYS } from './input';
 import type { GameKey } from './input';
@@ -19,6 +19,12 @@ import { currentFlash } from './flash';
 import { currentListView } from './listView';
 import type { ListView } from './listView';
 import { currentEndStep } from './endStep';
+import { shownHint } from './statusLine';
+import { climbStage } from './climbStage';
+import { setWeatherPreview } from './weatherPreview';
+import type { ClimbStage } from './climbStage';
+import { currentPeople } from './people';
+import { currentExchangeId, forceExchange } from './exchanges';
 import type { EndStep } from './endStep';
 
 export type DebugHook = {
@@ -31,11 +37,14 @@ export type DebugHook = {
   press(key: GameKey, holdMs?: number): Promise<void>;
   screenshotReady(): Promise<void>;
   skipChase(success: boolean): void;
+  playConversation(id: string): boolean;
+  previewWeather(weather: Weather | null): void;
   // Engine extras (not in the contract yet): palette check and presentation state.
   paletteReport(): PaletteReport;
   view(): {
     climber: Climber; modal: string | null; fallbackFont: boolean; focus: string | null; focusId: string | null;
-    flash: string | null; list: ListView | null; endStep: EndStep | null;
+    flash: string | null; list: ListView | null; endStep: EndStep | null; hint: string;
+    climbAnim: ClimbStage | null; bubbles: { speaker: string; text: string }[]; conversation: string | null;
   };
   keys: GameKey[];
 };
@@ -63,11 +72,18 @@ export function installDebugHook(context: CanvasRenderingContext2D): void {
     skipChase: success => {
       if (!skipRunningChase(success)) act({ type: 'chase_result', success, quality: success ? 1 : 0 });
     },
+    // Starts an ambient exchange now, if both people stand in this location.
+    playConversation: id => forceExchange(id, currentPeople(), currentState().day),
+    // Shows a weather on screen without touching the game state; null goes back to the real one.
+    previewWeather: weather => setWeatherPreview(weather),
     paletteReport: () => paletteReport(context),
     view: () => ({
       climber: structuredClone(climber), modal: currentModal(), fallbackFont: isFallbackFont(),
       focus: worldFocus()?.name ?? null, focusId: worldFocus()?.id ?? null, flash: currentFlash(),
-      list: currentListView(), endStep: currentEndStep(),
+      list: currentListView(), endStep: currentEndStep(), hint: shownHint(),
+      climbAnim: climbStage(),
+      bubbles: currentPeople().filter(person => person.bubble).map(person => ({ speaker: person.npc.id, text: person.bubble!.text })),
+      conversation: currentExchangeId(),
     }),
     keys: ALL_GAME_KEYS,
   };

@@ -20,15 +20,15 @@ export function caloriesOf(itemId: string): number {
   return items.find((item) => item.id === itemId)?.calories ?? 0;
 }
 
-// The cheapest food any store sells, with the store that sells it.
-export function cheapestFood(): { store: Store; itemId: string; price: number } | null {
+// The cheapest food any store sells, with the store that sells it. `coldOnly` skips warm food
+// (for a player who should get no warmth from eating).
+export function cheapestFood(coldOnly = false): { store: Store; itemId: string; price: number } | null {
   const food = new Set(foodItemIds());
   let best: { store: Store; itemId: string; price: number } | null = null;
   for (const store of stores) {
     for (const entry of store.stock) {
-      if (food.has(entry.itemId) && (best === null || entry.price < best.price)) {
-        best = { store, itemId: entry.itemId, price: entry.price };
-      }
+      if (!food.has(entry.itemId) || (coldOnly && warmthOf(entry.itemId) > 0)) continue;
+      if (best === null || entry.price < best.price) best = { store, itemId: entry.itemId, price: entry.price };
     }
   }
   return best;
@@ -47,13 +47,25 @@ export function firstCrag(): Crag {
   return crags[0];
 }
 
-// Crags have no location field; each one sits in the location with the same id.
+// Where a crag is (its locationId; M1 crags sat in the location with the same id).
 export function cragLocation(crag: Crag): string {
-  return crag.id;
+  return crag.locationId ?? crag.id;
 }
 
+// The cheapest store at this location selling this item, with its price.
+export function offerHere(locationId: string, itemId: string): { store: Store; price: number } | null {
+  let best: { store: Store; price: number } | null = null;
+  for (const store of stores.filter((candidate) => candidate.locationId === locationId)) {
+    const entry = store.stock.find((offer) => offer.itemId === itemId);
+    if (entry && (best === null || entry.price < best.price)) best = { store, price: entry.price };
+  }
+  return best;
+}
+
+// Neighbours can be walked to in either direction (contracts 15), so either side's exit counts.
 export function hasExit(from: string, to: string): boolean {
-  return locations.find((location) => location.id === from)?.exits.some((exit) => exit.to === to) ?? false;
+  const listed = (a: string, b: string) => locations.find((location) => location.id === a)?.exits.some((exit) => exit.to === b) ?? false;
+  return listed(from, to) || listed(to, from);
 }
 
 export function effectOf(dataAction: DataAction): Effect {
@@ -150,4 +162,24 @@ export function foodValueOf(itemId: string): number {
   if (!cheapest) return 0;
   const centsPerCalorie = cheapest.price / Math.max(1, caloriesOf(cheapest.itemId));
   return Math.round(caloriesOf(itemId) * centsPerCalorie);
+}
+
+// How warm a food or drink makes you (items' `warmth`, 0 for cold food).
+export function warmthOf(itemId: string): number {
+  return items.find((item) => item.id === itemId)?.warmth ?? 0;
+}
+
+// The warm food with the most warmth per cent sold at this location.
+export function bestWarmFood(locationId: string): { store: Store; itemId: string; price: number } | null {
+  const food = new Set(foodItemIds());
+  let best: { store: Store; itemId: string; price: number } | null = null;
+  for (const store of stores.filter((candidate) => candidate.locationId === locationId)) {
+    for (const entry of store.stock) {
+      if (!food.has(entry.itemId) || warmthOf(entry.itemId) <= 0) continue;
+      if (best === null || warmthOf(entry.itemId) / entry.price > warmthOf(best.itemId) / best.price) {
+        best = { store, itemId: entry.itemId, price: entry.price };
+      }
+    }
+  }
+  return best;
 }

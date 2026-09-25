@@ -5,7 +5,11 @@ import type { Phase } from './effects';
 import type { EndCause, GameState, SimEvent } from './types';
 import { changeStat, setStat } from './stats';
 import { currentArea, findItem } from './lookup';
-import { chargeUnsettledNight, nightRaids } from './camp';
+import { nightRaids } from './camp';
+import { endOfNight } from './campsite';
+import { dawn } from './dawn';
+import { weatherNightCost } from './weather';
+import { checkDanger } from './danger';
 import { dailyFlagPrefix, phasesPerDay, statRanges, tune } from './tuning';
 
 export const phases: Phase[] = ['morning', 'afternoon', 'evening', 'night'];
@@ -26,7 +30,9 @@ export function nightWarmthLoss(state: GameState): number {
     if (item !== undefined && item.kind === 'gear') gearWarmth += item.warmth ?? 0;
   }
   const tuning = tune(state);
-  return Math.max(tuning.nightWarmthLossMin, tuning.nightWarmthLossBase - gearWarmth);
+  const gearLoss = Math.max(tuning.nightWarmthLossMin, tuning.nightWarmthLossBase - gearWarmth);
+  // Gear can't keep out a storm or a cold snap: the weather adds on top.
+  return gearLoss + weatherNightCost(state);
 }
 
 // Lets `count` phases pass, stopping early if the run ends.
@@ -36,15 +42,16 @@ export function passPhases(draft: GameState, count: number, events: SimEvent[]):
   }
 }
 
-// Lets phases pass until it is morning of the next day.
-export function passUntilMorning(draft: GameState, events: SimEvent[]): void {
+// Lets phases pass until it is morning of the next day. `nightCold: false` is for nights whose
+// cold was already paid another way (a benighted climber pays benightedWarmthLoss instead).
+export function passUntilMorning(draft: GameState, events: SimEvent[], nightCold = true): void {
   const startDay = draft.day;
   while (draft.over === null && draft.day === startDay) {
-    passPhase(draft, events);
+    passPhase(draft, events, nightCold);
   }
 }
 
-function passPhase(draft: GameState, events: SimEvent[]): void {
+function passPhase(draft: GameState, events: SimEvent[], nightCold = true): void {
   const leaving = draft.phase;
   const tuning = tune(draft);
 
@@ -53,10 +60,13 @@ function passPhase(draft: GameState, events: SimEvent[]): void {
     changeStat(draft, 'warmth', tuning.warmthGainPerDayPhase, events);
     changeStat(draft, 'hangover', -tuning.hangoverDropPerDayPhase, events);
   }
+  let squatted = false;
   if (leaving === 'night') {
     nightRaids(draft, events);
     // Before dawn clears the today_ flags, so paying in the day covers the night that follows.
-    chargeUnsettledNight(draft, events);
+    squatted = endOfNight(draft, events);
+  }
+  if (leaving === 'night' && nightCold) {
     const warmthLost = nightWarmthLoss(draft);
     changeStat(draft, 'warmth', -warmthLost, events);
     events.push({ type: 'night_cold', warmthLost });
@@ -75,12 +85,14 @@ function passPhase(draft: GameState, events: SimEvent[]): void {
     events.push({ type: 'day_started', day: draft.day });
     changeStat(draft, 'heat', -dailyHeatDrop(draft), events);
     clearDailyFlags(draft, events);
+    dawn(draft, squatted, events);
   } else {
     draft.phase = phases[phases.indexOf(leaving) + 1];
   }
   events.push({ type: 'phase_advanced', day: draft.day, phase: draft.phase });
 
   checkBody(draft, events);
+  checkDanger(draft, events);
 }
 
 // Ranger heat cools a little every morning, and faster the more karma you have.

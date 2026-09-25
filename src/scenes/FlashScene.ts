@@ -28,12 +28,12 @@ export class FlashScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number): void {
     // Under the map and the end screen, messages keep counting down but stay hidden, so they
-    // never cover a label and old news is gone when you return. While you sleep they wait,
-    // so the night's events ("COLD NIGHT") are still there when the screen fades back in.
+    // never cover a label and old news is gone when you return. While you sleep or sit out a
+    // night on the rock, or watch a climb, they wait, so the news is still there afterwards.
     const modal = currentModal();
-    const dt = modal === 'sleep' ? 0 : Math.min(0.05, deltaMs / 1000);
-    const counted = updateFlash(dt);
-    const text = modal === 'map' || modal === 'end' || modal === 'sleep' ? null : counted;
+    const waiting = modal === 'sleep' || modal === 'benighted' || modal === 'climb';
+    const counted = updateFlash(waiting ? 0 : Math.min(0.05, deltaMs / 1000));
+    const text = modal === 'map' || modal === 'end' || waiting ? null : counted;
     if (text === this.shown) return;
     this.shown = text;
     this.box.clear();

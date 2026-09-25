@@ -7,9 +7,12 @@ import { palette } from './palette';
 
 export const NIGHT_SUFFIX = '__night';
 
-// Backgrounds have their own drawn night versions, and the font is recoloured separately.
+// Backgrounds have their own drawn night versions, the font is recoloured separately, the
+// strip is remapped at runtime, and some art is already drawn in night colours.
+const ALREADY_NIGHT = ['fx_benighted'];
+
 function needsNightCopy(id: string): boolean {
-  return !id.startsWith('bg_') && id !== 'font' && !id.startsWith('strip_');
+  return !id.startsWith('bg_') && id !== 'font' && !id.startsWith('strip_') && !ALREADY_NIGHT.includes(id);
 }
 
 function nightColorLookup(): Map<number, number> {

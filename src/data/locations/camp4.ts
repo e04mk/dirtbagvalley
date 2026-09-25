@@ -39,12 +39,12 @@ export const camp4: Location = {
           verb: 'buy', label: 'Pay for a night ($3)',
           cost: { money: 300 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_settled' },
-          effect: { karma: 1, dirtbag: 0, setFlag: 'today_camp4_settled', tally: 'nights_paid' },
+          effect: { karma: 1, dirtbag: 0, setFlag: 'today_camp4_settled', tally: 'nights_paid', paysNight: true, setCamp: 'camp4' },
         },
         {
           verb: 'use', label: 'Squat without paying',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_settled' },
-          effect: { dirtbag: 3, karma: 0, heat: 8, setFlag: 'today_camp4_settled', tally: 'nights_squatted' },
+          effect: { dirtbag: 3, karma: 0, heat: 8, setFlag: 'today_camp4_settled', tally: 'nights_squatted', setCamp: 'camp4' },
         },
         {
           verb: 'use', label: 'Slap a sticker on it',
@@ -59,6 +59,7 @@ export const camp4: Location = {
       x: 80, y: 120, w: 34, h: 30,
       actions: [
         { verb: 'look', label: 'Read the notes', dialogue: 'look_camp4_board' },
+        { verb: 'buy', label: 'Buy used gear off the board', store: 'camp4_board' },
         { verb: 'give', label: 'Sell booty gear on the board', store: 'camp4_board' },
         {
           verb: 'use', label: 'Pin up a lost-and-found note',
@@ -69,7 +70,7 @@ export const camp4: Location = {
           verb: 'take', label: 'Tear off a free-food ad',
           when: { notFlag: 'camp4_board_food' },
           effect: {
-            dirtbag: 2, karma: 0, give: [{ item: 'top_ramen', n: 2 }],
+            dirtbag: 2, karma: 0, give: [{ item: 'top_ramen', n: 1 }],
             setFlag: 'camp4_board_food',
           },
         },
@@ -86,7 +87,7 @@ export const camp4: Location = {
           verb: 'take', label: "Pick up last night's cans",
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_cans' },
           effect: {
-            give: [{ item: 'empty_can', n: 12 }], karma: 1, dirtbag: 0, setFlag: 'today_camp4_cans',
+            give: [{ item: 'empty_can', n: 10 }], karma: 1, dirtbag: 0, setFlag: 'today_camp4_cans',
           },
         },
         {
@@ -137,13 +138,13 @@ export const camp4: Location = {
           verb: 'use', label: 'Guard their site from ravens',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
-          effect: { money: 75, karma: 2, dirtbag: 0, setFlag: 'today_camp4_sitting' },
+          effect: { money: 60, karma: 2, dirtbag: 0, setFlag: 'today_camp4_sitting' },
         },
         {
           verb: 'use', label: 'Guard it, and eat their Pringles',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
-          effect: { money: 75, hunger: -15, dirtbag: 2, karma: 0, setFlag: 'today_camp4_sitting' },
+          effect: { money: 60, hunger: -12, dirtbag: 2, karma: 0, setFlag: 'today_camp4_sitting' },
         },
       ],
     },
@@ -163,17 +164,44 @@ export const camp4: Location = {
           // Tourists come to see the famous boulder and always ask the same question.
           verb: 'talk', label: 'Tell the gawkers how we poop up there',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
-          effect: { money: 75, karma: 1, dirtbag: 0, setFlag: 'today_camp4_gawkers' },
+          effect: { money: 60, karma: 1, dirtbag: 0, setFlag: 'today_camp4_gawkers' },
         },
         {
           verb: 'talk', label: 'Charge the gawkers for the legend',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
-          effect: { money: 100, dirtbag: 2, karma: 0, setFlag: 'today_camp4_gawkers' },
+          effect: { money: 80, dirtbag: 2, karma: 0, setFlag: 'today_camp4_gawkers' },
+        },
+        {
+          // Boulder camping: a cave under the talus. Settles the night, but it is cold and the
+          // rangers know the spot (campNights in area.ts adds the cost).
+          verb: 'sleep', label: 'Sleep in a cave under the boulders',
+          when: { phase: ['evening', 'night'], notFlag: 'today_camp4_settled' },
+          effect: { setCamp: 'camp4_boulders', setFlag: 'today_camp4_settled', dirtbag: 2, karma: 0 },
         },
         {
           verb: 'use', label: 'Spot a nervous tourist',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_spotted' },
           effect: { karma: 2, dirtbag: 0, setFlag: 'today_camp4_spotted' },
+        },
+      ],
+    },
+    {
+      // The YOSAR site: Search and Rescue volunteers camp here legally, on call day and night.
+      id: 'camp4_yosar',
+      name: 'YOSAR site',
+      x: 490, y: 118, w: 88, h: 32,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_camp4_yosar' },
+        {
+          verb: 'use', label: 'Volunteer: carry a litter for YOSAR',
+          cost: { phase: 1 },
+          when: { minKarma: 15, notFlag: 'yosar_member' },
+          effect: { karma: 4, dirtbag: 0, setFlag: 'yosar_member', tally: 'yosar_callouts' },
+        },
+        {
+          verb: 'sleep', label: 'Sleep at the YOSAR site',
+          when: { flag: 'yosar_member', phase: ['evening', 'night'], notFlag: 'today_camp4_settled' },
+          effect: { setCamp: 'yosar_site', setFlag: 'today_camp4_settled', karma: 0, dirtbag: 0 },
         },
       ],
     },

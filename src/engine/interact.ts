@@ -2,7 +2,7 @@
 // Used by the world, the camp strip and the context menu, so they all behave the same.
 
 import type { MenuOption } from './hotspots';
-import { act } from './session';
+import { act, currentState } from './session';
 import { present } from './presentQueue';
 import { flash } from './flash';
 import { t } from '../ui/strings';
@@ -23,6 +23,8 @@ export function runOption(option: MenuOption): void {
     if (events.some(event => event.type === 'rejected')) return;
   }
   if (option.opens === 'pack') present({ scene: 'Pack', modal: 'pack' });
+  // The Visitor Center's board: tomorrow's weather, as a pop-up.
+  if (option.opens === 'forecast') flash(`${t('forecast_title')}\n${t(`forecast_${currentState().weather.tomorrow}`)}`);
   if (option.dialogue) present({ scene: 'Dialogue', modal: 'dialogue', data: { id: option.dialogue } });
   if (option.store) {
     present({ scene: 'Store', modal: 'store', data: { storeId: option.store, verb: option.storeVerb, hotspotId: option.hotspotId, locationId: option.locationId } });

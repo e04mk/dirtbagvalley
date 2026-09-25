@@ -45,6 +45,11 @@ export const RAVEN_PECK: RavenPose[] = [
   { bodyY: 2, headTilt: 0, wings: 'folded', feetDown: true },
   { bodyY: 2, headTilt: 3, wings: 'folded', feetDown: true },
 ];
+// Unzipping the pack: the beak clamped on the zip pull, tugging back and forth.
+export const RAVEN_UNZIP: RavenPose[] = [
+  { bodyY: 2, headTilt: 2, wings: 'folded', feetDown: true },
+  { bodyY: 2, headTilt: 3, wings: 'up', feetDown: true },
+];
 export const RAVEN_FLY: RavenPose[] = [
   { bodyY: 1, headTilt: 0, wings: 'up', feetDown: false },
   { bodyY: 0, headTilt: 0, wings: 'down', feetDown: false },
@@ -68,5 +73,23 @@ export function drawChipmunk(step: number, tailUp: boolean): Layer {
   frame.rect(4, 4, 4, 1, '#663300'); // the stripes
   frame.rect(4, 5, 4, 1, '#FFFFFF');
   frame.px(10, 3, '#000000'); // eye
+  return frame;
+}
+
+/** The chipmunk sitting up on its haunches, nibbling something held in its paws, cheeks bulging. */
+export function drawNibblingChipmunk(chew: boolean): Layer {
+  const frame = new Layer(CHIPMUNK_WIDTH, CHIPMUNK_HEIGHT);
+  frame.blit(outlinedPart(CHIPMUNK_WIDTH, CHIPMUNK_HEIGHT, (part) => {
+    part.poly([[3, 7], [0, 3], [1, 1], [4, 5]], '#996633'); // tail, curled up behind
+    part.ellipse(5, 5, 2, 3, '#996633'); // body, upright
+    part.ellipse(7, 2, 2, 2, '#996633'); // head
+    part.px(6, 0, '#996633'); // ear
+  }), 0, 0);
+  frame.rect(4, 4, 1, 3, '#663300'); // the stripes, running up the upright back
+  frame.rect(5, 4, 1, 3, '#FFFFFF');
+  frame.px(8, 1, '#000000'); // eye
+  frame.px(9, chew ? 3 : 2, '#CC9966'); // a crumb of granola at the mouth
+  frame.px(8, 4, '#CC9966');
+  if (chew) frame.px(7, 3, '#CC9966'); // the cheek bulges as it chews
   return frame;
 }

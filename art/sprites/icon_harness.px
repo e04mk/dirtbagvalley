@@ -1,0 +1,25 @@
+# icon_harness: the harness in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #CC3300
+  c #CCCCCC
+  d #FFCC00
+frame 0
+................
+................
+.aaaaaaaaaaaaaa.
+abbbbbbccbbbbbba
+abdddbbccbbdddba
+abbbbbbccbbbbbba
+.aaaaaaaaaaaaaa.
+.....a.....a....
+...aabaa.aabaa..
+..abbbbbabbbbba.
+.abbbabbbbbabbba
+.abba.abbba.abba
+.abbbabbbbbabbba
+..abbbbbabbbbba.
+...aabaa.aabaa..
+.....a.....a....

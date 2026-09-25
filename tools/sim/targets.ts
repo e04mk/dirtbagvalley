@@ -10,14 +10,19 @@ function percent(part: number, whole: number): string {
 function printNights(results: RunResult[]): void {
   const clinic = results.filter((result) => result.endCause === 'clinic');
   // A run that ends in the clinic on day d has survived d - 1 nights.
-  console.log(`Nights survived, clinic runs (target 8-10 without a bag): ${clinic.length} runs`);
+  console.log(`Nights survived, clinic runs (target 6-8 without a bag): ${clinic.length} runs`);
   if (clinic.length > 0) console.log('  ' + spread('nights', clinic.map((result) => result.day - 1)));
 }
 
 function printBag(results: RunResult[]): void {
   const bought = results.filter((result) => result.metrics.bagDay !== null);
-  console.log(`Warm gear (bag or tent) bought (target: active by day 4-6, lazy never): ${percent(bought.length, results.length)} of runs`);
+  console.log(`Bag or tent bought (target: karma payer ~13, squatter 5-6, lazy 15+ or never): ${percent(bought.length, results.length)} of runs`);
   if (bought.length > 0) console.log('  ' + spread('bag day', bought.map((result) => result.metrics.bagDay ?? 0)));
+  const gearIds = [...new Set(results.flatMap((result) => Object.keys(result.metrics.gearDays)))];
+  for (const id of gearIds) {
+    const days = results.map((result) => result.metrics.gearDays[id]).filter((day): day is number => day !== undefined);
+    console.log(`  ${id}: ${percent(days.length, results.length)} of runs, ${spread('day', days)}`);
+  }
 }
 
 // Income and spending per day alive. Gross is all income (cans at their buy-back price);
@@ -29,7 +34,7 @@ function printIncome(results: RunResult[]): void {
   const fee = mean(results.map((result) => perDay(result, result.metrics.spendByWhy['fee_paid'] ?? 0)));
   const food = mean(results.map((result) => perDay(result, result.metrics.spendByWhy['buy_food'] ?? 0)));
   const foodFound = mean(results.map((result) => perDay(result, sum(result.metrics.foodByHustle))));
-  console.log(`Income per day (target gross $5-7; payer keeps ~$2, squatter ~$5; no hustle over 40%):`);
+  console.log(`Income per day (target gross $4-5.50; payer keeps ~$1.50, squatter ~$4; no hustle over 40%):`);
   console.log(`  gross ${dollars(gross)}  fee -${dollars(fee)}  food bought -${dollars(food)}  keeps ${dollars(gross - fee - food)}` +
     `  (plus food found worth ${dollars(foodFound)})`);
   const hustles = [...new Set(results.flatMap((result) => Object.keys(result.metrics.cashByHustle)))];
@@ -62,8 +67,26 @@ function printHungerAndBears(results: RunResult[]): void {
   }
 }
 
+// Skill: how many sends to get near the cap (target about 5), and skill on days 5, 10 and 15.
+function printSkill(results: RunResult[]): void {
+  const reached = results.filter((result) => result.metrics.sendsToNearCap !== null);
+  console.log(`Sends to 90% of the crag cap (target about 5): ${percent(reached.length, results.length)} of runs get there`);
+  if (reached.length > 0) console.log('  ' + spread('sends', reached.map((result) => result.metrics.sendsToNearCap ?? 0)));
+  const skillOn = (day: number) => mean(results.map((result) => result.days.find((entry) => entry.day === day)?.skill)
+    .filter((skill): skill is number => skill !== undefined));
+  console.log(`  skill on day 5: ${skillOn(5).toFixed(1)}  day 10: ${skillOn(10).toFixed(1)}  day 15: ${skillOn(15).toFixed(1)}` +
+    `  day 20: ${skillOn(20).toFixed(1)}  day 30: ${skillOn(30).toFixed(1)}`);
+  // Skill path (M2): skill 40 by about day 10-12, 55 or more by about day 18-20.
+  for (const [level, target] of [[40, '10-12'], [55, '18-20']] as const) {
+    const days = results.map((result) => result.days.find((entry) => entry.skill >= level)?.day).filter((day): day is number => day !== undefined);
+    console.log(`  skill ${level} reached (target day ${target}): ${percent(days.length, results.length)} of runs` +
+      (days.length > 0 ? `, ${spread('day', days)}` : ''));
+  }
+}
+
 export function printTargets(results: RunResult[]): void {
-  console.log('Early-game targets (TASK.md 9):');
+  console.log('Early-game targets (TASK.md 9, revised after the play-test):');
+  printSkill(results);
   printNights(results);
   printBag(results);
   printIncome(results);
