@@ -36,7 +36,7 @@ lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in th
 - **Economy:** no more money. Gear comes from partners, loans, used gear and booty; the shop stays at full
   price.
 - **Hard rule:** everything area-specific lives in `src/data` (TASK.md 11.1, other areas later).
-- **Git:** one starting commit only. The human hasn't said yes to further commits; ask before committing.
+- **Git:** M0–M2 wave 2 is committed (2aeb2e4). Commit only when the human asks.
 
 ## How to run the team now
 - At most 2–3 teammates at a time, one focused task each. Prefer fresh agents that start from
