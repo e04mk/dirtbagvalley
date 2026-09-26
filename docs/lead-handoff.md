@@ -5,7 +5,7 @@ lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in th
 
 ## Where we are (26 September 2026, afternoon)
 - **M0–M2 done and approved.** M3 (walls) built and balanced; M4 (polish) well under way.
-- **Last commit:** bbcd3fe. Tree clean; tsc clean, npm test 256. No teammate running (start fresh ones).
+- **Last commit:** 2676141. Tree clean; tsc clean, npm test 257, e2e 35 (incl. m4-runthrough.spec.ts, real travel). No teammate running.
 - **Built in M3/M4:** walls, audio (voices, SFX incl. footstep/rain/land, tunes, ambience, N = mute), intro
   (raven steals granola), score breakdown + story tally, end tips, camp gear list, loot, snack packing, etc.
 - **Bot (payer, 500 runs, seed 1):** Column 96.8% start / 76% summit, median summit day 36 (p25 31);
@@ -19,8 +19,8 @@ lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in th
    (skill 40 by day 16, gear money by ~25–30). Options: accept (a human plays faster than the payer bot),
    cheaper used cams/rack, or faster early skill/money. Nose day 43 vs 22–28 (double_rack gate).
    Sea: checklist only in 22% of runs (skill 85 reached ~day 58).
-2. M4 rest: the full Playwright run-through; a tests/e2e spec that reaches a wall base by real travel
-   (m3-walls.spec uses dv.goto); coffee refill as free daily warm drink (watch warmth balance).
+2. M4 rest: full run-through spec and story-line test done. Left: coffee refill (old_cup) is a free daily
+   warm drink, so check the warmth balance with the bot.
 3. Small: engine open items in docs/status/engine.md (threat backgrounds for ranger/coyote are content).
 
 ## Decisions to remember
