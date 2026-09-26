@@ -1,6 +1,9 @@
 # Content status (src/data, docs/design)
 
-## State (npm test green: 255 passed)
+## State (npm test green: 256 passed)
+- Lasse's partner def gained `wallCovers: ['small_rack', 'cams']` (karma-side rack, mirrors Big
+  Walt's aid coverage) - fixes Column being cam-gated on the karma route. No dialogue changes
+  needed. Detail in the log.
 - M3 walls in `src/data/walls.ts` (5 TASK 3.9 walls); wall-start hotspots at washington_column,
   curry_village, el_cap_meadow and camp4_board (`opens: 'goals'`).
 - End tips: `src/data/endTips.ts` + type `EndTip` in `types/story.ts` - `{ cause?, when?, textId,

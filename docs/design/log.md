@@ -198,3 +198,10 @@ line from the same carried stock; `supplies(2)` itself is untouched.
 Follow-up: Sea of Dreams' `minSkill` dropped again, 88 -> 85 - at 88 the bot's skill still
 topped out at a median 83 and Sea never started; 85 is Astroman's own crag cap, so it's reachable
 only by a player who maxes the hardest crag in the game, keeping it "barely possible" by design.
+
+## Lasse now covers the karma-side rack (small_rack/cams)
+Bot data showed the Column's checklist gated behind buying used cams ($75) around day 25 with
+no karma-side shortcut - Big Walt covers aid gear for the dirtbag route, but karma had nothing
+equivalent. Lasse already brings a rack and "never drops a piece", so `wallCovers: ['small_rack',
+'cams']` was added to his partner def; no dialogue changes needed, his existing "I bring my rack,
+you bring the fika" line already covers it.

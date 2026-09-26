@@ -47,6 +47,7 @@ export const lasse: Npc = {
     bringsRack: true,
     tier: 'normal',
     wallBonus: 0.03, // steady and careful, not fast
+    wallCovers: ['small_rack', 'cams'], // the karma-side rack, so a wall isn't cam-gated
   },
   lends: [{ item: 'harness', minKarma: 8, days: 3 }],
 };

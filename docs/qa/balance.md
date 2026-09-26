@@ -863,3 +863,37 @@ climb is simply long for a 60-day season when it's gated behind the other four w
 a pacing question for `tuning.ts` (skill-per-send, or Astroman's own difficulty), not a bot fix.
 
 `npx tsc --noEmit` and `npm test` (256 passed, 1 todo) both clean after the changes.
+
+## Lasse wallCovers re-run (qa), 2026-09-26
+
+Confirmed the mechanism first: `wallNeedMet` (`wallPlan.ts`) already checks `partner?.wallCovers` for
+*any* hired partner generically, so Lasse's uncommitted `wallCovers: ['small_rack', 'cams']`
+(`src/data/npcs/lasse.ts`) needs no bot fix to count toward the checklist — but the bot never actually
+hires Lasse: his `demand.take` needs one `granola_bar`, and the payer bot's food-buying (`world.
+cheapestFood`) never happens to pick that specific item, so it never carries one and Lasse stays
+ineligible regardless of karma (which clears his `minKarma: 10` on day 1). 500 runs × payer × seed 1,
+column and nose are unchanged from before this data change (same cams gate, same numbers): column 87.4%
+start / 56.4% summit, checklist ready median day 25; nose 71.8% / 38.2%, ready day 35. Not a wallCovers
+bug, so not fixed per the no-tuning instruction — flagging that Lasse's gear discount is currently
+unreachable by this bot strategy.
+
+## Lasse demand-buying fix (qa), 2026-09-26
+
+Made `wallPlan.ts`'s wall-prep hiring generic: `bestPartnerFor` now scores candidates by the *money*
+their `wallCovers` would save (not just how many lines), reading each item's price rather than counting,
+and no longer excludes a candidate just for not already carrying their `demand.take` item — it prices
+that out (`demandBuyCost`, sold-nowhere still disqualifies) and folds it into the affordability check.
+`hirePartnerStep` buys what's missing before going to hire, generically (no NPC named in the bot code).
+First attempt caused a regression (checklist readiness for column fell to 0.2%): buying exactly one
+granola bar cost a same-day round trip away from Lasse's camp4 and back, and since dawn re-charges his
+demand every hire, that round trip repeated *every day* and ate the daylight gear-shopping needed
+elsewhere. Fixed by topping up to a small buffer (5) while already at the right store on a forced trip,
+so only an empty pack triggers a special trip and the next several days' hires draw it down for free.
+
+500 runs × payer × seed 1, before → after (this pass only; Column's own baseline was 87.4%/56.4% at the
+top of this doc before any Lasse change): column 96.8% start (was 87.4%) / **76.0%** summit (was 56.4%),
+checklist ready day 30 (was 25 — noisier due to the daily-restock check, not slower overall: start and
+summit both improved). Nose is unaffected as expected (Lasse doesn't cover its `double_rack` gate): 72.6%
+start / 35.8% summit vs. 71.8%/38.2% before, within run-to-run noise.
+
+`npx tsc --noEmit` and `npm test` (256 passed, 1 todo) clean.

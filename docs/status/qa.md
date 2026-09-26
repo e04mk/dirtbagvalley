@@ -1,9 +1,21 @@
 # QA status (2026-09-26)
 
-**State:** M4 bot logistics pass done. tsc clean; `npm test` 256 passed, 1 todo. Full detail in
-`docs/qa/balance.md` ("M4 bot logistics pass") and `docs/qa/CHANGELOG.md`.
+**State:** M4 bot logistics pass + Lasse demand-buying fix done. tsc clean; `npm test` 256 passed, 1
+todo. Full detail in `docs/qa/balance.md` ("M4 bot logistics pass", "Lasse wallCovers re-run", "Lasse
+demand-buying fix") and `docs/qa/CHANGELOG.md`.
 
-**What changed (all in `tools/sim/`, no game rule touched):**
+**Latest (Lasse demand-buying, on top of the logistics pass below):** `wallPlan.ts`'s wall-prep hiring
+(`bestPartnerFor`/`hirePartnerStep`) now scores candidates by the money their `wallCovers` would save
+and buys a missing `demand.take` item (e.g. Lasse's one granola bar) before hiring, generic — reads the
+demand from data, no NPC named in the bot code. Buys up to a small buffer (5) once already at the right
+store, not just today's one, since dawn re-charges the demand on every hire and a bare-minimum buy would
+send the bot back to the same store every single day (this cost column its entire checklist-ready rate,
+0.2%, in the first cut — caught before reporting). Column, payer, 500 runs, seed 1, after this fix:
+96.8% start / 76.0% summit (was 87.4%/56.4%), summit day p10 28, **p25 31**, **median 36**, p90 50
+(median unchanged from before this fix; nose is unaffected, its gate is `double_rack`, not Lasse's
+`small_rack`/`cams`).
+
+**What changed in the M4 bot logistics pass (all in `tools/sim/`, no game rule touched):**
 - `wallPlan.ts`'s `prepStep`: the final `not_here` travel to a wall's `startLocation` now only fires
   in the `morning` phase. Root cause (found by tracing a failing run): once the checklist was ready, the
   bot's own remaining steps (unstash, travel) sometimes finished at night, and the travel to the trailhead
@@ -18,8 +30,9 @@
   at 83 and Sea's checklist could never come together.
 - Removed dead `gearBeforeBag` (`Style`) and the now-duplicate `climber` strategy.
 
-**500-run results, `--strategy payer --seed 1`** (targets from TASK.md 9, in balance.md):
-column 87.4% start / 56.4% summit (target ≥25% by day 25 — cleared 2×, median day 36 runs late);
+**500-run results, `--strategy payer --seed 1`, from the logistics pass** (before the Lasse fix above;
+targets from TASK.md 9, in balance.md): column 87.4% start / 56.4% summit (target ≥25% by day 25 —
+cleared 2×, median day 36 runs late);
 nose 71.8% / 38.2% (target ≥10% by day 35 — cleared ~4×, median day 43 runs late); half_dome 51.2%/22.8%
 and zodiac 75.4%/31.0% (no explicit target, both healthy now, were 0%); sea 7.6%/0.2% (target >0% and
 <10% — hit exactly). One named, untouched gap: Sea's checklist only comes together in 21.6% of runs

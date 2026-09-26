@@ -117,9 +117,27 @@ function gearStep(state: GameState, wall: Wall, goTo: Mover): Choice | null {
 // unfillable — big_walt's wallCovers strikes aiders, ascenders and a haul bag off the checklist
 // in one hire, where a generic partner leaves the bot buying or borrowing each of those the hard
 // way (a single ascenders loan is capped at one, and a second pair costs more than an early-game
-// bag ever holds). So before anyone's hired today, this scores every eligible partner by how many
-// of the wall's still-open lines their wallCovers would close, and picks the best match; once
+// bag ever holds). So before anyone's hired today, this scores every eligible partner by how much
+// buying their wallCovers items would otherwise cost (not just how many lines they close — a
+// partner covering one $75 item beats one covering two $5 items), and picks the best match; once
 // someone's already hired for today, partnerAvailable's own "keep today's partner" rule applies.
+//
+// A partner's demand can ask for an item (Lasse's one granola bar) the bot doesn't happen to be
+// carrying: `demandBuyCost` prices out whatever's missing (null if it's sold nowhere reachable),
+// so a candidate isn't ruled out just for arriving empty-handed, the way a human would swing by a
+// store on the way to meet them.
+function demandBuyCost(state: GameState, partner: NonNullable<Npc['partner']>): number | null {
+  let total = 0;
+  for (const wanted of partner.demand.take ?? []) {
+    const missing = wanted.n - count(state, wanted.item);
+    if (missing <= 0) continue;
+    const offer = world.offerAnywhere(state, wanted.item);
+    if (offer === null) return null;
+    total += offer.price * missing;
+  }
+  return total;
+}
+
 function bestPartnerFor(state: GameState, wall: Wall, requireTier: 'top' | undefined): Npc | null {
   if (state.partnerToday !== null) return partnerAvailable(state, requireTier);
   const openNeeds = collectMissing(state, wall, undefined);
@@ -131,17 +149,49 @@ function bestPartnerFor(state: GameState, wall: Wall, requireTier: 'top' | undef
     if (!checkCondition(state, rest)) return false;
     if (flag && !state.flags[flag] && !meetingFor(state, npc)) return false;
     const moneyNeeded = -(partner.demand.money ?? 0);
-    const itemsHeld = (partner.demand.take ?? []).every((wanted) => count(state, wanted.item) >= wanted.n);
-    return state.stats.money >= moneyNeeded && itemsHeld;
+    const buyCost = demandBuyCost(state, partner);
+    if (buyCost === null) return false;
+    return state.stats.money >= moneyNeeded + buyCost + moneyReserve;
   });
   if (eligible.length === 0) return null;
-  const coverageScore = (npc: Npc) => (npc.partner?.wallCovers ?? []).filter((item) => openNeeds.includes(item)).length;
-  return [...eligible].sort((a, b) => coverageScore(b) - coverageScore(a))[0];
+  const coverageValue = (npc: Npc) => (npc.partner?.wallCovers ?? []).filter((item) => openNeeds.includes(item))
+    .reduce((sum, item) => sum + (world.offerAnywhere(state, item)?.price ?? 0), 0);
+  return [...eligible].sort((a, b) => coverageValue(b) - coverageValue(a))[0];
 }
+
+// A demand item (Lasse's one granola bar) is paid fresh on every hire, not just the first —
+// dawn wipes today's partner, not the pack, so a style that never happens to carry one would
+// otherwise make a dedicated round trip for it every single day. Once a trip out for it is
+// already under way, top up past just today's one to a small buffer, so the next several days'
+// hires draw down a stocked pack instead of sending the bot back to the same store tomorrow.
+const demandStockBuffer = 5;
 
 function hirePartnerStep(state: GameState, wall: Wall, goTo: Mover): Choice | null {
   const partner = bestPartnerFor(state, wall, wall.topPartnerOnly === true ? 'top' : undefined);
   if (partner === null) return null;
+  // Pick up anything they'll ask for before going to meet them — a human would too, and
+  // bestPartnerFor already made sure this is affordable and sold somewhere.
+  const demand = partner.partner!.demand;
+  const short = (demand.take ?? []).find((item) => count(state, item.item) < item.n);
+  if (short) {
+    const offer = world.offerAnywhere(state, short.item);
+    if (offer === null) return null;
+    if (state.location !== offer.store.locationId) return goTo(state, offer.store.locationId);
+    if (!offer.store.hours.includes(state.phase)) return null;
+    return { action: { type: 'buy', store: offer.store.id, item: short.item }, why: `buy_demand_${short.item}` };
+  }
+  // Not short for today, but if we're already standing at the right store (because the check
+  // above just walked us here, or by chance), grab a few more while we're at it.
+  const topUp = (demand.take ?? []).find((item) => {
+    if (count(state, item.item) >= demandStockBuffer) return false;
+    const offer = world.offerAnywhere(state, item.item);
+    return offer !== null && offer.store.locationId === state.location && offer.store.hours.includes(state.phase)
+      && state.stats.money >= offer.price + moneyReserve;
+  });
+  if (topUp) {
+    const offer = world.offerAnywhere(state, topUp.item)!;
+    return { action: { type: 'buy', store: offer.store.id, item: topUp.item }, why: `buy_demand_${topUp.item}` };
+  }
   if (!npcHere(state, partner)) {
     const place = whereIs(state, partner);
     return place === null ? null : goTo(state, place);
