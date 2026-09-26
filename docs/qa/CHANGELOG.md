@@ -437,3 +437,26 @@ reaching Sea's minSkill (85, the same as the top crag's cap) — both now share 
 22.8% and zodiac 31.0% (both were 0%), sea 0.2% summit / 7.6% start (was 0%/0%, target >0% and <10%).
 Full table in `docs/qa/balance.md`, "M4 bot logistics pass". `npx tsc --noEmit` and `npm test` (256
 passed, 1 todo) both clean.
+
+## M4 full Playwright run-through (qa), 2026-09-26
+
+Added `tests/e2e/m4-runthrough.spec.ts`: one scripted run played with real keyboard input where
+practical — the raven/granola intro, walking and E on hotspots, the Camp 4 goal board (set Column
+as the goal), hiring Lasse for real (walk up, E, "Climb today", not `dv.act`), real map travel to
+Washington Column, starting the South Face with a partner, climbing pitch 1, bailing, ending the
+run and reading the score breakdown, entering high-score initials, and the table. `__dv` is used
+only to set up gear/skill/karma and, at the very end, to fast-forward time (zero warmth, one
+`wait`) to reach the end screen without waiting out a whole wall. 6 screenshots to
+`docs/qa/screens/m4-run-*.png`; `m4-run-wall.png` and `m4-run-end.png` were read and look correct
+(topo, partner name, status-bar hints; score breakdown with dirtbag/karma/climbing/total).
+
+**Bug found (content, not fixed here):** the end screen's story line for hiring any partner shows
+literally as `story_partner_lasse` (see `docs/qa/screens/m4-run-end.png`) instead of readable text.
+`src/sim/score.ts` builds the story from `state.tally` keys (`partner_<npcId>`, set by
+`hirePartner` in `src/sim/partners.ts`) and `EndScene.ts:147` looks up `story_${id}` via `t()`;
+`src/data/strings.ts`/`yosemiteText.ts` define `story_bails` and `story_wall_attempt_<wallId>` but
+no `story_partner_<npcId>` for any of the five partners (Lasse, Dee, Big Walt, Skye, Nigel) — `t()`
+falls back to the raw key. Repro: hire any partner, end the run, read the score breakdown. Owner:
+content.
+
+`npm run e2e` (all 35 specs): 35 passed. `npx tsc --noEmit` clean.

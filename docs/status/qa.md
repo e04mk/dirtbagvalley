@@ -1,8 +1,19 @@
 # QA status (2026-09-26)
 
-**State:** M4 bot logistics pass + Lasse demand-buying fix done. tsc clean; `npm test` 256 passed, 1
-todo. Full detail in `docs/qa/balance.md` ("M4 bot logistics pass", "Lasse wallCovers re-run", "Lasse
-demand-buying fix") and `docs/qa/CHANGELOG.md`.
+**State:** M4 full Playwright run-through added (`tests/e2e/m4-runthrough.spec.ts`), plus the earlier
+bot logistics pass + Lasse demand-buying fix. tsc clean; `npm test` 256 passed, 1 todo; `npm run e2e`
+35/35 passed. Full detail in `docs/qa/balance.md` ("M4 bot logistics pass", "Lasse wallCovers re-run",
+"Lasse demand-buying fix") and `docs/qa/CHANGELOG.md` ("M4 full Playwright run-through",
+"M4 bot logistics pass").
+
+**Latest (M4 run-through):** one scripted e2e spec plays a whole run mostly with real keys: raven
+intro → goal board → hire Lasse for real (walk up, E, "Climb today") → real map travel to Washington
+Column → start the South Face → climb a pitch → bail → end screen/score → initials → high-score
+table. `__dv` only sets up gear/skill/karma and fast-forwards time at the very end. Found one real
+content bug while reading the score breakdown screenshot: hiring any partner shows a raw
+`story_partner_<npcId>` key instead of readable text — no `story_partner_*` string exists in
+`src/data/strings.ts`/`yosemiteText.ts` for any of the five partners. Reported to content in
+`docs/qa/CHANGELOG.md`, not fixed here (out of QA's file ownership).
 
 **Latest (Lasse demand-buying, on top of the logistics pass below):** `wallPlan.ts`'s wall-prep hiring
 (`bestPartnerFor`/`hirePartnerStep`) now scores candidates by the money their `wallCovers` would save
