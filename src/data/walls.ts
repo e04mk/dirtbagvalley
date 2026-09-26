@@ -6,14 +6,16 @@ import type { Pitch, Requirement, Wall } from './schema';
 
 // --- Shared requirement lines -------------------------------------------------------------
 
-const ropes: Requirement = { label: '2 ropes', item: 'rope', count: 2 };
+// 1994 practice: each partner brings their own rope, aiders and jumars, so the checklist only
+// needs one of each - yours. Your partner's half of the pair is theirs to worry about.
+const ropes: Requirement = { label: 'Rope (partner brings one)', item: 'rope', count: 1 };
 const basicRack: Requirement[] = [
   { label: 'Small rack', item: 'small_rack', count: 1, rack: true },
   { label: 'Cams', item: 'cams', count: 1, rack: true },
 ];
 const doubleRack: Requirement = { label: 'Doubled aid rack', item: 'double_rack', count: 1, rack: true };
-const aiders: Requirement = { label: 'Aiders', item: 'aiders', count: 2 };
-const ascenders: Requirement = { label: 'Ascenders', item: 'ascenders', count: 2 };
+const aiders: Requirement = { label: 'Your aiders', item: 'aiders', count: 1 };
+const ascenders: Requirement = { label: 'Your ascenders', item: 'ascenders', count: 1 };
 const haulBagOrPack: Requirement = {
   label: 'Haul bag or backpack',
   anyOf: [
@@ -186,7 +188,7 @@ export const walls: Wall[] = [
       ropes, ...basicRack, aiders, ascenders, haulBagOrPack, partnerNeed,
       { label: 'Sleeping bag', item: 'sleeping_bag', count: 1 },
       { label: 'Headlamp', item: 'headlamp', count: 1 },
-      { label: 'Extra water for the approach', item: 'water_jug', count: 2 },
+      { label: 'Water: approach + 2 days', item: 'water_jug', count: 6 },
       { label: 'Energy for day one', item: 'granola_bar', count: 2 },
       ...supplies(2),
     ],
@@ -232,7 +234,7 @@ export const walls: Wall[] = [
     name: 'El Capitan: Sea of Dreams',
     grade: 'A4',
     days: 7,
-    minSkill: 92,
+    minSkill: 85, // the crag cap itself (Astroman) - only a player who maxes the hardest crag gets here
     multiplier: 6,
     startLocation: 'el_cap_meadow',
     approachPhases: 0,

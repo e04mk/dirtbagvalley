@@ -120,13 +120,16 @@ export const defaultTuning = {
   pitchChanceMin: 0.05,
   pitchChanceMax: 0.97,
   pitchFailLosePhaseChance: 0.5, // a failed pitch loses a phase; otherwise you drop a piece of gear
-  cruxSkillGain: 3,           // skill for a clean crux (quality 1); scaled down by quality
-  cruxFallFood: 1,            // wall_food lost when you fall at a crux (the haul bag swings)
-  bigFallClinicChance: 0.3,   // a big fall (too little gear placed) ends in the clinic, or forces a bail
+  cruxSkillGain: 5,           // skill for a clean crux (quality 1); scaled down by quality
+  cruxFallFood: 1,            // wall_food lost when you fall at a crux (the haul bag swings)...
+  cruxFallFoodChance: 0.25,   // ...but only this often, or a few falls starve a whole party
+  bigFallClinicChance: 0.2,   // a big fall (too little gear placed) ends in the clinic...
+  bigFallBailChance: 0.5,     // ...or shakes you off the wall; otherwise you lose a phase and go on
   bivyLedgeWarmth: 6,         // a real bivy ledge takes this off the night's cold...
   portaledgeWarmth: 12,       // ...a portaledge more
   stormFlyFactor: 0.5,        // a storm fly halves the storm's extra cold
-  bivyMissingFoodHunger: 25,  // per missing wall_food at a bivy
+  bivyFoodHunger: 50,         // your day's wall_food at a bivy takes this off (a wall day costs ~32)
+  bivyMissingFoodHunger: 15,  // per missing wall_food at a bivy
   bivyMissingWaterWarmth: 10, // per missing water_jug at a bivy
 
   // --- Score (TASK.md 3.12) ---

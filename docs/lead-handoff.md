@@ -5,27 +5,18 @@ lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in th
 
 ## Where we are (26 September 2026, morning)
 - **M0–M2 done and approved.** M3 (walls) is built; M4 (polish) is well under way.
-- **Last commit:** 2486b2f (M3 walls, M4 audio, the human's night backlog). Uncommitted since then, all green
-  (tsc clean, npm test 255): clinic_cold/hunger/fall flags + matching end tips, Camp 4 slackline (art too),
-  Degnan's coffee refill with a found `old_cup`, night bouldering at Columbia Boulder.
-- **Built in M3/M4:** wall data and rules (start a wall in the morning or afternoon), goal board, topo and crux
-  scenes, drawn topos; audio (Piper voices incl. conversation openers, 20 SFX, 4 tunes, positional playback,
-  live animal calls and ambience, N = mute); camp gear list via "Go through gear"; NPCs walk in/out; backpack
-  and rope drawn on the climber when owned; raven fly-off; optional snack packing (packed food is raid-safe);
-  random loot (`src/data/loot.ts`, ~33c/day) and the Mountain Shop buys booty; end screen shows the end
-  cause + one tip (`src/data/endTips.ts`); more chatter and conversations.
+- **Last commit:** 244ca95 (all green: tsc, npm test 255, e2e 34). Includes M3, audio, the human's night
+  backlog, clinic_* end flags + tips, slackline, coffee refill, night bouldering, bot wall fixes.
+- **Wall balance (qa run 5, bot fixed):** Column 5.4% summit (day 53–60), Nose 0% (hunger on the wall),
+  Half Dome/Zodiac start but 0% summit, Sea never (minSkill 92 > crag cap 85). Cheapo bag day 11.
 
 ## Open, in order
-1. **qa-walls is running "run 3"** (all 5 walls, strongest strategy each, 1000 runs). Run 2 (under a since
-   reverted food rule) had Column summits 1.6%, the Nose 0%, Half Dome/Zodiac/Sea never started. Expect a
-   balance job for systems (tuning.ts wall numbers) and/or content (partners' wallCovers, gear prices) against
-   TASK.md 9: Column in 12–18 days, Nose 22–28, Sea < 10%, every wall reachable. Set targets up front, max
-   2–3 tuning rounds, accept close.
-2. Then commit (the human approved committing green states during this push).
-3. Show the human the M3/M4 screenshots (docs/qa/screens/m3-*, m4-*) and ask them to listen to the voices.
-4. Smaller: tests/e2e/m3-walls.spec.ts should reach a wall base by real travel (not a __dv teleport); m1-slice's
-   bear-chase step was flaky once; engine's intro raven and coyote chase screenshots; M4 intro sequence and the
-   full Playwright run-through (TASK.md 8).
+1. **systems-wallbalance is running** one balance pass (targets in its brief: Column bot summit ≥25% by
+   ~day 25, Nose ≥10%, Half Dome/Zodiac >0, Sea >0 and <10%, early game unchanged; max 3 rounds; data
+   edits go through content-tips). Then commit.
+2. Show the human the M3/M4 screenshots (docs/qa/screens/m3-*, m4-*) and ask them to listen to the voices.
+3. Smaller: tests/e2e/m3-walls.spec.ts should reach a wall base by real travel; M4 intro sequence and the
+   full Playwright run-through (TASK.md 8); `gearBeforeBag` in the bot is dead code.
 
 ## Decisions to remember
 - **Balance priority** (TASK.md 9): (1) the human's feel (warmth, food and money not easy); (2) an active karma

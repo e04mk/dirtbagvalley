@@ -84,8 +84,8 @@ describe('crux_result', () => {
     expect(state.stats.skill).toBe(50 + defaultTuning.cruxSkillGain);
   });
 
-  it('a fall with gear in costs a phase and a wall food', () => {
-    const before = play(onWall(), [climb, climb]).state;
+  it('a fall with gear in costs a phase, and sometimes a wall food', () => {
+    const before = play(onWall({ ...sends, cruxFallFoodChance: 1 }), [climb, climb]).state;
     const { state } = apply(before, { type: 'crux_result', success: false, quality: 0, placements: 4 });
     expect(state.wall?.pitch).toBe(1);
     expect(state.wall?.pendingCrux).toBeNull();
@@ -93,16 +93,19 @@ describe('crux_result', () => {
     expect(state.phase).toBe('afternoon');
   });
 
-  it('a big fall sends you to the clinic or forces a bail', () => {
+  it('a big fall sends you to the clinic, forces a bail or costs a phase', () => {
     const fall: Action = { type: 'crux_result', success: false, quality: 0, placements: 0 };
     const clinic = play(onWall({ ...sends, bigFallClinicChance: 1 }), [climb, climb, fall]);
     expect(clinic.events).toContainEqual({ type: 'crux_over', success: false, bigFall: true });
     expect(clinic.state.over).toBe('clinic');
     expect(clinic.state.flags.clinic_fall).toBe(true);
-    const bailed = play(onWall({ ...sends, bigFallClinicChance: 0 }), [climb, climb, fall]);
+    const bailed = play(onWall({ ...sends, bigFallClinicChance: 0, bigFallBailChance: 1 }), [climb, climb, fall]);
     expect(bailed.state.over).toBeNull();
     expect(bailed.state.wall).toBeNull();
     expect(bailed.events).toContainEqual({ type: 'bailed', wall: 'test_wall', pitch: 1 });
+    const shaken = play(onWall({ ...sends, bigFallClinicChance: 0, bigFallBailChance: 0 }), [climb, climb, fall]);
+    expect(shaken.state.wall?.pitch).toBe(1);
+    expect(shaken.state.phase).toBe('afternoon');
   });
 
   it('is refused without a pending crux', () => {
@@ -127,6 +130,14 @@ describe('bivy', () => {
     expect(state.items.wall_food).toBe(2);
     expect(state.wall?.wallDay).toBe(2);
     expect(state.phase).toBe('morning');
+  });
+
+  it('feeds you: your wall_food takes hunger off', () => {
+    const before = eveningOnLedge();
+    before.stats.hunger = 60;
+    const { state } = apply(before, { type: 'bivy' });
+    const hungerTicks = 2 * defaultTuning.hungerPerPhase;
+    expect(state.stats.hunger).toBe(60 - defaultTuning.bivyFoodHunger + hungerTicks);
   });
 
   it('hurts when supplies are missing', () => {

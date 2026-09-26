@@ -774,3 +774,36 @@ half_dome starts at all now.
 
 Not tuned here. All three are named from this run's evidence, not a guess; happy to dig further into any of
 them, or into why nose's clinic_hunger so rarely follows a short bivy specifically, on request.
+
+## M3 balance pass (systems), 2026-09-26
+
+Three rounds of 500 runs × 5 walls, `--strategy payer`. Early game unchanged: cheapo bag median day 11,
+first-15-days gross $6.12, hunger collapses 0.6% (were 2.6%).
+
+Changes. Sim (`tuning.ts`, `bivy.ts`, `wallPitch.ts`): **bug fix: eating wall_food at a bivy never
+lowered hunger**, so every multi-day wall starved (new `bivyFoodHunger` 50); `bivyMissingFoodHunger`
+25→15; a crux fall loses a wall_food only 25% of the time (`cruxFallFoodChance`); `bigFallClinicChance`
+0.3→0.2, and a survived big fall bails only half the time (`bigFallBailChance` 0.5, otherwise it costs a
+phase); `cruxSkillGain` 3→5. Data (content): each partner brings their own rope, aiders and ascenders
+(the three lines 2→1), Big Walt `bringsRack`, Half Dome water line = approach + 2 days (6; before, 4
+jugs passed and the first bivy ran dry), Sea minSkill 92→85.
+
+| wall | summit before → after | summit day (median) | checklist ready (median day) | attempts ending in summit |
+|---|---|---|---|---|
+| column | 5.4% → **10.2%** | 58 → 42 | 56 → 25 | 60% → 46% |
+| half_dome | 0% → **3.8%** | – → 33 | 56 → 32 | 0% → 76% |
+| nose | 0% → **4.6%** | – → 41 | 50 → 35 | 0% → 38% (clinic_hunger 72% → 8%) |
+| zodiac | 0% → **6.2%** | – → 45 | 51 → 37 | 0% → 34% |
+| sea | 0% → 0% | – | never → never | – |
+
+Still off target, and why:
+- **Column/Nose start rate is a bot logistics issue, not a rule.** Column's checklist is ready in 99.8% of
+  runs (median day 25) but only 18.6% ever start. A trace shows the bot hires the partner, then spends the
+  day on errands and travel (unstash at night, a harness loan, a manure-pile trip), reaches the trailhead
+  in the evening, sleeps, and the partner is cleared at dawn; start happens on ~1 in 8 ready days. Needs
+  qa: in `prepStep`, once the checklist is complete, hire in the morning and go straight to the start.
+- **Sea**: bot skill stops at 83 (it stops cragging at cap − 2 and wall training comes late); only ~10% of
+  runs reach 85, near the season end, so the checklist never comes together. Either the bot's cap margin
+  or Sea minSkill 83 would open it.
+- Big falls are now the main non-summit end (column 34%, zodiac 46%); that is the bot's crux model
+  (placements vs. skill margin), left alone.

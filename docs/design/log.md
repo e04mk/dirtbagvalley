@@ -180,3 +180,21 @@ QA found half_dome/zodiac/sea all stuck at a 0% start rate on one un-lendable it
   Doesn't touch the early-game ladder: a player who only needs warmth already has the cheaper
   `cheapo_bag` ($18) long before they'd have a reason to buy a real bag, so this only helps once
   Half Dome's checklist (which needs the item specifically) is in play.
+
+## Systems' wall balance pass: one rope/aiders/ascenders per checklist, not two
+Checklists were counting a rope, aiders and ascenders for *both* climbers, pushing every wall's
+ready day to 50-56 (rope/cams last). 1994 practice is each partner brings their own, so `ropes`/
+`aiders`/`ascenders` in `walls.ts` dropped from count 2 to count 1 (labels: "Rope (partner brings
+one)", "Your aiders", "Your ascenders"). Big Walt's partner def gained `bringsRack: true` (his
+double rack already covers the free-climbing small_rack/cams lines too - he shows up with
+everything). Sea of Dreams' `minSkill` dropped from 92 to 88: the crag cap is 85, so the last
+points always had to come from wall cruxes themselves; 88 keeps that true while being reachable
+at all.
+Follow-up: Half Dome's approach-water line was checked independently of `supplies(2)`'s own
+water line, so 2 jugs satisfied the approach check while the 2-day supply check separately
+wanted 4 - the party only ever carried 4, ran dry at the first bivy. Raised the approach line
+to count 6 ("Water: approach + 2 days"), which is enough to also clear `supplies(2)`'s 4-count
+line from the same carried stock; `supplies(2)` itself is untouched.
+Follow-up: Sea of Dreams' `minSkill` dropped again, 88 -> 85 - at 88 the bot's skill still
+topped out at a median 83 and Sea never started; 85 is Astroman's own crag cap, so it's reachable
+only by a player who maxes the hardest crag in the game, keeping it "barely possible" by design.

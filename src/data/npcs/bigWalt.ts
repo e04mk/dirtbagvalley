@@ -29,6 +29,7 @@ export const bigWalt: Npc = {
     demand: { hunger: 10 },
     demandText: 'You haul today. Every pitch.',
     quirk: 'Owns every piece of aid gear. Makes you haul the pig.',
+    bringsRack: true,
     tier: 'top',
     wallBonus: 0.06,
     wallCovers: [

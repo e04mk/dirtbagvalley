@@ -45,6 +45,8 @@ export function bivy(draft: GameState, events: SimEvent[]): void {
   const tuning = tune(draft);
   const food = eatSupply(draft, wallFoodItem, events);
   const water = eatSupply(draft, waterItem, events);
+  // You eat your share first; a short bag leaves the partner hungry, and they eat into yours.
+  if (food.ate > 0) changeStat(draft, 'hunger', -tuning.bivyFoodHunger, events);
   changeStat(draft, 'hunger', food.missing * tuning.bivyMissingFoodHunger, events);
   changeStat(draft, 'warmth', -water.missing * tuning.bivyMissingWaterWarmth, events);
 

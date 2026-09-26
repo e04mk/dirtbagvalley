@@ -100,7 +100,7 @@ export function cruxResult(draft: GameState, success: boolean, quality: number, 
   const bigFall = placements < crux.moves / crux.gearSpacing / 2;
   events.push({ type: 'crux_over', success: false, bigFall });
   addTally(draft, 'crux_falls', 1);
-  takeItem(draft, wallFoodItem, tuning.cruxFallFood, events);
+  if (chance(draft, tuning.cruxFallFoodChance)) takeItem(draft, wallFoodItem, tuning.cruxFallFood, events);
   if (bigFall) {
     addTally(draft, 'big_falls', 1);
     if (chance(draft, tuning.bigFallClinicChance)) {
@@ -108,8 +108,11 @@ export function cruxResult(draft: GameState, success: boolean, quality: number, 
       endRun(draft, 'clinic', events);
       return;
     }
-    bail(draft, events);
-    return;
+    // Some big falls end the attempt; the rest just cost you the time to pull yourself together.
+    if (chance(draft, tuning.bigFallBailChance)) {
+      bail(draft, events);
+      return;
+    }
   }
   spendWallTime(draft, 1, events);
 }
