@@ -460,3 +460,23 @@ falls back to the raw key. Repro: hire any partner, end the run, read the score 
 content.
 
 `npm run e2e` (all 35 specs): 35 passed. `npx tsc --noEmit` clean.
+
+## Coffee refill balance check + full DoD pass (qa), 2026-09-26
+
+Checked the `old_cup` free-coffee-refill mechanic against the balance bot (see `docs/qa/balance.md`
+for numbers): it's mechanically inert for the payer/karma profile (the paid option costs/gives exactly
+what a plain coffee already does, and the bot never fishes the cup out of the dumpster since that pickup
+isn't `today_`-flag-gated so `freeDeeds` never sees it) and mildly negative, not positive, for a
+`steals: true` dirtbag profile that is forced via `--give old_cup` (extra heat from the free version
+slightly hastens eviction; warmth numbers are flat). No tuning change suggested.
+
+Full Definition of Done pass (TASK.md 10): `npm run build` succeeds (`tsc --noEmit && vite build`,
+1.4 MB bundle, no errors). `npm run e2e` on `DV_PORT=5195` (own port, `pkill -f "[v]ite --port 5195"`
+after): all 35 specs pass. Also served `dist/` with `npx vite preview --port 5196` and drove it with a
+throwaway Playwright Chromium script (since `window.__dv` is dev-only per `src/main.ts` — correctly
+absent from the production build): intro→gameplay confirmed by screenshot diffs (intro dialogue clears
+on E, walking changes the frame) with zero console/page errors. Playwright's Firefox browser binary is
+not installed on this machine (`~/.cache/ms-playwright/firefox-1543/firefox/firefox` missing) — did not
+install it per instructions; Chromium-only dist check stands in for it.
+
+`npx tsc --noEmit` and `npm test` clean (see `docs/status/qa.md` for the current pass count).

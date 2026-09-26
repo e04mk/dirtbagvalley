@@ -38,10 +38,25 @@ export function oscillator(wave: Wave, freqAt: number | ((t: number) => number),
   return out;
 }
 
-export function noise(durationSec: number): Float32Array {
+/** A tiny deterministic PRNG (mulberry32), so noise() never uses Math.random(): every SFX must
+ * come out byte-identical on every `npm run art` run, whatever order the recipes build in. */
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** White noise from a fixed seed (default 1), so the same call always renders the same samples. */
+export function noise(durationSec: number, seed = 1): Float32Array {
   const n = samplesFor(durationSec);
   const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = Math.random() * 2 - 1;
+  const random = mulberry32(seed);
+  for (let i = 0; i < n; i++) out[i] = random() * 2 - 1;
   return out;
 }
 

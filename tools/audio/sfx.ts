@@ -26,9 +26,11 @@ function tone(wave: Wave, freq: number | ((t: number) => number), attack: number
   return gain(applyEnvelope(oscillator(wave, freq, dur), attack, decay), level);
 }
 
-function noiseBurst(bandLow: number, bandHigh: number, attack: number, decay: number, level: number): Float32Array {
+// `seed` gives each call site its own noise, so two bursts with the same duration don't come
+// out as the exact same buzz once filtered (noise() defaults to seed 1 otherwise).
+function noiseBurst(bandLow: number, bandHigh: number, attack: number, decay: number, level: number, seed = 1): Float32Array {
   const dur = attack + decay;
-  return gain(applyEnvelope(bandpass(noise(dur), bandLow, bandHigh), attack, decay), level);
+  return gain(applyEnvelope(bandpass(noise(dur, seed), bandLow, bandHigh), attack, decay), level);
 }
 
 /** Plays a short run of notes back to back (menu blips, arpeggios). Each note is [freq, seconds]. */
@@ -40,10 +42,10 @@ type Recipe = { build: () => Float32Array; loop?: boolean };
 
 const recipes: Record<string, Recipe> = {
   // Footsteps: a short, low noise thump, close to the demo's sfxLand but quieter and tighter.
-  footstep: { build: () => noiseBurst(80, 500, 0.002, 0.05, 0.5) },
+  footstep: { build: () => noiseBurst(80, 500, 0.002, 0.05, 0.5, 1) },
 
   // Landing from a jump: a duller, heavier thump than a footstep (ported from the style demo's sfxLand).
-  land: { build: () => gain(applyEnvelope(lowpass(noise(0.16), 220), 0.003, 0.12), 0.55) },
+  land: { build: () => gain(applyEnvelope(lowpass(noise(0.16, 2), 220), 0.003, 0.12), 0.55) },
 
   // Jump: a rising square chirp (ported from the style demo's sfxJump(up=true)).
   jump: { build: () => tone('square', sweepExp(300, 700, 0.25), 0.01, 0.25, 0.45) },
@@ -58,12 +60,12 @@ const recipes: Record<string, Recipe> = {
   buy: {
     build: () => mix(
       arpeggio('square', [[900, 0.05], [1500, 0.09]], 0.002, 0.04, 0.35),
-      place(noiseBurst(2500, 6000, 0.001, 0.04, 0.25), 0.08, 0.16),
+      place(noiseBurst(2500, 6000, 0.001, 0.04, 0.25, 3), 0.08, 0.16),
     ),
   },
 
   // Eating: a soft, low chomp.
-  eat: { build: () => noiseBurst(150, 900, 0.004, 0.09, 0.4) },
+  eat: { build: () => noiseBurst(150, 900, 0.004, 0.09, 0.4, 4) },
 
   // Can clink: two detuned high tones ringing out, for a metallic, inharmonic sound.
   can_clink: {
@@ -74,18 +76,18 @@ const recipes: Record<string, Recipe> = {
   },
 
   // Chalking up: a soft puff of noise.
-  chalk: { build: () => noiseBurst(300, 1200, 0.005, 0.07, 0.25) },
+  chalk: { build: () => noiseBurst(300, 1200, 0.005, 0.07, 0.25, 5) },
 
   // Falling: a falling noise sweep (the scramble) into a dull thud (the catch/land).
   fall: {
     build: () => mix(
-      gain(applyEnvelope(lowpass(noise(0.45), 1200), 0.01, 0.42), 0.35),
-      place(noiseBurst(60, 300, 0.002, 0.1, 0.55), 0.4, 0.55),
+      gain(applyEnvelope(lowpass(noise(0.45, 6), 1200), 0.01, 0.42), 0.35),
+      place(noiseBurst(60, 300, 0.002, 0.1, 0.55, 7), 0.4, 0.55),
     ),
   },
 
   // Bivy: settling in for the night on the wall — a soft rustle.
-  bivy: { build: () => noiseBurst(400, 2200, 0.01, 0.22, 0.22) },
+  bivy: { build: () => noiseBurst(400, 2200, 0.01, 0.22, 0.22, 8) },
 
   // Chase starting: three quick rising notes, an alarm.
   chase_start: { build: () => arpeggio('square', [[440, 0.09], [554, 0.09], [660, 0.14]], 0.003, 0.05, 0.4) },
@@ -105,10 +107,10 @@ const recipes: Record<string, Recipe> = {
   bail: { build: () => tone('triangle', sweepLinear(392, 262, 0.6), 0.01, 0.55, 0.35) },
 
   // Rain: a filtered noise texture, crossfaded so it can loop.
-  rain: { loop: true, build: () => loopable(gain(bandpass(noise(2.0), 900, 4500), 0.18), 0.08) },
+  rain: { loop: true, build: () => loopable(gain(bandpass(noise(2.0, 9), 900, 4500), 0.18), 0.08) },
 
   // Pack open: a quick zip-like noise sweep.
-  pack_open: { build: () => gain(applyEnvelope(bandpass(noise(0.2), 1200, 5000), 0.01, 0.18), 0.3) },
+  pack_open: { build: () => gain(applyEnvelope(bandpass(noise(0.2, 10), 1200, 5000), 0.01, 0.18), 0.3) },
 
   // Error: two short low buzzes.
   error: { build: () => arpeggio('square', [[180, 0.09], [140, 0.13]], 0.002, 0.04, 0.4) },

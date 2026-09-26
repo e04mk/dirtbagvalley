@@ -897,3 +897,31 @@ summit both improved). Nose is unaffected as expected (Lasse doesn't cover its `
 start / 35.8% summit vs. 71.8%/38.2% before, within run-to-run noise.
 
 `npx tsc --noEmit` and `npm test` (256 passed, 1 todo) clean.
+
+## Coffee refill (`old_cup`) warmth check (qa), 2026-09-26
+
+The lead asked whether the `old_cup` free-coffee-refill (`src/data/locations/yosemiteVillage.ts`
+`degnans_door`) makes warmth too easy for the balance-target karma/payer profile. Short answer: it
+can't, for either side of the double morality, under current bot logic:
+
+- **Karma/payer side.** The "pay for a refill" option (95c, karma) gives exactly one `coffee` (warmth
+  8), for the same price as just ordering a coffee at the counter (already in `stores.ts` at 95c) — no
+  extra warmth or cost advantage over a plain purchase, so it can't move the payer's numbers. Confirmed
+  empirically: `payer`, 500 runs, seed 1, `--wall washington_column`, with vs. without `--give old_cup`
+  produced **byte-identical** output (`diff` clean past the header line) — bag day mean 11.5, 0 clinic
+  runs either way, because a payer never touches `hasItem: 'old_cup'` gates at all (never fishes the
+  cup out of the dumpster; the bot's `freeDeeds` heuristic only auto-takes deeds gated by a `today_`
+  flag, and "fish a dented cup" is gated by `found_old_cup`, so it's invisible to the bot regardless).
+- **Dirtbag/thief side.** The *free* refill (dirtbag+2, heat+2) does get picked up by `freeDeeds` once
+  `hasItem: 'old_cup'` holds, but only a `steals: true` style takes it (the free version carries a heat
+  cost, filtered out for every other style same as the bean-pocketing deed). `thief`, 500 runs, seed 1,
+  with `--give old_cup`: `free_degnans_door` fires 4.3×/run, but `thief` is evicted in 100% of runs
+  either way (squatting heat outruns everything else) — mean eviction day actually drops slightly, 8.6
+  (no cup) → 7.8 (with cup), and mean warmth is flat (day 5: 54 vs 55, day 7: 62 vs 64). The extra heat
+  from each free refill hastens eviction a little; it does not make survival easier.
+
+No tuning change suggested — the mechanic is inert for the payer/karma path the balance targets care
+about, and mildly negative (not positive) for the dirtbag path that can actually reach it. Flagging for
+content/systems only as an FYI, not a bug: the "pay for a refill" karma option currently has no reason
+to exist mechanically (same cost/effect as a plain coffee) — it's flavor text (the counter staff
+recognizing the cup) rather than a balance lever, which may be intended.

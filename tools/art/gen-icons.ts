@@ -40,6 +40,20 @@ const ICONS: Record<string, Icon> = {
     shapes: (l) => { l.poly([[4, 4], [12, 4], [11, 14], [5, 14]], '#FFFFFF'); l.rect(3, 2, 10, 2, '#FFFFFF'); },
     details: (l) => { l.rect(5, 7, 6, 3, '#996633'); l.px(7, 0, '#BBBBBB'); l.px(9, 1, '#BBBBBB'); },
   },
+  // Degnan's coffee-refill cup: a battered grey tin mug with a handle, so it reads differently
+  // from the white paper coffee cup above at a glance.
+  old_cup: {
+    shapes: (l) => {
+      l.poly([[3, 4], [11, 4], [10, 13], [4, 13]], '#CCCCCC'); // tapered tin body
+      l.ellipse(13, 8, 3, 4, '#CCCCCC'); // handle loop
+      l.ellipse(13, 8, 1, 2, '#000011'); // punches the handle's hole
+    },
+    details: (l) => {
+      l.rect(3, 4, 8, 1, '#EEEEEE'); // rim highlight
+      l.px(6, 9, '#888888'); l.px(7, 9, '#888888'); l.px(6, 10, '#999999'); // the dent
+      l.px(5, 12, '#999999'); // scuff at the base
+    },
+  },
   empty_can: {
     shapes: (l) => { l.rect(5, 3, 6, 11, '#CCCCCC'); },
     details: (l) => { l.rect(5, 6, 6, 5, '#CC0000'); l.rect(6, 7, 3, 1, '#FFFFFF'); l.rect(5, 3, 6, 1, '#EEEEEE'); l.px(8, 12, '#888888'); },

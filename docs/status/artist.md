@@ -2,7 +2,7 @@
 
 **State:** `npm run art` builds all graphics (`public/assets/gfx/`), SFX (`public/assets/sfx/`) and
 voice lines (`public/assets/voice/`) from `art/` and `tools/art/`+`tools/audio/`. tsc/`npm test`
-clean (one pre-existing unrelated tsc error in `tools/sim/wallPlan.ts`, not mine).
+clean.
 
 **Graphics pipeline** (`tools/art/build.ts`): palette → backgrounds (`art/bg/*.ts`, day+night) →
 signs → font → sprites (`art/sprites/*.px`) → strip → chase → map → end screens → fx → wall topos
@@ -75,3 +75,19 @@ signs → font → sprites (`art/sprites/*.px`) → strip → chase → map → 
   — an unmapped colour stayed full-bright at night and looked like a glow). Only `bg_camp4_0`
   (day+night) changed (md5-checked). Checked day+night crops directly; not wired to a dedicated e2e
   screenshot spec.
+
+**`icon_old_cup` (latest task)**
+- Added `art/sprites/icon_old_cup.px` (16×16 grey tin mug with a handle, a dent and a base scuff)
+  and an `old_cup` entry in `tools/art/gen-icons.ts`'s `ICONS` table. Since rerunning
+  `gen-icons.ts` overwrites every hand-edited `.px` file, I generated only this one icon with a
+  throwaway script (same `Layer`/`formatPx`/`palette` calls as the helper, deleted after use)
+  instead of running the whole helper.
+- The handle is hand-drawn pixel-by-pixel in a `details`-style pass (own fill + own black
+  outline) rather than run through the auto-outliner with the body: overlapping the ring's
+  auto-punched hole with the body's outline produced broken, illegible edges. Hand-drawing it
+  keeps a clean open hole and reads clearly next to `icon_coffee` (white cup, no handle) and
+  `icon_empty_can` (grey can, red label, no handle) — checked by cropping and zooming a pack
+  screenshot with the item in slot, then deleted the screenshot (one-off check, not a committed
+  e2e spec).
+- `npm run art` regenerated `public/assets/gfx/icon_old_cup.png` + `manifest.json`; `npm test` and
+  `tsc --noEmit` clean.

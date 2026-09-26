@@ -130,6 +130,15 @@ describe.skipIf(data.items.length === 0)('items', () => {
     ]);
     expect(problems).toEqual([]);
   });
+
+  // The artist draws icon_<id>.png for every item (npm run art writes it to public/assets/gfx);
+  // a data change that adds an item before its art lands should fail here, not show up as a
+  // blank slot in the pack in a screenshot.
+  it('has an icon PNG generated for every item', () => {
+    const gfxDir = join(import.meta.dirname, '..', 'public', 'assets', 'gfx');
+    const missing = data.items.filter((item) => !existsSync(join(gfxDir, `${item.icon}.png`))).map((item) => item.id);
+    expect(missing, `missing public/assets/gfx/icon_<id>.png for: ${missing.join(', ')}`).toEqual([]);
+  });
 });
 
 describe.skipIf(data.npcs.length === 0)('npcs', () => {

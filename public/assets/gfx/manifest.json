@@ -932,6 +932,12 @@
   "h": 16
  },
  {
+  "id": "icon_old_cup",
+  "file": "icon_old_cup.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_pizza_hot",
   "file": "icon_pizza_hot.png",
   "w": 16,
