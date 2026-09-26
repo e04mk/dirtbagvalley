@@ -27,9 +27,11 @@ lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in th
    the payer bot), cheaper used cams/rack, or faster early skill/money; (e) GitHub Pages: the build already
    works on Pages (base "./", ~12 MB, localStorage). Offered to write .github/workflows/deploy.yml; no git
    remote exists yet, the human creates the repo and pushes.
-2. Coffee refill (old_cup) is a free daily warm drink: check the warmth balance with the bot.
-3. Small: engine open items in docs/status/engine.md (threat backgrounds for ranger/coyote are content).
-4. Then TASK.md 10 "definition of done": npm run build, check dist in Chrome and Firefox, all e2e green.
+2. **Voices:** the human finds intonation and accents poor. Handed to Gemini (can listen) via
+   docs/voice-brief.md; its work-in-progress is in scratch/ (not ours, don't commit or delete).
+3. Definition of done: build OK, e2e 35/35, dist runs in Chromium with no console errors (857815f).
+   Firefox not checked (Playwright Firefox not installed); ask the human to try the build in Firefox.
+Done 26 Sep late: coffee refill is balance-neutral; old_cup icon + icon-exists test; SFX noise seeded.
 
 ## Decisions to remember
 - **Balance priority** (TASK.md 9): (1) the human's feel (warmth, food and money not easy); (2) an active karma
