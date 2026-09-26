@@ -15,11 +15,10 @@ import { canBivyHere } from '../../src/sim/wallRules';
 import { defaultTuning } from '../../src/sim/tuning';
 import type { Choice } from './planner';
 import * as world from './world';
-import { lenderFor, meetingFor, npcHere, partnerAvailable, whereIs } from './climbPlan';
+import { lenderFor, marginFor, meetingFor, npcHere, partnerAvailable, whereIs } from './climbPlan';
 
 type Mover = (state: GameState, locationId: string) => Choice;
 
-const capMargin = 2;      // how close to a crag's cap counts as "no longer teaching" (climbPlan.ts)
 const moneyReserve = 100; // cents kept back so wall shopping never spends the last dime
 const supplyItemIds = ['wall_food', 'water_jug'];
 // The bear box (src/sim/camp.ts's stash/unstash) only holds food-kind items, so only wall_food
@@ -199,7 +198,18 @@ function prepStep(state: GameState, wall: Wall, goTo: Mover): Choice | null {
   }
   const reason = whyCantStartWall(state, wall);
   if (reason === null) return { action: { type: 'start_wall', wall: wall.id }, why: `start_${wall.id}` };
-  if (reason === 'not_here') return goTo(state, wall.startLocation);
+  if (reason === 'not_here') {
+    // Dawn clears partnerToday every calendar morning (wallRules.ts), so a hired partner is only
+    // good for the rest of THIS day. Travel costs exactly one phase, and starting only works in
+    // morning or afternoon — so the trip has to leave in the morning to land in the afternoon
+    // with time to start. Leaving any later (afternoon travel lands in the evening; leaving from
+    // evening or night crosses into tomorrow, which is exactly the dawn reset this is dodging)
+    // just strands the bot at the wall with no partner and no way back to fetch one today. Better
+    // to hold off and let the ordinary day (below in planner.ts) carry on — it heads back to camp
+    // for the night on its own — and try the whole hire-travel-start dash again fresh tomorrow.
+    if (state.phase !== 'morning') return null;
+    return goTo(state, wall.startLocation);
+  }
   if (reason === 'not_morning') {
     if (state.phase === 'evening' || state.phase === 'night') return { action: { type: 'sleep' }, why: 'sleep_before_wall' };
     return { action: { type: 'wait' }, why: 'wait_for_wall_morning' };
@@ -214,9 +224,13 @@ function attemptsLeft(state: GameState): number {
   return maxAttempts - state.climb.attemptsUsed;
 }
 
-function craggedOut(state: GameState): boolean {
+// Mirrors climbPlan.ts's own margin exactly (marginFor there relaxes it to 0 for a Sea-sized
+// goal): craggedOut has to agree with targetCrag on when the ground crag ladder is actually
+// exhausted, or this hack kicks in two skill points early and hijacks the bot into "training"
+// on some other wall while ordinary crag climbing could still have taught it more.
+function craggedOut(state: GameState, targetWallId: string): boolean {
   const maxCragCap = Math.max(...crags.map((crag) => crag.skillCap));
-  return state.stats.skill >= maxCragCap - capMargin;
+  return state.stats.skill >= maxCragCap - marginFor(targetWallId);
 }
 
 // The wall worth working on right now: the goal itself once skill covers it, otherwise (only
@@ -226,7 +240,7 @@ export function pickGoalWall(state: GameState, targetWallId: string): Wall | nul
   const target = walls.find((wall) => wall.id === targetWallId) ?? null;
   if (target === null) return null;
   if (state.stats.skill >= target.minSkill) return target;
-  if (!craggedOut(state)) return null;
+  if (!craggedOut(state, targetWallId)) return null;
   if (attemptsLeft(state) < 2) return null;
   const trainable = [...walls]
     .filter((wall) => wall.id !== target.id && state.stats.skill >= wall.minSkill)

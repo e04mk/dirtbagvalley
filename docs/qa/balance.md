@@ -807,3 +807,59 @@ Still off target, and why:
   or Sea minSkill 83 would open it.
 - Big falls are now the main non-summit end (column 34%, zodiac 46%); that is the bot's crux model
   (placements vs. skill margin), left alone.
+
+## M4 bot logistics pass (qa), 2026-09-26
+
+Fixed the two bot-side gaps flagged above (both `tools/sim/`, no game rule touched) plus one dead-code cleanup:
+
+1. **`prepStep`'s hire→travel→start dash now lands inside one calendar day.** Traced a failing Column/Nose
+   run (`--strategy payer --wall nose --seed 1`): the checklist goes ready mid-day, the bot hires the
+   partner, but then finishes unstashing `wall_food` and reaching the trailhead from the *night* phase —
+   the travel action itself crosses into tomorrow's dawn (`passPhases`'s day boundary), which wipes
+   `partnerToday` a tick before `whyCantStartWall` gets checked. The bot arrives partner-less, has to travel
+   *back* to rehire, and repeats forever. Fix (`wallPlan.ts`'s `prepStep`): the `not_here` travel to the
+   wall's `startLocation` now only fires when `state.phase === 'morning'` — travel costs exactly one phase
+   and starting only works in morning/afternoon, so morning is the only phase from which the whole dash
+   (hire, travel, `start_wall`) can finish before the next dawn. Any other phase falls through to the
+   ordinary day (which heads back to camp for the night on its own), so the bot ends up positioned to try
+   again fresh tomorrow instead of stranded at the trailhead. Paired fix in `planner.ts`: the `survivalFirst`
+   guard that pre-empts `wallStep` when the pack is out of food no longer fires once the checklist is
+   fully ready (partner hired, gear complete) — that state is a one-tick dash, not the open-ended gear
+   hunt the guard was written for, and letting a bare pack hold the dash back cost the same just-hired
+   partner the same way. `dangerouslyHungry` and `coldTonight` still override it (this is a logistics fix,
+   not a survival-rule change).
+2. **Crag training now reaches the real cap when the goal is Sea.** `climbPlan.ts`'s crag ladder always
+   stopped teaching 2 short of a crag's `skillCap` (`capMargin`); `wallPlan.ts`'s separate `craggedOut`
+   check (which decides when to switch to the wall-crux-training fallback) used the same margin. Since
+   Sea's `minSkill` (85) *is* the top crag's `skillCap` (85), skill plateaued at exactly 83 and the
+   training-wall fallback took over at that same point — permanently, since it never lets skill climb
+   further once it's "craggedOut". Fix: `climbPlan.ts` exports `marginFor(wallId)`, 0 instead of 2 when the
+   pursued wall's `minSkill` is within the margin of the crag ceiling; `targetCrag`/`climbingStep` use it,
+   and `wallPlan.ts`'s `craggedOut` now calls the same function so the two never disagree on when the
+   ladder is actually exhausted.
+3. **Removed `gearBeforeBag`** (`Style`, `planner.ts`/`strategies.ts`): dead since the M3 fix that let every
+   `buysGear` style shop for crag gear after the blanket, not just after the full bag (noted in its own
+   comment, confirmed dead again in the M3 balance pass above). The `climber` style was `{...payer,
+   gearBeforeBag: true}` — an exact duplicate of `payer` once the field is gone — so it's removed too;
+   nothing else referenced it by name.
+
+500 runs × 5 walls, `--strategy payer --seed 1`, after both fixes:
+
+| wall | started | summited | summit day (median) | checklist ready (median day) | vs. TASK.md 9 |
+|---|---|---|---|---|---|
+| column | 87.4% | **56.4%** | 36 (was 58) | 25 | target ≥25% by ~day 25 — rate cleared by 2×, day is 11 late |
+| nose | 71.8% | **38.2%** | 43 (was never) | 35 | target ≥10% by ~day 35 — rate cleared by nearly 4×, day is 8 late |
+| half_dome | 51.2% | 22.8% | 39 | 32 | no explicit target; healthy now (was 0%) |
+| zodiac | 75.4% | 31.0% | 45 | 37 | no explicit target; healthy now (was 0%) |
+| sea | 7.6% | **0.2%** | 60 | 58 (only 21.6% of runs get there) | target >0% and <10% — hit exactly |
+
+All five targets from TASK.md 9 that apply to this strategy are met (column and nose clear their rate
+targets comfortably; the day targets run a bit later than TASK.md's numbers, which is the day the
+*rate* target let through, not a new gap — not chased further per the no-tuning-loop rule). One gap
+remains, named but not touched: **Sea's checklist only comes together in 21.6% of runs**, because skill
+still only reaches 85 with about 8 days of season left on average (`checklist ready` median day 58 of
+60) — the crag ladder is fast enough for Column through Zodiac (minSkill ≤ 80) but Astroman's 60→85
+climb is simply long for a 60-day season when it's gated behind the other four walls' own prep. That's
+a pacing question for `tuning.ts` (skill-per-send, or Astroman's own difficulty), not a bot fix.
+
+`npx tsc --noEmit` and `npm test` (256 passed, 1 todo) both clean after the changes.

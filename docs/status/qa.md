@@ -1,40 +1,35 @@
 # QA status (2026-09-26)
 
-**State:** M3 wave C, run 5 done. tsc clean; `npm test` 255 passed, 1 todo. Full detail in
-`docs/qa/balance.md` ("M3 wave C, run 5") and `docs/qa/CHANGELOG.md`.
+**State:** M4 bot logistics pass done. tsc clean; `npm test` 256 passed, 1 todo. Full detail in
+`docs/qa/balance.md` ("M4 bot logistics pass") and `docs/qa/CHANGELOG.md`.
 
-**The big one this wave**: `planner.ts`'s `plan()` ran `freeErrands` before checking `state.wall` —
-every ground action is rejected `on_wall` once on a wall, so freeErrands kept offering one, getting
-rejected 3 times, and `run.ts`'s stuck-fallback force-bailed almost every real attempt after ~1 day.
-Fixed with one line (`if (state.wall !== null) return wallStep(...)` first in `plan()`). Column alone
-went from 0 summits in 500 runs to 27 (5.4%, 60% of real attempts). Also fixed: `onWallChoice` tried to
-bivy without checking `canBivyHere` first (bails immediately now instead of a wasted 3-rejection detour).
+**What changed (all in `tools/sim/`, no game rule touched):**
+- `wallPlan.ts`'s `prepStep`: the final `not_here` travel to a wall's `startLocation` now only fires
+  in the `morning` phase. Root cause (found by tracing a failing run): once the checklist was ready, the
+  bot's own remaining steps (unstash, travel) sometimes finished at night, and the travel to the trailhead
+  itself crossed into the next day's dawn — wiping `partnerToday` a tick before `whyCantStartWall` was
+  even checked, so the bot arrived partner-less and had to travel all the way back to rehire, forever.
+- `planner.ts`: `survivalFirst`'s "out of food" trigger no longer pre-empts `wallStep` once the checklist
+  (partner + gear) is fully ready — that's a one-tick dash, not the open-ended gear hunt the guard was
+  written for. `dangerouslyHungry`/`coldTonight` still override it.
+- `climbPlan.ts`/`wallPlan.ts`: crag training and `craggedOut` now share one `marginFor(wallId)` (0
+  instead of 2 when the goal's minSkill sits within the margin of the crag ceiling — only Sea, minSkill
+  85 = the top crag's own cap). Before, the two disagreed by exactly 2 skill points, so skill plateaued
+  at 83 and Sea's checklist could never come together.
+- Removed dead `gearBeforeBag` (`Style`) and the now-duplicate `climber` strategy.
 
-**New diagnostic tooling**: `tools/sim/wallMetrics.ts` (read-only, no game code touched) — checklist-
-ready day and the item that held it up longest (`wallPlan.ts`'s new `checklistStatus` export), how real
-attempts end (summit / bail on a fall / forced-or-voluntary bail / which clinic / season end on the
-wall), and pitch/crux success rates. Wired into `run.ts` and printed by `wallTargets.ts`.
-
-**500-run results, `--strategy payer`, after all fixes + content's sleeping-bag/portaledge changes**
-- Column: 9.0% start, **5.4% summit** (day 53–60), 60% of real attempts summit.
-- half_dome/zodiac: 9–21% start (up from 0%), still 0% summit — half_dome loses mostly to falls +
-  hunger; zodiac to falls (pitch/crux success both far below the other walls').
-- Nose: 20.2% start, 0% summit — 72.3% of real attempts end `clinic_hunger` on the 4-day route.
-- Sea: still 0% start — skill never reaches its 92 minimum, so its checklist is never even shopped for.
-
-**2–3 knobs named (not tuned)**: wall-day hunger vs. `wall_food`'s replenishment (biggest lever — hits
-nose hardest, half_dome second); zodiac's pitch/crux difficulty margin (success rates well below every
-other wall's); Sea's 92 minSkill vs. the crag ceiling. Details and exact numbers in balance.md.
+**500-run results, `--strategy payer --seed 1`** (targets from TASK.md 9, in balance.md):
+column 87.4% start / 56.4% summit (target ≥25% by day 25 — cleared 2×, median day 36 runs late);
+nose 71.8% / 38.2% (target ≥10% by day 35 — cleared ~4×, median day 43 runs late); half_dome 51.2%/22.8%
+and zodiac 75.4%/31.0% (no explicit target, both healthy now, were 0%); sea 7.6%/0.2% (target >0% and
+<10% — hit exactly). One named, untouched gap: Sea's checklist only comes together in 21.6% of runs
+(skill reaches 85 too close to season end) — a pacing question for `tuning.ts`, not a bot fix.
 
 **Gotchas (carried over, still true)**
-- On a wall, only `climb_pitch`/`bivy`/`bail` are legal — anything else is rejected `on_wall`
-  (`src/sim/actions.ts`). Any new bot logic that might run while `state.wall !== null` needs to check
-  that first; this wave's big bug was exactly this.
-- Dawn resets `partnerToday` every calendar morning — a partner snapshot taken right after dawn will
-  always read `null` even when hiring succeeds fine later that same morning; don't mistake that for a bug.
-- When tuning a bot-priority threshold, check for overcorrection with a quick small-N run (300) before
-  committing to the real batch size.
-- Content and systems edit data/sim while tests run: rerun before calling a failure a bug.
+- On a wall, only `climb_pitch`/`bivy`/`bail` are legal; `wallPlan.ts`'s `plan()` guard at the top handles
+  this — any new bot logic touching `state.wall` needs the same check first.
+- Dawn resets `partnerToday` every calendar morning, and **any day-crossing action (travel, sleep, wait
+  into the next day) does this too**, not just literal dawn — this wave's bug was exactly a travel action
+  that crossed the boundary mid-action.
+- `tests/e2e/m3-walls.spec.ts` still reaches its wall base via a `__dv` teleport, not real travel.
 - Don't wipe `docs/qa/screens/`; specs overwrite only their own files.
-- `tests/e2e/m3-walls.spec.ts` still reaches its wall base via a `__dv` teleport, not real travel — still
-  on the list, not done yet.

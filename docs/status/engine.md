@@ -26,7 +26,10 @@
 - Content asked (via lead): gear pile gets `opens: 'pack'` and look_strip_gear loses its fixed "shoes and a
   beanie" line (that static text was the "camp list only shows start items" bug).
 - Content: Threat.background/obstacles for ranger and coyote (they use the forest look until then).
-- Audio: footsteps, rain loop in storms; no `land` WAV (synth stand-in).
+- Audio: footstep/rain/land were already wired code-side (climber.ts's `playFootstep()` on the walk
+  cycle, RainScene's `setSampleLoop` for rain, `playSfx('land')` on landing) — they just had no WAV.
+  Now that the artist added footstep.wav/rain.wav/land.wav to the sfx manifest, all three play for
+  real with no code change needed (`playSample` succeeds, so the stand-in beep for `land` is skipped).
 
 ## Gotchas
 - Use `pkill -f "[v]ite --port N"` in its own command, never on the line that starts vite.

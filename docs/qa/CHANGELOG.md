@@ -419,3 +419,21 @@ summit; the Nose starts often (20.2%) but 72.3% of real attempts end `clinic_hun
 on a 4-day route; Sea never even gets its checklist started (skill never reaches its 92 minimum). Full
 table and the 2–3 named knobs (wall-day hunger vs. wall_food, zodiac's pitch/crux difficulty margin, and
 Sea's skill-vs-crag-cap gap) in `docs/qa/balance.md`, "M3 wave C, run 5". Not tuned here.
+
+## M4 bot logistics pass (qa), 2026-09-26
+
+Fixed the start-rate bug named in the M3 balance pass above: traced a failing run and found the bot's
+`prepStep` (hire partner, travel to the wall's trailhead, `start_wall`) was landing that final travel from
+the night phase, so the travel itself crossed into tomorrow's dawn and wiped the just-hired partner before
+the wall could actually start — the bot then had to travel back to rehire, forever. Fixed by only starting
+that travel from the morning phase (`wallPlan.ts`), and by no longer letting `planner.ts`'s "out of food"
+survival guard pre-empt a checklist that's fully ready (partner + gear) — that state is a one-tick dash,
+not the open-ended gear hunt the guard was written for. Also fixed Sea of Dreams: the crag ladder and the
+wall's own "craggedOut" check disagreed by exactly the 2-point margin that was blocking skill from ever
+reaching Sea's minSkill (85, the same as the top crag's cap) — both now share one `marginFor` in
+`climbPlan.ts`. Removed the dead `gearBeforeBag` field and its now-duplicate `climber` style.
+
+500 runs × 5 walls, `--strategy payer`: column 56.4% summit (was 5.4%), nose 38.2% (was 0%), half_dome
+22.8% and zodiac 31.0% (both were 0%), sea 0.2% summit / 7.6% start (was 0%/0%, target >0% and <10%).
+Full table in `docs/qa/balance.md`, "M4 bot logistics pass". `npx tsc --noEmit` and `npm test` (256
+passed, 1 todo) both clean.

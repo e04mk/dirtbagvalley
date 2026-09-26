@@ -14,14 +14,12 @@ export type Strategy = (state: GameState, wallId: string) => Choice;
 // eats warm food when it's cold.
 const payer: Style = {
   eatAt: 45, foodToCarry: 3, climbs: true, slabJobs: true, villageEvening: 'work',
-  usesFire: true, fireAtNight: true, buysGear: true, eatsForWarmth: true, eatsWarmFood: true, steals: false, climbsHigher: true, gearBeforeBag: false,
+  usesFire: true, fireAtNight: true, buysGear: true, eatsForWarmth: true, eatsWarmFood: true, steals: false, climbsHigher: true,
   village: 'every_other_day', fee: 'pay', mixPayAtHeat: 0, moral: 'karma',
 };
 
 const styles: Record<string, Style> = {
   payer,
-  // The skill-path player: climbing gear right after the blanket, the bag after that.
-  climber: { ...payer, gearBeforeBag: true },
   // A passive karma player: pays the fee and takes the karma tips, climbs, but takes no paid
   // slab jobs, goes to the village only for food, heads home after the shift and never buys warm food.
   passive_payer: { ...payer, slabJobs: false, village: 'when_needed', villageEvening: 'home', eatsForWarmth: false },

@@ -5,7 +5,7 @@ import { checkCondition } from '../../src/sim/index';
 import type { Action, GameState } from '../../src/sim/types';
 import * as world from './world';
 import { climbingStep, gearToBuy, returnLoan } from './climbPlan';
-import { pickGoalWall, wallChecklistItemIds, wallStep } from './wallPlan';
+import { checklistStatus, pickGoalWall, wallChecklistItemIds, wallStep } from './wallPlan';
 import { area } from '../../src/data';
 import { backpackItem, tune, wallFoodItem } from '../../src/sim/tuning';
 import { isSnack } from '../../src/sim/snackPack';
@@ -28,8 +28,6 @@ export type Style = {
   eatsWarmFood: boolean;    // false: buys and eats only cold food (the fire-only measure)
   steals: boolean;          // does free deeds that cost ranger heat (pocketing beans...)
   climbsHigher: boolean;    // works up the crags past Swan Slab: partners, loans, used gear (M2)
-  gearBeforeBag: boolean;   // unused now: every buysGear style shops for crag gear once it has
-                             // the blanket (see gearTime in freeErrands), not only after the bag
   village: 'when_needed' | 'every_other_day' | 'every_day'; // how often it makes the village trip
   fee: 'pay' | 'squat' | 'mix' | 'skip'; // the nightly Camp 4 fee; 'mix' pays only when heat is high
   mixPayAtHeat: number;     // for 'mix': pay once heat reaches this
@@ -266,7 +264,15 @@ export function plan(state: GameState, style: Style, wallId: string): Choice {
     // of food, or hungry enough that the next hunger tick or two risks a collapse before another
     // errand phase comes around. A softer trigger (villageDay's own threshold) pre-empted wallStep
     // so often it starved wall-prep of any progress instead of hunger.
-    const outOfFood = foodInPack(state, style) === 0;
+    // Once the checklist (partner + gear) is fully met, what's left of wallStep is a single
+    // quick dash — hire's already done, so it's just travel and start_wall — not the open-ended
+    // gear hunt outOfFood was guarding against. Letting a bare pack hold that dash back cost the
+    // hired partner: dawn wipes them the moment a village food run spills into the next day (see
+    // "M4 bot logistics pass" in balance.md), so ground food no longer pre-empts a ready dash —
+    // the wall's own reserved wall_food, not foodInPack, is what feeds the climb from here.
+    const readyToDash = goalWall !== null && checklistStatus(state, goalWall).partnerReady
+      && checklistStatus(state, goalWall).missing.length === 0;
+    const outOfFood = !readyToDash && foodInPack(state, style) === 0;
     const dangerouslyHungry = state.stats.hunger >= 85;
     const coldTonight = state.stats.warmth < coldAt && (state.phase === 'evening' || state.phase === 'night');
     const survivalFirst = outOfFood || dangerouslyHungry || coldTonight;
@@ -305,7 +311,7 @@ export function plan(state: GameState, style: Style, wallId: string): Choice {
     return bestCashJob(state) ?? { action: { type: 'wait' }, why: 'wait' };
   }
   if (style.climbsHigher && (state.phase === 'morning' || state.phase === 'afternoon')) {
-    const step = climbingStep(state, goTo);
+    const step = climbingStep(state, goTo, wallId);
     if (step && !(step.why === 'climb_swan_slab' && skillDone)) return step;
   }
   const cragAt = crag ? world.cragLocation(crag) : camp;

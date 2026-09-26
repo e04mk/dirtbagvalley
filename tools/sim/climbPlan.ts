@@ -2,12 +2,21 @@
 // needs: meet and hire a partner, borrow missing gear, and give loans back before they're due.
 import { checkCondition } from '../../src/sim/index';
 import type { GameState } from '../../src/sim/types';
-import { crags, dialogues, npcs } from '../../src/data';
+import { crags, dialogues, npcs, walls } from '../../src/data';
 import type { Crag, Effect, Npc, Requirement } from '../../src/data';
 import type { Choice } from './planner';
 
-// Crags stop teaching near the cap, so the bot moves on when this close to it.
+// Crags stop teaching near the cap, so the bot moves on when this close to it. Sea of Dreams
+// needs the cap itself (minSkill 85 on Astroman's own skillCap 85), so a margin that always
+// stops training 2 short would make Sea unreachable by ordinary crag climbing; when the run's
+// goal wall needs skill this close to the top crag's cap, train all the way to the real cap.
 const capMargin = 2;
+
+export function marginFor(wallId?: string): number {
+  const target = wallId ? walls.find((wall) => wall.id === wallId) : undefined;
+  const maxCragCap = Math.max(...crags.map((crag) => crag.skillCap));
+  return target && target.minSkill >= maxCragCap - capMargin ? 0 : capMargin;
+}
 
 function count(state: GameState, itemId: string): number {
   return state.items[itemId] ?? 0;
@@ -95,8 +104,9 @@ function reachable(state: GameState, need: Requirement): boolean {
 }
 
 // The crag worth climbing today: the highest cap still teaching, open now, reachable today.
-export function targetCrag(state: GameState): Crag | null {
-  const teaching = crags.filter((crag) => state.stats.skill < crag.skillCap - capMargin
+export function targetCrag(state: GameState, wallId?: string): Crag | null {
+  const margin = marginFor(wallId);
+  const teaching = crags.filter((crag) => state.stats.skill < crag.skillCap - margin
     && state.stats.skill >= (crag.minSkill ?? 0)
     && (crag.hours ?? ['morning', 'afternoon']).includes(state.phase)
     && crag.needs.every((need) => reachable(state, need)))
@@ -123,8 +133,8 @@ export function gearToBuy(state: GameState): string[] {
 type Mover = (state: GameState, locationId: string) => Choice;
 
 // The next step towards a send at the target crag, or null when there's nothing to climb.
-export function climbingStep(state: GameState, goTo: Mover): Choice | null {
-  const crag = targetCrag(state);
+export function climbingStep(state: GameState, goTo: Mover, wallId?: string): Choice | null {
+  const crag = targetCrag(state, wallId);
   if (!crag) return null;
   for (const need of crag.needs) {
     if (holds(state, need)) continue;
