@@ -1,6 +1,7 @@
 // Owning items: counts per item id, with events for the engine.
 
 import type { GameState, SimEvent } from './types';
+import { backpackItem } from './tuning';
 
 export function itemCount(state: GameState, item: string): number {
   return state.items[item] ?? 0;
@@ -25,4 +26,14 @@ export function takeItem(draft: GameState, item: string, n: number, events: SimE
   if (left === 0) delete draft.items[item];
   else draft.items[item] = left;
   events.push({ type: 'item_lost', item, n: taken });
+  if (item === backpackItem && left === 0) spillPack(draft, events);
+}
+
+// Without a backpack (sold, ripped up by a bear) the packed snacks are loose food again.
+function spillPack(draft: GameState, events: SimEvent[]): void {
+  for (const [packedItem, n] of Object.entries(draft.packed)) {
+    delete draft.packed[packedItem];
+    events.push({ type: 'unpacked', item: packedItem, n });
+    giveItem(draft, packedItem, n, events);
+  }
 }

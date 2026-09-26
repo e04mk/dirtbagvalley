@@ -55,6 +55,10 @@ export function updateWalkerSprite(sprite: Phaser.GameObjects.Sprite, pose: Walk
 export function followWalker(overlay: Phaser.GameObjects.Sprite, walker: Phaser.GameObjects.Sprite, shown: boolean): void {
   overlay.setVisible(shown && walker.visible);
   if (!overlay.visible) return;
+  // The walker is on its night texture when that differs from its day one; follow suit.
+  const night = walker.texture.key !== walker.getData('dayKey');
+  const overlayKey = dayOrNightKey(overlay.scene, overlay.getData('dayKey') as string, night);
+  if (overlay.texture.key !== overlayKey) overlay.setTexture(overlayKey);
   overlay.setFrame(walker.frame.name);
   overlay.setFlipX(walker.flipX);
   overlay.setPosition(walker.x, walker.y);

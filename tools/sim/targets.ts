@@ -1,6 +1,7 @@
 // Prints the early-game balance targets from TASK.md section 9, measured over the runs:
 // nights survived, the day a sleeping bag gets bought, income per hustle, collapses and bears.
 import type { RunResult } from './summary';
+import { earlyWindowDays } from './metrics';
 import { dollars, mean, spread } from './numbers';
 
 function percent(part: number, whole: number): string {
@@ -26,7 +27,9 @@ function printBag(results: RunResult[]): void {
 }
 
 // Income and spending per day alive. Gross is all income (cans at their buy-back price);
-// "keeps" is gross minus the camp fee and food, which is what goes towards gear.
+// "keeps" is gross minus the camp fee and food, which is what goes towards gear. The whole-run
+// average dilutes this once a wall goal starts eating days (climbing, or trying to), so the
+// M3 income target (TASK.md 9) is checked against the first `earlyWindowDays` only.
 function printIncome(results: RunResult[]): void {
   const perDay = (result: RunResult, amount: number) => amount / Math.max(1, result.day);
   const sum = (table: Record<string, number>) => Object.values(table).reduce((a, b) => a + b, 0);
@@ -34,9 +37,11 @@ function printIncome(results: RunResult[]): void {
   const fee = mean(results.map((result) => perDay(result, result.metrics.spendByWhy['fee_paid'] ?? 0)));
   const food = mean(results.map((result) => perDay(result, result.metrics.spendByWhy['buy_food'] ?? 0)));
   const foodFound = mean(results.map((result) => perDay(result, sum(result.metrics.foodByHustle))));
-  console.log(`Income per day (target gross $4-5.50; payer keeps ~$1.50, squatter ~$4; no hustle over 40%):`);
+  const earlyGross = mean(results.map((result) => result.metrics.earlyCash / Math.min(result.day, earlyWindowDays)));
+  console.log(`Income per day, whole run (M1's target gross $4-5.50; payer keeps ~$1.50, squatter ~$4; no hustle over 40%):`);
   console.log(`  gross ${dollars(gross)}  fee -${dollars(fee)}  food bought -${dollars(food)}  keeps ${dollars(gross - fee - food)}` +
     `  (plus food found worth ${dollars(foodFound)})`);
+  console.log(`  first ${earlyWindowDays} days only (M3's target gross $7-9): gross ${dollars(earlyGross)}`);
   const hustles = [...new Set(results.flatMap((result) => Object.keys(result.metrics.cashByHustle)))];
   const rows = hustles.map((hustle) => ({ hustle, cash: mean(results.map((result) => perDay(result, result.metrics.cashByHustle[hustle] ?? 0))) }))
     .sort((a, b) => b.cash - a.cash);

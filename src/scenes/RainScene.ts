@@ -9,6 +9,7 @@ import { setWeatherLook } from '../engine/screenPalette';
 import { viewRandom } from '../engine/viewRandom';
 import { hasGfx, loopingFrame } from '../engine/gfx';
 import { COLORS } from '../engine/colors';
+import { setSampleLoop } from '../engine/audio/samples';
 import { SCREEN_WIDTH, WORLD_HEIGHT } from '../engine/layout';
 
 const RAIN_TILE = 32;
@@ -16,6 +17,7 @@ const DROPS = 90;
 const FALL_SPEED = 170;       // px per second down
 const DRIFT_SPEED = -45;      // and a little to the left, blown by the wind
 const STREAK = 4;             // pixels per streak
+const RAIN_VOLUME = 0.4;
 
 type Drop = { x: number; y: number };
 
@@ -49,6 +51,7 @@ export class RainScene extends Phaser.Scene {
     setWeatherLook(weather === 'clear' ? null : weather);
     this.rain.clear();
     const storm = weather === 'storm';
+    setSampleLoop('sfx', 'rain', storm, RAIN_VOLUME);
     for (const tile of this.tiles) tile.setVisible(storm);
     if (!storm) return;
     if (this.tiles.length > 0) {

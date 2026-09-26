@@ -27,6 +27,9 @@ export const gearItems: Item[] = [
   // Booty: what careless parties leave on routes.
   gear('carabiner', 'Booty carabiner', 400, 0.1),
   gear('stopper', 'Booty stopper', 500, 0.1),
+  // Found loot (src/data/loot.ts), not the passing crag booty above.
+  gear('stuck_nut', 'Stuck-in nut', 300, 0.1), // pried loose, sling still tied to it
+  gear('lost_cam', 'Lost cam', 2800, 0.4),     // one Camalot, weathered a season on the wall
   {
     // Returnable at the Village Store recycling point for 5 cents (TASK 3.6).
     id: 'empty_can',

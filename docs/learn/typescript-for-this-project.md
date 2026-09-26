@@ -72,6 +72,9 @@ src/engine/             PLUMBING: things that aren't drawn themselves
   world.ts, worldFocus.ts, globalKeys.ts, chaseControl.ts, newRun.ts   small helpers
   pixelScale.ts           whole-number scaling with black letterbox
   debugHook.ts, ready.ts  window.__dv, for automated tests
+  audio/                  all sound: audioCore (context, mute, pan by distance), samples (WAV
+                          manifests), voiceLines, sfx, animalCalls (synthesised), ambience,
+                          tunes (square/FM synth), soundEvents (SimEvents to sounds), index
 src/scenes/             PHASER SCENES, one per screen area or overlay
   BootScene.ts            loads the art, then starts the others
   LocationScene.ts        the world view (walked through below)
@@ -257,6 +260,13 @@ same type with every field optional, which is what a run's overrides are. `{ ...
 **`import type`.** Imports only a type, which disappears when the game runs. `src/data` uses it
 to borrow `Condition` and `Effect` from the sim without loading any sim code.
 
+**Test fixtures with `vi.mock`.** The wall tests (`src/sim/walls.test.ts`) swap the real game
+data for small made-up walls, so tuning the real walls never breaks them. `vi.mock('../data/walls',
+factory)` tells Vitest: whenever any file imports that module, give it what the factory returns.
+Vitest moves `vi.mock` calls to the top of the file, so the factory loads its fixtures with
+`await import(...)` instead of using variables from the test file. `importOriginal` gives the real
+module, so a mock can change one function and keep the rest (`{ ...original, findNpc }`).
+
 ## A walk through one real scene: `src/scenes/LocationScene.ts`
 
 This is the world view. Open it next to this text.
@@ -329,6 +339,16 @@ field tells the event shapes apart (a *tagged union*, see the sim patterns above
 **`?.` and `??` together.** `items.find(item => item.id === id)?.name ?? id` means "the item's
 name, or the id if there is no such item". `?.` stops early at a missing thing, and `??`
 supplies a fallback.
+
+**WebAudio as a little patch cable graph** (in `engine/audio/`). A sound is built from nodes
+wired together with `connect()`: an `OscillatorNode` (a tone) or a buffer of noise, into a
+`GainNode` (volume), into a `StereoPannerNode` (left/right), into the master volume. Timing uses
+`context.currentTime` in seconds, so `osc.start(now + 0.1)` schedules the future. Every sound
+checks `audio()` first and quietly does nothing before the first key press.
+
+**Optional features fail quietly.** A missing sound manifest, a WAV that won't decode or a tune
+in an odd shape must never stop the game, so `samples.ts` returns early on a failed `fetch`, and
+`soundEvents.ts` wraps each sound in `try { ... } catch { ... }` and only logs a warning.
 
 **Classes, but only for Phaser scenes.** A scene `extends Phaser.Scene` and fills in `create()` and
 `update()`. Everything else in the engine is plain functions and objects.

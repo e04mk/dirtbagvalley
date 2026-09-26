@@ -7,6 +7,7 @@ import type { GameState } from '../sim';
 import { checkCondition } from '../sim';
 import { viewRandom, viewRandomBetween } from './viewRandom';
 import { SCREEN_WIDTH } from './layout';
+import { WALK_SPEED } from './climber';
 
 const NPC_WALK_SPEED = 16;          // px per second: a shuffle, slower than the player
 const ROAM_DISTANCE = 20;           // how far from home someone shuffles
@@ -29,6 +30,8 @@ export type Person = {
   bubble: { text: string; secondsLeft: number } | null;
   talking: boolean;                // stands still while in a conversation
   chatting: boolean;               // in an ambient exchange with someone nearby
+  leaving: boolean;                // walking off the screen edge for the night (see peopleComings.ts)
+  arriving: boolean;               // walking in from the screen edge to their spot
 };
 
 let secondsSinceAnyBark = GLOBAL_BARK_GAP;
@@ -59,6 +62,10 @@ export function currentPeople(): Person[] {
   return peopleHere;
 }
 
+export function setCurrentPeople(people: Person[]): void {
+  peopleHere = people;
+}
+
 export function peopleAt(state: GameState, locationId: string): Person[] {
   const people: Person[] = [];
   for (const npc of npcs) {
@@ -70,10 +77,9 @@ export function peopleAt(state: GameState, locationId: string): Person[] {
     people.push({
       npc, x: place.x, home: place.x, homeFacing: facing, facing, walkTarget: null, walkPhase: 0,
       waitSeconds: viewRandomBetween(2, 6), barkCooldown: viewRandomBetween(1, 4), lastBarkId: null,
-      bubble: null, talking: false, chatting: false,
+      bubble: null, talking: false, chatting: false, leaving: false, arriving: false,
     });
   }
-  peopleHere = people;
   return people;
 }
 
@@ -83,7 +89,8 @@ export function updatePerson(person: Person, dt: number): void {
     person.bubble.secondsLeft -= dt;
     if (person.bubble.secondsLeft <= 0) person.bubble = null;
   }
-  person.talking = person.npc.id === conversationWith || person.chatting;
+  // Someone on their way out doesn't stop to chat.
+  person.talking = !person.leaving && (person.npc.id === conversationWith || person.chatting);
   if (person.talking) {
     person.walkTarget = null;
     person.walkPhase = 0;
@@ -91,7 +98,9 @@ export function updatePerson(person: Person, dt: number): void {
   }
   if (person.walkTarget !== null) {
     const distance = person.walkTarget - person.x;
-    const step = Math.sign(distance) * Math.min(Math.abs(distance), NPC_WALK_SPEED * dt);
+    // Coming and going is a proper walk; milling about is a shuffle.
+    const speed = person.leaving || person.arriving ? WALK_SPEED : NPC_WALK_SPEED;
+    const step = Math.sign(distance) * Math.min(Math.abs(distance), speed * dt);
     person.x += step;
     person.walkPhase += dt * 8;
     person.facing = distance < 0 ? -1 : 1;
@@ -99,11 +108,14 @@ export function updatePerson(person: Person, dt: number): void {
       person.x = person.walkTarget;
       person.walkTarget = null;
       person.walkPhase = 0;
+      person.arriving = false;
+      if (person.leaving) return;   // gone; the view removes them
       person.facing = person.homeFacing;
       person.waitSeconds = viewRandomBetween(4, 12);
     }
     return;
   }
+  if (person.leaving) return;  // already at the edge, waiting to be removed
   if (person.bubble) return;   // people don't wander off mid-sentence
   person.waitSeconds -= dt;
   if (person.waitSeconds > 0) return;

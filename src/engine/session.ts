@@ -31,6 +31,12 @@ export function startRun(seed: number): void {
   for (const listener of listeners) listener([], state, true);
 }
 
+// For the debug hook: tells the listeners about events that did not happen in the sim, to
+// preview how they look and sound (a found item). The game state stays as it is.
+export function replayEvents(events: SimEvent[]): void {
+  for (const listener of listeners) listener(events, state, false);
+}
+
 // Returns a function that removes the listener again (call it when a scene shuts down).
 export function onSimEvents(listener: EventListener): () => void {
   listeners.add(listener);

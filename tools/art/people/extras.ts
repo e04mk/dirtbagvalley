@@ -57,11 +57,16 @@ export function drawFaceExtras(frame: Layer, extras: Extras, headLeft: number, h
   if (extras.mustache) frame.rect(headLeft + 7, headTop + 7, 2, 1, extras.mustache);
 }
 
-/** A backpack behind the shoulders: a tall block with a darker flap on top. */
+/**
+ * A backpack behind the shoulders: a tall, 4 px deep block with a darker flap on top and a
+ * pocket seam near the bottom, so it reads as its own shape at 1x rather than a thin strip.
+ */
 export function drawBackpack(layer: Layer, extras: Extras, torsoLeft: number, torsoTop: number, torsoHeight: number): void {
   if (!extras.backpack) return;
-  layer.rect(torsoLeft - 3, torsoTop + 1, 3, torsoHeight - 1, extras.backpack.colour);
-  layer.rect(torsoLeft - 3, torsoTop + 1, 3, 1, extras.backpack.flap);
+  const height = torsoHeight + 3; // taller than the torso — the pack rides above the shoulder and hangs below it
+  layer.rect(torsoLeft - 4, torsoTop, 4, height, extras.backpack.colour);
+  layer.rect(torsoLeft - 4, torsoTop, 4, 2, extras.backpack.flap); // the top flap
+  layer.rect(torsoLeft - 3, torsoTop + height - 3, 2, 2, extras.backpack.flap); // a lower pocket seam
 }
 
 /** Big binoculars held at the eyes, tilted up toward the wall. */

@@ -10,7 +10,9 @@ export const skye: Npc = {
   sprite: 'npc_skye',
   origin: 'Santa Cruz, California',
   voice: 'skye',
-  places: [{ location: 'camp4', x: 400, when: { phase: ['morning', 'afternoon', 'evening'] } }],
+  // x=455: just past Columbia Boulder's hotspot box (342-419) and clear of the YOSAR site's
+  // (490-578), so her own box (and roam) never sits inside either and loses the tie in hotspots.ts.
+  places: [{ location: 'camp4', x: 455, when: { phase: ['morning', 'afternoon', 'evening'] } }],
   barks: [
     { id: 'gnarly', text: 'Duuude... so gnarly.', say: "Duuude... that's, like, so gnarly." },
     { id: 'chipmunks', text: 'Whoa. Chipmunks, man.', say: 'Whoaaa. Chipmunks, man? Radical.' },
@@ -20,13 +22,19 @@ export const skye: Npc = {
   ],
   dialogue: 'skye_talk',
   dialogueWhen: { notFlag: 'met_skye' },
-  chatter: ['skye_chat_boulder', 'skye_chat_ledge', 'skye_chat_chipmunk', 'skye_chat_forgot', 'skye_chat_ikea'],
+  chatter: [
+    'skye_chat_boulder', 'skye_chat_ledge', 'skye_chat_chipmunk', 'skye_chat_forgot', 'skye_chat_ikea',
+    'skye_chat_sweep', 'skye_chat_degnans',
+  ],
   partner: {
     unlock: { flag: 'met_skye' },
     demand: { money: -100 },
     demandText: 'A dollar for gas, man.',
     quirk: 'Brings a portaledge, forgets something at random.',
     bringsRack: true,
+    tier: 'normal',
+    wallBonus: -0.02, // spacey; makes up for it by hauling the portaledge
+    wallCovers: ['portaledge'],
   },
   lends: [{ item: 'backpack', minKarma: 3, days: 4 }],
 };
@@ -72,6 +80,10 @@ const skyeChats: Dialogue[] = [
     'I left my shoes at the base of the Column. Or\nmy other shoes. I have a lot of left shoes.'),
   chat('skye_chat_ikea', 'Sweden, right?',
     "Sweden, right? Where IKEA lives? Could you build\nme a portaledge with one of those little keys?"),
+  chat('skye_chat_sweep', 'Whoa. Rangers, man.',
+    'Heard the rangers are sweeping tonight.\nBad vibes. Very bad vibes, man.'),
+  chat('skye_chat_degnans', "Degnan's dumpster, dude.",
+    "It's like a whole buffet after close.\nKarma points if you, like, ask first,\nthough. Good karma, man."),
 ];
 
 export const skyeDialogues: Dialogue[] = [skyeTalk, ...withMenu(skyeChats, 'skye', [

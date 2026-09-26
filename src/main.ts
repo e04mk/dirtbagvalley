@@ -25,9 +25,13 @@ import { EndScene } from './scenes/EndScene';
 import { BenightedScene } from './scenes/BenightedScene';
 import { ClimbScene } from './scenes/ClimbScene';
 import { RainScene } from './scenes/RainScene';
+import { GoalsScene } from './scenes/GoalsScene';
+import { WallScene } from './scenes/WallScene';
+import { CruxScene } from './scenes/CruxScene';
 import { setSceneStarter, startNextPresentation } from './engine/presentQueue';
 import { installEventRouter } from './engine/eventRouter';
 import { onNewRun } from './engine/newRun';
+import { installAudio, handleMuteKey } from './engine/audio';
 
 // We make the canvas ourselves so its 2D context allows fast pixel reads (for the palette pass).
 const canvas = document.createElement('canvas');
@@ -50,8 +54,8 @@ const game = new Phaser.Game({
   // Drawn in this order, so later ones are on top: the chase covers the world, messages
   // float over the chase, and the end screen covers everything.
   scene: [
-    BootScene, LocationScene, RainScene, StatusBarScene, CampStripScene, ClimbScene, ChaseScene, BenightedScene, MapScene,
-    MenuScene, DialogueScene, StoreScene, PackScene, FlashScene, SleepScene, HelpScene, EndScene,
+    BootScene, LocationScene, RainScene, StatusBarScene, CampStripScene, ClimbScene, WallScene, CruxScene, ChaseScene, BenightedScene, MapScene,
+    MenuScene, DialogueScene, StoreScene, PackScene, GoalsScene, FlashScene, SleepScene, HelpScene, EndScene,
   ],
 });
 
@@ -59,12 +63,14 @@ fitCanvasToWindow(canvas);
 installKeyboard(window);
 game.events.on(Phaser.Core.Events.PRE_STEP, () => {
   startInputFrame();
+  handleMuteKey();
   startNextPresentation();
 });
 setSceneStarter((key, data) => game.scene.run(key, data));
 installEventRouter();
+installAudio();
 // The camp strip draws the climber too, so it rebuilds for a new run's climber.
-const OVERLAY_SCENES = ['Menu', 'Dialogue', 'Store', 'Pack', 'Map', 'Climb', 'Chase', 'Benighted', 'Sleep', 'End'];
+const OVERLAY_SCENES = ['Menu', 'Dialogue', 'Store', 'Pack', 'Goals', 'Wall', 'Crux', 'Map', 'Climb', 'Chase', 'Benighted', 'Sleep', 'End'];
 onNewRun(() => {
   // Close any overlay left from the old run, and rebuild the strip for the new climber.
   for (const key of OVERLAY_SCENES) {

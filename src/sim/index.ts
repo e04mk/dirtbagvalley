@@ -13,6 +13,8 @@ export { availableActions } from './hotspots';
 export { score } from './score';
 export { checkCondition } from './effects';
 export { campLocationOf } from './lookup';
+export { wallChecklist, whyCantStartWall } from './wallRules';
+export { pitchChance } from './wallPitch';
 export type * from './types';
 export type { ChanceEffect, Condition, Effect, Phase } from './effects';
 
@@ -39,6 +41,7 @@ export function newRun(seed: number, tuningOverrides: TuningOverrides = {}): Gam
     },
     items: {},
     bearBox: {},
+    packed: {},
     flags: {},
     location: area.startLocation,
     camp: area.campLocation,
@@ -47,7 +50,8 @@ export function newRun(seed: number, tuningOverrides: TuningOverrides = {}): Gam
     lastChatter: {},
     collapses: 0,
     fines: 0,
-    climb: { wallId: null, multiplier: 0, pitchesClimbed: 0, summited: false },
+    climb: { goalRouteId: null, multiplier: 0, pitchesClimbed: 0, summited: false, attemptsUsed: 0 },
+    wall: null,
     chase: null,
     paidNights: 0,
     partnerToday: null,

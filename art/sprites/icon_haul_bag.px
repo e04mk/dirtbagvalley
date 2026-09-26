@@ -1,0 +1,25 @@
+# icon_haul_bag: the haul bag in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #000000
+  b #990000
+  c #CC0000
+  d #FFFFFF
+frame 0
+....aaaaaaaa....
+...abbbbbbbba...
+..acbbabbbabca..
+..acccacccacca..
+..acccacccacca..
+..acccacccacca..
+..acccacccacca..
+..acddadddadca..
+..acddadddadca..
+..acccacccacca..
+..acccacccacca..
+..acccacccacca..
+..acccacccacca..
+..acccccccccca..
+...aaaaaaaaaa...
+................

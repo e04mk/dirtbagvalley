@@ -7,6 +7,7 @@ import { findLocation } from './lookup';
 
 export function checkDanger(draft: GameState, events: SimEvent[]): void {
   const danger = findLocation(draft.location)?.danger;
-  if (danger === undefined || draft.over !== null || draft.chase !== null) return;
+  // Coyotes can't reach you up on a wall.
+  if (danger === undefined || draft.over !== null || draft.chase !== null || draft.wall !== null) return;
   if (danger.phases.includes(draft.phase)) applyEffect(draft, danger.effect, events);
 }

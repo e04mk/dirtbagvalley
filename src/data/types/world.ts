@@ -19,6 +19,9 @@ export interface Location {
   // Run when you arrive in one of these phases, and when a phase passes while you are here
   // (coyotes in El Cap Meadow at dusk and night). Usually a chance of a 'chase_<threat>' event.
   danger?: { phases: Phase[]; effect: Effect };
+  // Background loops the engine fades in while you're here (falling water, Northside Drive
+  // traffic, the Merced). x is location-wide like Prop.x, louder near it; no x plays everywhere.
+  ambience?: { sound: 'falls' | 'cars' | 'river'; x?: number }[];
 }
 
 // An animated piece of scenery, like a campfire. x, y is the sprite's top-left corner.
@@ -59,8 +62,9 @@ export interface HotspotAction {
   when?: Condition;
   store?: string; // opens this store: verb 'buy' lists stock, other verbs sell what it buys
   crag?: string;  // sends climb_crag (time from Crag.phaseCost); `effect` adds a bonus on top
+  wall?: string;  // sends start_wall {wall} (contracts M3; systems wires this in sim/hotspots.ts)
   simAction?: 'stash' | 'unstash' | 'sleep'; // sends this plain sim action (camp strip)
-  opens?: 'pack' | 'forecast'; // the engine opens this screen instead of running anything
+  opens?: 'pack' | 'forecast' | 'goals'; // the engine opens this screen instead of running anything
 }
 
 // One climbing area and its season (TASK 11.1). The sim reads the start and the deadline here.

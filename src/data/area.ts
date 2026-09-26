@@ -8,8 +8,8 @@ export const area: Area = {
   name: 'Yosemite Valley',
   startLocation: 'camp4',
   campLocation: 'camp4',
-  startDate: '1994-09-01',
-  seasonDays: 30,             // the first snow closes the high walls around 1 October
+  startDate: '1994-08-01',
+  seasonDays: 60,             // the first snow closes the high walls around 1 October
   seasonEnd: { cause: 'season_end', textId: 'end_snow_text' },
   startMoney: 350,            // $3.50
   currency: { symbol: '$', format: 'money_format' },

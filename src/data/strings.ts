@@ -3,6 +3,7 @@
 
 import type { Strings } from './schema';
 import { yosemiteText } from './yosemiteText';
+import { tipsText } from './tipsText';
 
 const uiStrings: Strings = {
   // Status bar key hints: keys in brackets, all caps, like the style demo.
@@ -16,8 +17,15 @@ const uiStrings: Strings = {
   hint_act: '[E] {label}',
   hint_help: '[H] HELP',
   hint_help_close: '[H] [ESC] CLOSE HELP',
+  hint_sound_off: '[N] MUTE',
+  hint_sound_on: '[N] SOUND',
   hint_pack: '[I] PACK',
   hint_map: '[M] MAP',
+  hint_goals: '[G] GOALS',
+  hint_goals_keys: '[UP][DOWN] PICK  [E] SET GOAL  [ESC] CLOSE',
+  hint_wall_keys: '[E] CLIMB  [B] BIVY  [ESC] BAIL',
+  hint_bail_confirm: '[E] BAIL  [ESC] KEEP CLIMBING',
+  hint_crux_keys: '[<>^v] MOVE  [SPACE] PLACE GEAR  [SHIFT] REST',
   hint_menu: '[UP][DOWN] CHOOSE  [E] DO IT  [ESC] BACK',
   hint_dialogue_next: '[E] NEXT',
   hint_dialogue_choice: '[1-4] CHOOSE',
@@ -55,6 +63,8 @@ const uiStrings: Strings = {
   flash_collapsed: 'YOU COLLAPSED. A DAY IS GONE.',
   flash_stashed: 'IN THE BEAR BOX: {n} {item}',
   flash_unstashed: 'OUT OF THE BEAR BOX: {n} {item}',
+  flash_packed: 'INTO THE BACKPACK: {n} {item}',
+  flash_unpacked: 'OUT OF THE BACKPACK: {n} {item}',
   flash_raid_chipmunk: 'CHIPMUNKS ATE {n} {item}!',
   flash_raid_bear: 'A BEAR TOOK {n} {item}!',
   flash_raid_raven: 'A RAVEN TOOK {n} {item}!',
@@ -67,6 +77,9 @@ const uiStrings: Strings = {
   flash_loan_overdue: '{name} WANTS THE {item} BACK!',
   status_partner: 'PARTNER: {name}',
   action_talk: 'Talk',
+  action_hire_partner: 'Climb today',
+  action_wait: 'Wait',
+  action_sleep: 'Sleep',
 
   // Weather: the forecast board and the short word on the clock
   forecast_title: "TOMORROW'S FORECAST:",
@@ -78,7 +91,8 @@ const uiStrings: Strings = {
   weather_storm: 'STORM',
 
   // Menus: pack, map, store
-  hint_pack_keys: '[<][>] PICK  [E] USE  [L] LOOK  [ESC] CLOSE',
+  hint_pack_keys: '[ARROWS] PICK  [E] USE  [L] LOOK  [ESC] CLOSE',
+  hint_pack_choose: '[UP][DOWN] PICK  [E] OK  [ESC] BACK',
   hint_map_keys: '[UP][DOWN] PICK  [E] GO  [ESC] CLOSE',
   hint_store_keys: '[UP][DOWN] PICK  [E] BUY  [ESC] LEAVE',
   hint_sell_keys: '[UP][DOWN] PICK  [E] RETURN  [ESC] LEAVE',
@@ -87,6 +101,12 @@ const uiStrings: Strings = {
   pack_calories: '{n} KCAL',
   pack_warmth: '+{n} WARMTH',
   pack_weight: '{n} LB',
+  pack_snacks_title: 'SNACKS IN THE BACKPACK',
+  pack_no_snacks: 'NO SNACKS PACKED.',
+  pack_verb_use: 'USE',
+  pack_verb_pack: 'PACK AS SNACK',
+  pack_verb_unpack: 'TAKE OUT',
+  pack_verb_eat: 'EAT',
   store_title: '{name}',
   store_closed: 'CLOSED. COME BACK IN THE MORNING.',
   store_empty: 'NOTHING FOR SALE.',
@@ -102,6 +122,20 @@ const uiStrings: Strings = {
   benighted_text: 'Yesus. It is dark. I am stuck on {crag}.\nIt is so cold. No headlamp, no moon.\nJust me and the rock until morning.',
   flash_skill_gain: '+{n} SKILL',
   flash_edge_map: 'THE VALLEY GOES ON. [M] MAP',
+
+  // Big walls (M3): the goal board, the topo screen and the crux mini-game.
+  goals_title: 'CHOOSE YOUR WALL',
+  goals_none: 'NO GOAL SET YET.',
+  status_goal: 'GOAL: {wall}',
+  status_wall_day: 'WALL DAY {day} - PITCH {pitch}/{total}',
+  flash_wall_started: 'STARTING UP {wall}.',
+  bail_confirm_title: 'BAIL OFF THE WALL?',
+  bail_confirm_text: 'Rappel down now. You keep the pitches you\nclimbed, but this attempt is over.',
+  crux_title: 'CRUX PITCH',
+  flash_crux_fall: 'YOU FELL. -{n} WALL FOOD.',
+  flash_big_fall: 'A LONG FALL. THAT WAS BAD.',
+  flash_bivy_missing_food: 'NO WALL FOOD: +{n} HUNGER',
+  flash_bivy_missing_water: 'NO WATER: -{n} WARMTH',
 
   // Chases (the threat's own lines are in threats.ts)
   hint_chase: '[<][>] RUN  [UP] JUMP  [DOWN] SLIDE  [F] DROP FOOD',
@@ -122,6 +156,11 @@ const uiStrings: Strings = {
   reason_no_food: 'NO FOOD. TYPICAL.',
   reason_not_in_box: 'THAT IS NOT IN THE BOX.',
   reason_not_at_camp: 'ONLY AT YOUR CAMP.',
+  reason_food_at_camp: 'YOUR FOOD WAITS AT CAMP. PACK A SNACK.',
+  reason_not_packed: 'THAT IS NOT IN YOUR PACK.',
+  reason_no_backpack: 'YOU NEED A BACKPACK FOR THAT.',
+  reason_not_a_snack: 'THAT IS NOT A SNACK.',
+  reason_pack_full: 'YOUR PACK IS FULL.',
   reason_no_crag: 'NOTHING TO CLIMB HERE.',
   reason_already_here: 'YOU ARE ALREADY HERE.',
   reason_in_chase: 'RUN FIRST, TALK LATER!',
@@ -134,6 +173,27 @@ const uiStrings: Strings = {
   reason_out_of_stock: 'SOLD. COME BACK IN A FEW DAYS.',
   reason_too_hard: 'TOO HARD FOR YOU. YET.',
   reason_not_neighbour: 'TOO FAR TO WALK. [M] MAP',
+  // Big walls (M3)
+  reason_no_wall: 'NO SUCH WALL.',
+  reason_goal_locked: 'TOO LATE TO CHANGE YOUR GOAL NOW.',
+  reason_not_morning: 'START IN THE MORNING OR AFTERNOON.',
+  reason_no_attempts: 'NO ATTEMPTS LEFT ON THIS WALL.',
+  reason_no_partner: 'YOU NEED A PARTNER FOR THIS.',
+  reason_need_top_partner: 'THIS WALL NEEDS A TOP-TIER PARTNER.',
+  reason_not_on_wall: 'YOU ARE NOT ON A WALL.',
+  reason_must_bivy: 'TOO LATE. TIME TO BIVY.',
+  reason_crux_pending: 'FINISH THE CRUX FIRST.',
+  reason_no_crux: 'NO CRUX PENDING.',
+  reason_no_ledge: 'NO LEDGE HERE. CLIMB ON.',
+  reason_on_wall: 'YOU ARE ON THE WALL. FOCUS.',
+
+  // Loot (src/data/loot.ts): short found-lines, player voice, light accent
+  loot_trail_energy_bar: 'An energy bar, dropped on the trail.\nSomebody\'s loss.',
+  loot_trail_coins: 'Coins in the dirt. Somebody\'s day\nis worse than mine now.',
+  loot_lodge_coins: 'Change under the bar stool.\nThe bartender is not looking.',
+  loot_swan_slab_nut: 'A nut, stuck fast. I work it loose.\nFree gear, small victory.',
+  loot_meadow_sandwich: 'Half a sandwich, left on the rail.\nThe tourists never finish anything.',
+  loot_wall_lost_cam: 'A cam, weathered gray, wedged tight\nby the trail. One piece of somebody\'s rack.',
 
   // End screen and high-score entry
   score_title: 'YOUR SCORE',
@@ -155,8 +215,8 @@ const uiStrings: Strings = {
   // Pause and help
   pause_title: 'Paused',
   help_title: 'How to be a dirtbag',
-  help_keys: '<> walk  Shift run  Space jump  E do things\nUp go in  Down your camp  I pack  M map  Esc pause',
+  help_keys: '<> walk  Shift run  Space jump  E do things\nUp go in  Down camp  I pack  M map  N mute Esc pause',
 };
 
 // The table scenes use: the generic UI text plus the current area's text.
-export const strings: Strings = { ...uiStrings, ...yosemiteText };
+export const strings: Strings = { ...uiStrings, ...yosemiteText, ...tipsText };

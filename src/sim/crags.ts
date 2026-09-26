@@ -14,6 +14,7 @@ import { addTally } from './tally';
 import { backpackItem, headlampItem, statRanges, tune } from './tuning';
 import { foodCarried, raid } from './camp';
 import { partnerBringsRack } from './partners';
+import { lootAfterSend } from './loot';
 
 // One checklist line: any of its alternatives, a partner for today, or the gear (a partner who
 // brings a rack covers the rack lines).
@@ -90,6 +91,7 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
     giveItem(draft, booty, 1, events);
     addTally(draft, 'booty_found', 1);
   }
+  lootAfterSend(draft, crag.id, events);
   if (bonus !== undefined) applyEffect(draft, bonus, events);
   if (dark) {
     addTally(draft, 'dark_sends', 1);
@@ -101,10 +103,10 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
   passPhases(draft, crag.phaseCost, events);
 }
 
-// The snack-bag rule: without a backpack your food waits at the base, and the chipmunks and
-// ravens get there first.
-function leaveSnackBag(draft: GameState, events: SimEvent[]): void {
-  if (itemCount(draft, backpackItem) > 0 || foodCarried(draft).length === 0) return;
+// The snack-bag rule: without a backpack (or on a wall, a haul bag) your food waits at the base,
+// and the chipmunks and ravens get there first.
+export function leaveSnackBag(draft: GameState, events: SimEvent[], carriers: string[] = [backpackItem]): void {
+  if (carriers.some((item) => itemCount(draft, item) > 0) || foodCarried(draft).length === 0) return;
   const tuning = tune(draft);
   if (chance(draft, tuning.cragChipmunkChance)) raid(draft, 'chipmunk', pick(draft, foodCarried(draft)), 1, 'crag', events);
   if (foodCarried(draft).length > 0 && chance(draft, tuning.cragRavenChance)) {

@@ -42,4 +42,15 @@ export const valleyLookDialogues: Dialogue[] = [
     'Royal Arches, right behind the hotel. Sixteen\npitches and a pendulum. People finish it in\nthe dark. Bring a headlamp.'),
   look('look_column_astroman',
     'Astroman. The East Face of the Column, steep\nand hard, all cracks. Only the strong. Maybe\nnext year. Maybe never.'),
+  // Big-wall start points (M3): sending start_wall here uses whatever goal is set at the board.
+  look('look_column_south_face',
+    'The South Face. Nine pitches, a roof called Kor,\nand Dinner Ledge halfway up. My first real wall,\nif I ever go.'),
+  look('look_half_dome_wall',
+    'The trail to Half Dome starts here: eight miles,\nthen the Regular Route. Thank God Ledge is up\nthere. I try not to think about it.'),
+  look('look_meadow_nose',
+    'The Nose. Every dirtbag\'s reason for being here.\nFour days, a King Swing, and a Great Roof with\nmy name maybe on it.'),
+  look('look_meadow_zodiac',
+    'Zodiac. Overhanging the whole way, they say.\nMy shoulders hurt just reading the topo.'),
+  look('look_meadow_sea',
+    'Sea of Dreams. Heads and beaks and almost\nnothing solid for seven days. Not this season.\nProbably not any season.'),
 ];

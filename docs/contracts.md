@@ -56,6 +56,8 @@ so a run stays replayable; the game itself never passes overrides (only the bala
 | `borrow {npc, item}` | `not_here`, `wont_lend`, `already_borrowed`, `not_unlocked` |
 | `return_item {npc, item}` | `no_loan`, `not_here` |
 | `stash {item?}` / `unstash {item?}` (bear box, camp only) | `not_at_camp`, `no_food` / `not_in_box` |
+| `pack_snack {item}` / `unpack_snack {item}` (camp; cold food ≤1 lb, 3 slots) | `no_backpack`, `not_a_snack`, `pack_full` / `not_packed` |
+| `eat_carried {item}` (no phase; packed food is also safe from camp raids) | `not_packed` |
 | `chase_result {success, quality, droppedFood?}` | `no_chase` |
 | `crux_result {success, quality}` | — (accepted; cruxes arrive in M3, currently a no-op) |
 | any action while `state.chase !== null` | `in_chase` (only `chase_result` and `debug_*` pass) |
@@ -66,7 +68,7 @@ so a run stays replayable; the game itself never passes overrides (only the bala
 `collapsed`, `stashed`, `unstashed`, `raid {by, item, n, at}`, `weather {today, tomorrow}` (at dawn),
 `partner_hired`, `loan_started`, `loan_returned`, `loan_overdue`, `camp_changed`, `chase_start`
 (spreads `ChaseParams`), `chase_over {threat, success, distracted}`, `climbed {crag, skillGained}`,
-`benighted {crag, warmthLost}`, `crux_start`, `dialogue`, `rejected {reason}`, `run_over {cause}`.
+`benighted {crag, warmthLost}`, `packed`/`unpacked {item, n}`, `found {item?, money?, textId}`, `crux_start`, `dialogue`, `rejected {reason}`, `run_over {cause}`.
 
 `EndCause`: `'summit' | 'season_end' | 'evicted' | 'clinic'`. `ThreatId`: `'bear' | 'ranger' |
 'coyote'`. `RaiderId`: `'chipmunk' | 'raven' | 'bear'`. `Weather`: `'clear' | 'cold_snap' | 'storm'`.
@@ -116,7 +118,7 @@ All game data are typed TS modules in `src/data/`, validated by `tests/data.test
 in `src/data/types/*.ts` (`world.ts`, `things.ts`, `people.ts`, `climbing.ts`, `story.ts`, `ids.ts`),
 re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read those files. Summary:
 
-- **`Location`**: `screens` (each 320 px, no scrolling), `bg`/`bgNight` (one per screen), `groundY`,
+- **`Location`**: `screens` (each 320 px, no scrolling), `bg`/`bgNight` (one per screen), `groundY`, `ambience?` (`{sound: falls|cars|river, x?}[]`, engine plays it live),
   `exits`, `hotspots`, `props?` (animated scenery), `mapName`/`mapX`/`mapY`, `danger?` (a chance of
   trouble in certain phases while here, e.g. coyotes).
 - **`Exit`**: `side: 'left'|'right'|'up'|'down'`, `to`, `toScreen?`, `x?` (marker position for `up`/`down`).
@@ -159,6 +161,10 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
 - **`Ending`**: `{cause, style: 'clipping'|'postcard', paper?, headlineId, textId, captionId?,
   addressId?}`, one per `EndCause`.
 - **`Strings`**: `Record<string, string>`, all UI text.
+
+- **`LootEntry`** (`src/sim/types.ts`, data in `src/data/loot.ts`): `{id, where: {crag?, onTravel?, location?},
+  chance, item?, money?, textId, once?}`. crag = after a send; onTravel = map travel (to `location` if set);
+  location alone = arriving. One roll per entry per day; keep expected value under ~$0.40/day.
 
 ## Conventions
 
@@ -206,11 +212,15 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
   (`playerVoiceId(gender)` in `src/data/voices.ts`).
 - `public/assets/sfx/<id>.wav` + `manifest.json`. Tunes: `art/music/*.json` note sequences played
   through a small WebAudio square/FM synth.
+- Manifests: voice `{id, file, hash, durationMs, kind: bark|dialogue|conversation, npc?, dialogue?, node?, gender?}`,
+  id `<npc>:<bark>`, `<dialogue>:<node>` or `<conversation>:0`, player lines + `:m`/`:f`. SFX `{id, file, durationMs, loop?}`.
+  Tunes `{id, bpm, voices: [{wave: square|fm, gain, notes: [{note|null, beats}]}]}`.
 - All generated assets are reproducible from `art/` via `npm run art`; never hand-edit them.
 
 ## Debug hook
 
 `window.__dv` (dev and e2e builds), from `src/engine/debugHook.ts`:
+(also `showEvents(events)`: shows and plays SimEvents without changing state, for e2e.)
 ```ts
 { seed(n), state(): GameState, act(a: Action): SimEvent[], goto(locationId), give(itemId, n?),
   setStat(stat, value), press(key, holdMs?): Promise<void>, screenshotReady(): Promise<void>,
@@ -219,7 +229,7 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
 ```
 `view()` reports what's on screen: climber state, open modal, whether the fallback font is
 showing, world focus, current flash hint, list view, end-screen step, status-bar hint text, climb
-animation stage, active speech bubbles, and any running ambient conversation. Don't change any of
+animation stage, active speech bubbles, any running ambient conversation, and `audio {unlocked, muted, last{voice,sfx,call,tune}, recent[]}` (voice ids as in the manifest). Don't change any of
 this without a contract update — QA's tests depend on it.
 
 ## High score
@@ -270,9 +280,71 @@ wall, endCause, days, seed, gender, date }`. Owned by engine; `score` comes from
   floor(fines/100)×5)`. All tuning numbers live in `src/sim/tuning.ts` (`defaultTuning`,
   overridable per run via `newRun`'s second argument for the balance bot only).
 
-## Planned (M3)
+## M3: walls
 
-- `GameState.climb.wallId` becomes `goalRouteId`.
-- `Wall`/`Pitch` (already typed in `src/data/types/climbing.ts`) get wired into the sim: multi-day
-  wall climbs, `crux_result` starts doing something (currently accepted but a no-op).
-- Two more partners: Dee and Big Walt.
+**Data (content, `src/data/walls.ts` exports `walls: Wall[]`, the 5 walls of TASK.md 3.9).** Type changes
+in `src/data/types/climbing.ts`:
+- `Wall` adds `startLocation: LocationId` (Washington Column: `washington_column`; El Cap walls:
+  `el_cap_meadow`; Half Dome: `curry_village`), `approachPhases` (0 for Column/El Cap, 1 for Half Dome,
+  which also costs `approachWater` water jugs), `topPartnerOnly?: true` (Sea of Dreams), and
+  `summitText`/`bailText` string keys.
+- `Pitch` adds `cruxParams?: { moves: number; pumpRate: number; gearSpacing: number }` (present only when
+  `crux: true`; 2–5 per wall). `ledge: 'bivy'` marks where a day on the wall may end.
+- `Partner` (NPC) adds `tier: 'normal' | 'top'`, `wallBonus: number` (added to pitch chance),
+  `wallCovers?: ItemId[]` (their gear counts for those requirement lines on a wall) and `wallDaysSaved?:
+  number` (fewer days, so fewer supplies needed). New partners: **Dee** (top tier, `minSkill`-style unlock
+  on high skill, `wallDaysSaved: 1`) and **Big Walt** (top tier, covers all aid gear; his demand: you haul,
+  +10 hunger per wall day). Skye covers `portaledge`. The hired partner stays for the whole wall.
+- New items (content, `climbingGear.ts`): `aiders`, `ascenders`, `haul_bag`, `double_rack`, `portaledge`,
+  `hooks`, `copperheads`, `beaks`, `rivet_hangers`, `storm_fly`, `wall_food` (one person-day), and the
+  existing `water_jug` counts as one person-day of water. Used copies go on the Camp 4 board.
+- Supplies lines are `Requirement { item, count }` with count = days × 2 (you and the partner).
+
+**State (systems).** `climb` becomes `{ goalRouteId, multiplier, pitchesClimbed, summited,
+attemptsUsed }`. New `wall: WallClimb | null` = `{ wallId, pitch (next index), wallDay, partner,
+pendingCrux: CruxParams | null, placementsLastCrux }`. Supplies stay in `items`.
+
+**Actions.**
+| Action | Effect | Rejected with |
+|---|---|---|
+| `set_goal {wall}` | sets `goalRouteId` + multiplier (changeable until a wall is started) | `no_wall` |
+| `start_wall {wall}` (morning, at `startLocation`, partner hired) | approach phases, `wall` set, `attemptsUsed++` | `not_here`, `not_morning`, `too_hard`, `missing_gear`, `no_partner`, `need_top_partner`, `storm`, `no_attempts` (max `maxWallAttempts` 2) |
+| `climb_pitch` | normal pitch: rolls; crux: emits `crux_start` and waits | `not_on_wall`, `crux_pending`, `must_bivy` |
+| `crux_result {success, quality, placements}` | resolves the pending crux | `no_crux` |
+| `bivy` (evening/night on the wall) | night on the wall, eats supplies, `wallDay++` | `not_on_wall`, `no_ledge` (only on `ledge !== 'none'`; portaledge makes any pitch a ledge) |
+| `bail` | rappel: back to `startLocation`, `wall = null`, pitches kept | `not_on_wall` |
+While `state.wall !== null`, every other action is rejected `on_wall` (like `in_chase`; `debug_*` pass).
+
+**Rules (numbers in `tuning.ts`, systems tunes, qa checks).**
+- Time: each pitch costs `pitchPhaseCost` (0.5: two pitches per phase); after the evening phase you
+  must `bivy` (`must_bivy`). A normal pitch chance = `clamp(0.55 + (skill − difficulty) × 0.03 +
+  partner.wallBonus − hunger/400 − hangover × 0.08 − (warmth < 30 ? 0.1 : 0) − storm 0.2, 0.05, 0.97)`.
+  Failure: 50% lose a phase, 50% drop a piece of gear (`item_lost`, the pitch is retried).
+- Crux: `crux_start {wall, pitch, moves, pumpRate, gearSpacing}` → engine mini-game → `crux_result`.
+  A fall (`success: false`) costs a phase and 1 `wall_food`; a fall with `placements` below
+  `moves / gearSpacing / 2` is a big fall: `bigFallClinicChance` (0.3) ends the run (`clinic`),
+  otherwise a forced bail. `quality` (0–1) scales skill gain (`cruxSkillGain` × quality).
+- Bivy: warmth loss = `nightWarmthLossBase − gear warmth − ledgeBonus` (bivy ledge 6, portaledge 12) +
+  weather (storm +20, halved with `storm_fly`). Eats 2 `wall_food` + 2 `water_jug`; each missing one:
+  hunger +25 (food) or warmth −10 (water). Weather keeps rolling; a storm on the wall day gives the
+  storm pitch penalty.
+- Summit: last pitch done → `summited`, `run_over {cause: 'summit'}`. Score as built (`pitchesClimbed`
+  counts every pitch on every attempt).
+
+**Events.** `wall_started {wall}`, `pitch_done {wall, pitch, success, lost?}`, `crux_start`,
+`crux_over {success, bigFall}`, `bivy {warmthLost, ate, missing}`, `bailed {wall, pitch}`.
+
+**Engine.** Goal board: the Camp 4 bulletin board hotspot gets `opens: 'goals'`: the 5 walls with
+their checklists ticked live (✓/✗ per `Requirement`), E sets the goal; the status bar shows the goal's
+short name. At the start location a hotspot `start_wall` (content adds it). `WallScene` (topo): the
+world area shows the wall's topo (`topo_<wallId>`, artist), pitch numbers, crux marks, bivy ledges,
+the climber and haul bag at the current pitch; E = climb pitch, B = bivy (when allowed), Esc → bail
+confirm. `CruxScene`: arrow-key sequence prompts against a pump meter, Space = place gear,
+Shift = rest (pump down, time up); sends `crux_result`. `__dv` adds `view().wall {wallId, pitch,
+wallDay, pendingCrux}` and `skipCrux(success, placements)`.
+
+**Artist.** `topo_<wallId>` (120×156, day only; WallScene draws pitch ticks, climber and night itself), on-wall climber and haul bag sprites, portaledge,
+bivy ledge, crux mini-game pieces (holds, pump meter, gear icon), icons for the new items, Dee and Big Walt.
+
+**QA.** The bot gets a wall phase: `npm run sim -- --wall column|half_dome|nose|zodiac|sea` and reports
+the TASK.md 9 wall targets (Column in 12–18 days, Nose 22–28, Sea < 10%, every wall reachable).

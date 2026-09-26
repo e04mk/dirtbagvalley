@@ -1,0 +1,26 @@
+# icon_wall_food: the wall food in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #663300
+  b #996633
+  c #000000
+  d #CC9933
+  e #FFFFFF
+frame 0
+................
+................
+..aaaaaaaaaaaa..
+..aabaaaaaaaba..
+..cdbdddddddbc..
+.cddbdddddddbdc.
+.cddbdddddddbdc.
+.cddbdddddddbdc.
+.cddbdddedddbdc.
+.cddbdddedddbdc.
+..cdbdddddddbdc.
+..cdbdddddddbc..
+..cdbdddddddbc..
+..cdbdddddddbc..
+..cdbdddddddbc..
+...cbcccccccb...

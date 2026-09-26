@@ -50,5 +50,5 @@ export const lookDialogues: Dialogue[] = [
   look('look_strip_snacks',
     'The snack bag. Everything I own that I can eat.\nThe chipmunks have done the same inventory.'),
   look('look_strip_gear',
-    'My gear pile. One day it will be big enough for\nEl Cap. Today it is shoes and a beanie.'),
+    'My gear pile. One day it will be big enough\nfor El Cap.'),
 ];

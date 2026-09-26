@@ -3,6 +3,7 @@
 import type { BotOptions } from './options';
 import type { RunMetrics } from './metrics';
 import { printTargets } from './targets';
+import { printWallTargets } from './wallTargets';
 import { dollars, mean, spread } from './numbers';
 
 export type DaySnapshot = { day: number; skill: number; money: number; hunger: number; warmth: number; heat: number };
@@ -17,12 +18,13 @@ export type RunResult = {
   collapses: number;
   days: DaySnapshot[]; // one per day reached, taken at the start of the day
   metrics: RunMetrics;
+  tally: Record<string, number>; // the final state's story tally (summit_<wallId>, bails, ...)
 };
 
 // Mean skill, money and hunger at the start of chosen days, over the runs still going that day.
 function printDayTable(results: RunResult[]): void {
   console.log('Day  alive  skill  money    hunger  warmth  heat');
-  for (const day of [1, 2, 3, 5, 7, 10, 14, 18, 21, 25, 28, 30]) {
+  for (const day of [1, 2, 3, 5, 7, 10, 14, 18, 21, 25, 28, 30, 40, 50, 60]) {
     const snapshots = results.map((result) => result.days.find((entry) => entry.day === day)).filter((entry) => entry !== undefined);
     if (snapshots.length === 0) continue;
     const alive = ((100 * snapshots.length) / results.length).toFixed(0) + '%';
@@ -63,6 +65,8 @@ export function printSummary(options: BotOptions, results: RunResult[], elapsedM
   printDayTable(results);
   console.log('');
   printActionCounts(results);
+  console.log('');
+  printWallTargets(results, options.wall);
   console.log('');
   printTargets(results);
 }

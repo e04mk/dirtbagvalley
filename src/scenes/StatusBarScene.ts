@@ -12,6 +12,7 @@ import { addText, textWidth, setTextColor } from '../engine/font';
 import { COLORS } from '../engine/colors';
 import { SCREEN_WIDTH, STATUS_Y, STATUS_HEIGHT } from '../engine/layout';
 import { t, formatMoney } from '../ui/strings';
+import { isMuted } from '../engine/audio/audioCore';
 import { drawStatBar, drawDirtbagIcon, drawKarmaIcon, STAT_BAR_WIDTH, SCORE_ICON_WIDTH } from '../ui/statusIcons';
 
 // The font's capitals use rows 0-6 of each 8-row cell, so these two lines don't touch.
@@ -38,6 +39,7 @@ export class StatusBarScene extends Phaser.Scene {
   private total!: Phaser.GameObjects.BitmapText;
   private hints!: Phaser.GameObjects.BitmapText;
   private helpHint!: Phaser.GameObjects.BitmapText;
+  private goalLabel!: Phaser.GameObjects.BitmapText;
   private theme: BarTheme = DAY_THEME;
 
   constructor() {
@@ -56,15 +58,30 @@ export class StatusBarScene extends Phaser.Scene {
     this.karma = addText(this, 0, LINE_1_Y, '', COLORS.blue);
     this.total = addText(this, 0, LINE_1_Y, '', COLORS.black);
     this.hints = addText(this, LEFT, LINE_2_Y, '', COLORS.black);
-    this.helpHint = addText(this, 0, LINE_2_Y, t('hint_help'), COLORS.darkGrey);
+    this.goalLabel = addText(this, 0, LINE_2_Y, '', COLORS.black);
+    this.helpHint = addText(this, 0, LINE_2_Y, rightHints(), COLORS.darkGrey);
     this.helpHint.setX(RIGHT - textWidth(this.helpHint.text));
   }
 
   update(): void {
-    const { stats, phase } = currentState();
+    const { stats, phase, climb } = currentState();
     this.useTheme(phase === 'night' ? NIGHT_THEME : DAY_THEME);
     this.shapes.clear();
     this.shapes.fillStyle(this.theme.background).fillRect(0, STATUS_Y, SCREEN_WIDTH, STATUS_HEIGHT);
+
+    // [N] MUTE / [N] SOUND flips with the mute key, so the help corner is re-laid out each frame.
+    this.helpHint.setText(rightHints());
+    this.helpHint.setX(RIGHT - textWidth(this.helpHint.text));
+
+    // Goal indicator on line 2 (shown when no modal overlay is taking the status bar)
+    const helpX = RIGHT - textWidth(this.helpHint.text);
+    const showGoal = currentModal() === null && climb.goalRouteId !== null;
+    if (showGoal) {
+      this.goalLabel.setText(t('status_goal', { wall: wallShortName(climb.goalRouteId!) })).setVisible(true);
+      this.goalLabel.setX(helpX - textWidth(this.goalLabel.text) - 8);
+    } else {
+      this.goalLabel.setVisible(false);
+    }
 
     // Left side: money, then a label and a little bar for each stat.
     this.money.setText(formatMoney(stats.money));
@@ -86,7 +103,8 @@ export class StatusBarScene extends Phaser.Scene {
 
     this.layoutScore(stats.dirtbag, stats.karma);
     this.hints.setText(this.currentHints());
-    setShownHint(this.hints.text);
+    const goalStr = climb.goalRouteId ? t('status_goal', { wall: wallShortName(climb.goalRouteId) }) : '';
+    setShownHint(goalStr ? `${this.hints.text}  ${goalStr}` : this.hints.text);
     this.helpHint.setVisible(currentModal() === null);
   }
 
@@ -97,7 +115,7 @@ export class StatusBarScene extends Phaser.Scene {
     setTextColor(this, this.money, theme.money);
     setTextColor(this, this.skillNumber, theme.money);
     for (const stat of this.statLabels) setTextColor(this, stat.label, theme.ink);
-    for (const label of [this.plus, this.total, this.hints]) setTextColor(this, label, theme.ink);
+    for (const label of [this.plus, this.total, this.hints, this.goalLabel]) setTextColor(this, label, theme.ink);
     setTextColor(this, this.helpHint, theme.faint);
   }
 
@@ -128,7 +146,10 @@ export class StatusBarScene extends Phaser.Scene {
     const focus = worldFocus();
     // [M] MAP is always there in the world: it's the only way to reach other places. Then
     // [E] with a name, shortened if needed, then the rest if there is still room.
-    const room = Math.floor((SCREEN_WIDTH - 6 - textWidth(t('hint_help')) - 6) / 6);
+    const rightBound = this.goalLabel.visible
+      ? this.goalLabel.x - 6
+      : this.helpHint.x - 6;
+    const room = Math.floor((rightBound - LEFT) / 6);
     const hints = [t('hint_walk'), climber.place === 'strip' ? t('hint_camp_up') : t('hint_map')];
     const path = climber.place === 'world' ? nearPathExit() : null;
     if (path) hints.push(t(path.side === 'up' ? 'hint_enter' : 'hint_go_down'));
@@ -148,5 +169,21 @@ export class StatusBarScene extends Phaser.Scene {
   private actHint(name: string, verb: string, maxLength: number): string {
     const full = t('hint_act', { label: name.toUpperCase() });
     return full.length <= maxLength ? full : t('hint_act', { label: verb.toUpperCase() });
+  }
+}
+
+// The grey corner on the right of line 2: the mute key and help.
+function rightHints(): string {
+  return `${t(isMuted() ? 'hint_sound_on' : 'hint_sound_off')}  ${t('hint_help')}`;
+}
+
+function wallShortName(id: string): string {
+  switch (id) {
+    case 'column': return 'COLUMN';
+    case 'half_dome': return 'HALF DOME';
+    case 'nose': return 'THE NOSE';
+    case 'zodiac': return 'ZODIAC';
+    case 'sea': return 'SEA OF DREAMS';
+    default: return id.toUpperCase();
   }
 }

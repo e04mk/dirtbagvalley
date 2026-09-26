@@ -1,0 +1,1453 @@
+[
+ {
+  "id": "bartender_chat_degnans:start",
+  "file": "bartender_bartender_chat_degnans_start.wav",
+  "hash": "9c50272c91d8",
+  "durationMs": 1017,
+  "kind": "dialogue",
+  "say": "Hey, hon.",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_degnans",
+  "node": "start"
+ },
+ {
+  "id": "bartender_chat_nigel:start",
+  "file": "bartender_bartender_chat_nigel_start.wav",
+  "hash": "04c0bb94e5ce",
+  "durationMs": 1045,
+  "kind": "dialogue",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_nigel",
+  "node": "start",
+  "say": "Mm-hm."
+ },
+ {
+  "id": "bartender_chat_rangers:start",
+  "file": "bartender_bartender_chat_rangers_start.wav",
+  "hash": "9c50272c91d8",
+  "durationMs": 1121,
+  "kind": "dialogue",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_rangers",
+  "node": "start",
+  "say": "Hey, hon."
+ },
+ {
+  "id": "bartender_chat_smell:start",
+  "file": "bartender_bartender_chat_smell_start.wav",
+  "hash": "64c719d93b1c",
+  "durationMs": 1054,
+  "kind": "dialogue",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_smell",
+  "node": "start",
+  "say": "What'll it be?"
+ },
+ {
+  "id": "bartender_chat_stonemasters:start",
+  "file": "bartender_bartender_chat_stonemasters_start.wav",
+  "hash": "59e6d9a0d0e7",
+  "durationMs": 1602,
+  "kind": "dialogue",
+  "say": "Heard some stories.",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_stonemasters",
+  "node": "start"
+ },
+ {
+  "id": "bartender_chat_tab:start",
+  "file": "bartender_bartender_chat_tab_start.wav",
+  "hash": "9c50272c91d8",
+  "durationMs": 1071,
+  "kind": "dialogue",
+  "npc": "bartender",
+  "dialogue": "bartender_chat_tab",
+  "node": "start",
+  "say": "Hey, hon."
+ },
+ {
+  "id": "bartender:chalk",
+  "file": "bartender_chalk.wav",
+  "hash": "559c85e684a1",
+  "durationMs": 1747,
+  "kind": "bark",
+  "npc": "bartender",
+  "say": "You climbers tip in chalk."
+ },
+ {
+  "id": "bartender:last_call",
+  "file": "bartender_last_call.wav",
+  "hash": "7e7ec37905ab",
+  "durationMs": 1470,
+  "kind": "bark",
+  "npc": "bartender",
+  "say": "Last call's at one."
+ },
+ {
+  "id": "bartender:shoes",
+  "file": "bartender_shoes.wav",
+  "hash": "0b9bb3ee3ec8",
+  "durationMs": 1870,
+  "kind": "bark",
+  "npc": "bartender",
+  "say": "No shoes, no service."
+ },
+ {
+  "id": "bartender:what",
+  "file": "bartender_what.wav",
+  "hash": "1b50fffcb75f",
+  "durationMs": 1437,
+  "kind": "bark",
+  "npc": "bartender",
+  "say": "What'll it be, hon?"
+ },
+ {
+  "id": "big_walt_talk:start",
+  "file": "big_walt_big_walt_talk_start.wav",
+  "hash": "2d64d5cf0604",
+  "durationMs": 1791,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "big_walt_talk",
+  "node": "start",
+  "say": "Well, look who's here."
+ },
+ {
+  "id": "big_walt:forty",
+  "file": "big_walt_forty.wav",
+  "hash": "3dfda7103e7f",
+  "durationMs": 1945,
+  "kind": "bark",
+  "npc": "big_walt",
+  "say": "Forty times up that thing."
+ },
+ {
+  "id": "big_walt:haul",
+  "file": "big_walt_haul.wav",
+  "hash": "7baaa54a3fb5",
+  "durationMs": 2906,
+  "kind": "bark",
+  "npc": "big_walt",
+  "say": "Haul, haul, haul."
+ },
+ {
+  "id": "big_walt:heavy",
+  "file": "big_walt_heavy.wav",
+  "hash": "4638fb04068f",
+  "durationMs": 1755,
+  "kind": "bark",
+  "npc": "big_walt",
+  "say": "Rack is heavy? Good."
+ },
+ {
+  "id": "big_walt:kid",
+  "file": "big_walt_kid.wav",
+  "hash": "6a26ac7ebb66",
+  "durationMs": 1247,
+  "kind": "bark",
+  "npc": "big_walt",
+  "say": "Move it, kid."
+ },
+ {
+  "id": "big_walt:pig",
+  "file": "big_walt_pig.wav",
+  "hash": "f93b10a07d95",
+  "durationMs": 1398,
+  "kind": "bark",
+  "npc": "big_walt",
+  "say": "Don't wake the pig."
+ },
+ {
+  "id": "conv_bar_nose:0",
+  "file": "bartender_conv_bar_nose_0.wav",
+  "hash": "b0f72ec078a2",
+  "durationMs": 1397,
+  "kind": "conversation",
+  "say": "Leaving for the Nose yet?",
+  "npc": "bartender",
+  "conversation": "conv_bar_nose"
+ },
+ {
+  "id": "conv_bar_tab:0",
+  "file": "nigel_conv_bar_tab_0.wav",
+  "hash": "d04746a0bc8d",
+  "durationMs": 1985,
+  "kind": "conversation",
+  "say": "Put it on me tab, love.",
+  "npc": "nigel",
+  "conversation": "conv_bar_tab"
+ },
+ {
+  "id": "conv_dee_tourist_stonemasters:0",
+  "file": "tourist_us_conv_dee_tourist_stonemasters_0.wav",
+  "hash": "ff92f7911557",
+  "durationMs": 1967,
+  "kind": "conversation",
+  "say": "Did a guy free-solo this once?",
+  "npc": "tourist_us",
+  "conversation": "conv_dee_tourist_stonemasters"
+ },
+ {
+  "id": "conv_lasse_nigel_brew:0",
+  "file": "nigel_conv_lasse_nigel_brew_0.wav",
+  "hash": "cb53f26c0fd0",
+  "durationMs": 1324,
+  "kind": "conversation",
+  "say": "Fancy a brew, Lasse?",
+  "npc": "nigel",
+  "conversation": "conv_lasse_nigel_brew"
+ },
+ {
+  "id": "conv_lasse_nigel_cold:0",
+  "file": "lasse_conv_lasse_nigel_cold_0.wav",
+  "hash": "78964584585b",
+  "durationMs": 2077,
+  "kind": "conversation",
+  "say": "Jeesus, itt is kåld.",
+  "npc": "lasse",
+  "conversation": "conv_lasse_nigel_cold"
+ },
+ {
+  "id": "conv_lasse_skye_fika:0",
+  "file": "lasse_conv_lasse_skye_fika_0.wav",
+  "hash": "08f0bfa3f20c",
+  "durationMs": 1624,
+  "kind": "conversation",
+  "say": "Skaj. Fiika?",
+  "npc": "lasse",
+  "conversation": "conv_lasse_skye_fika"
+ },
+ {
+  "id": "conv_lasse_skye_ikea:0",
+  "file": "skye_conv_lasse_skye_ikea_0.wav",
+  "hash": "e71469f44546",
+  "durationMs": 2768,
+  "kind": "conversation",
+  "say": "Lasse, is IKEA, like, a vibe?",
+  "npc": "skye",
+  "conversation": "conv_lasse_skye_ikea"
+ },
+ {
+  "id": "conv_lodge_nigel_bartender_loot:0",
+  "file": "nigel_conv_lodge_nigel_bartender_loot_0.wav",
+  "hash": "b03be81e345d",
+  "durationMs": 1498,
+  "kind": "conversation",
+  "say": "Found a cam stuck in a crack.",
+  "npc": "nigel",
+  "conversation": "conv_lodge_nigel_bartender_loot"
+ },
+ {
+  "id": "conv_ranger_lasse:0",
+  "file": "ranger_conv_ranger_lasse_0.wav",
+  "hash": "072c1c8124cc",
+  "durationMs": 805,
+  "kind": "conversation",
+  "say": "Receipt, sir?",
+  "npc": "ranger",
+  "conversation": "conv_ranger_lasse"
+ },
+ {
+  "id": "conv_ranger_nigel:0",
+  "file": "ranger_conv_ranger_nigel_0.wav",
+  "hash": "2f7a21e31d4e",
+  "durationMs": 1337,
+  "kind": "conversation",
+  "say": "Is that an open container?",
+  "npc": "ranger",
+  "conversation": "conv_ranger_nigel"
+ },
+ {
+  "id": "conv_ranger_skye_cement:0",
+  "file": "ranger_conv_ranger_skye_cement_0.wav",
+  "hash": "296eb47f1e0e",
+  "durationMs": 1497,
+  "kind": "conversation",
+  "say": "Sierra cement up top today.",
+  "npc": "ranger",
+  "conversation": "conv_ranger_skye_cement"
+ },
+ {
+  "id": "conv_tourists_bears:0",
+  "file": "tourist_us_conv_tourists_bears_0.wav",
+  "hash": "55393670afa1",
+  "durationMs": 1148,
+  "kind": "conversation",
+  "say": "Seen any bears?",
+  "npc": "tourist_us",
+  "conversation": "conv_tourists_bears"
+ },
+ {
+  "id": "conv_tourists_half_dome:0",
+  "file": "tourist_us_conv_tourists_half_dome_0.wav",
+  "hash": "acb3ce2bf8c8",
+  "durationMs": 1695,
+  "kind": "conversation",
+  "say": "Say, is that Half Dome?",
+  "npc": "tourist_us",
+  "conversation": "conv_tourists_half_dome"
+ },
+ {
+  "id": "conv_walt_dee_haulbag:0",
+  "file": "big_walt_conv_walt_dee_haulbag_0.wav",
+  "hash": "c8bc349dad88",
+  "durationMs": 2303,
+  "kind": "conversation",
+  "say": "Dee. Still no haul bag?",
+  "npc": "big_walt",
+  "conversation": "conv_walt_dee_haulbag"
+ },
+ {
+  "id": "conv_walt_ranger_fee:0",
+  "file": "ranger_conv_walt_ranger_fee_0.wav",
+  "hash": "e1407c2d6f33",
+  "durationMs": 1333,
+  "kind": "conversation",
+  "say": "Walt. Paid your three bucks?",
+  "npc": "ranger",
+  "conversation": "conv_walt_ranger_fee"
+ },
+ {
+  "id": "conv_yosar_skye_sweep:0",
+  "file": "yosar_captain_conv_yosar_skye_sweep_0.wav",
+  "hash": "8016f33db49e",
+  "durationMs": 2136,
+  "kind": "conversation",
+  "say": "Rangers sweep tonight, Skye.",
+  "npc": "yosar_captain",
+  "conversation": "conv_yosar_skye_sweep"
+ },
+ {
+  "id": "conv_yosar_skye:0",
+  "file": "yosar_captain_conv_yosar_skye_0.wav",
+  "hash": "c29633578ec2",
+  "durationMs": 1895,
+  "kind": "conversation",
+  "say": "Skye, where are your shoes?",
+  "npc": "yosar_captain",
+  "conversation": "conv_yosar_skye"
+ },
+ {
+  "id": "dee_chat_haul:start",
+  "file": "dee_dee_chat_haul_start.wav",
+  "hash": "aa60f714d37a",
+  "durationMs": 1715,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_chat_haul",
+  "node": "start",
+  "say": "Hauling is for suckers."
+ },
+ {
+  "id": "dee_chat_loot:start",
+  "file": "dee_dee_chat_loot_start.wav",
+  "hash": "ffa267e6ae96",
+  "durationMs": 1863,
+  "kind": "dialogue",
+  "say": "Found a stuck cam once.",
+  "npc": "dee",
+  "dialogue": "dee_chat_loot",
+  "node": "start"
+ },
+ {
+  "id": "dee_chat_naday:start",
+  "file": "dee_dee_chat_naday_start.wav",
+  "hash": "89ccff14727a",
+  "durationMs": 2125,
+  "kind": "dialogue",
+  "say": "Nose in a day. Someday.",
+  "npc": "dee",
+  "dialogue": "dee_chat_naday",
+  "node": "start"
+ },
+ {
+  "id": "dee_chat_nose:start",
+  "file": "dee_dee_chat_nose_start.wav",
+  "hash": "b5b8977aeaad",
+  "durationMs": 1686,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_chat_nose",
+  "node": "start",
+  "say": "One day. Watch."
+ },
+ {
+  "id": "dee_chat_topo:start",
+  "file": "dee_dee_chat_topo_start.wav",
+  "hash": "98225c3cb7c9",
+  "durationMs": 1438,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_chat_topo",
+  "node": "start",
+  "say": "Memorize the topo."
+ },
+ {
+  "id": "dee_chat_walt:start",
+  "file": "dee_dee_chat_walt_start.wav",
+  "hash": "7f6d75b9543e",
+  "durationMs": 1219,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_chat_walt",
+  "node": "start",
+  "say": "Respect, though."
+ },
+ {
+  "id": "dee_chat_weight:start",
+  "file": "dee_dee_chat_weight_start.wav",
+  "hash": "ab55039b6595",
+  "durationMs": 1324,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_chat_weight",
+  "node": "start",
+  "say": "Ounces, man."
+ },
+ {
+  "id": "dee_talk:start",
+  "file": "dee_dee_talk_start.wav",
+  "hash": "ab6ae7265a70",
+  "durationMs": 1823,
+  "kind": "dialogue",
+  "npc": "dee",
+  "dialogue": "dee_talk",
+  "node": "start",
+  "say": "You climbing, or talking?"
+ },
+ {
+  "id": "dee:clean",
+  "file": "dee_clean.wav",
+  "hash": "9b57b90171af",
+  "durationMs": 1116,
+  "kind": "bark",
+  "npc": "dee",
+  "say": "Send it clean."
+ },
+ {
+  "id": "dee:no_falls",
+  "file": "dee_no_falls.wav",
+  "hash": "1f67500c0822",
+  "durationMs": 1450,
+  "kind": "bark",
+  "npc": "dee",
+  "say": "No falls today."
+ },
+ {
+  "id": "dee:race",
+  "file": "dee_race.wav",
+  "hash": "2ffffd876e6c",
+  "durationMs": 1402,
+  "kind": "bark",
+  "npc": "dee",
+  "say": "Race ya to the top."
+ },
+ {
+  "id": "dee:slow_f",
+  "file": "dee_slow_f.wav",
+  "hash": "6a1916723cbe",
+  "durationMs": 1487,
+  "kind": "bark",
+  "npc": "dee",
+  "say": "You're slow, sister."
+ },
+ {
+  "id": "dee:slow_m",
+  "file": "dee_slow_m.wav",
+  "hash": "6d3baaa5542d",
+  "durationMs": 1487,
+  "kind": "bark",
+  "npc": "dee",
+  "say": "You're slow, brother."
+ },
+ {
+  "id": "intro_raven_flees:start:f",
+  "file": "player_f_intro_raven_flees_start.wav",
+  "hash": "22d9bf93c788",
+  "durationMs": 1707,
+  "kind": "dialogue",
+  "dialogue": "intro_raven_flees",
+  "node": "start",
+  "gender": "f",
+  "say": "Hej! Gåå vej!"
+ },
+ {
+  "id": "intro_raven_flees:start:m",
+  "file": "player_m_intro_raven_flees_start.wav",
+  "hash": "71bb98507ac4",
+  "durationMs": 1420,
+  "kind": "dialogue",
+  "dialogue": "intro_raven_flees",
+  "node": "start",
+  "gender": "m",
+  "say": "Hej! Gåå vej!"
+ },
+ {
+  "id": "intro_wake:start:f",
+  "file": "player_f_intro_wake_start.wav",
+  "hash": "cf4ed93fecde",
+  "durationMs": 1649,
+  "kind": "dialogue",
+  "dialogue": "intro_wake",
+  "node": "start",
+  "gender": "f",
+  "say": "Jeesus, så kåld."
+ },
+ {
+  "id": "intro_wake:start:m",
+  "file": "player_m_intro_wake_start.wav",
+  "hash": "e1065d2660a8",
+  "durationMs": 2337,
+  "kind": "dialogue",
+  "dialogue": "intro_wake",
+  "node": "start",
+  "gender": "m",
+  "say": "Jeesus, så kåld."
+ },
+ {
+  "id": "lasse_chat_camalot:start",
+  "file": "lasse_lasse_chat_camalot_start.wav",
+  "hash": "594a74ac8c0e",
+  "durationMs": 501,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_camalot",
+  "node": "start",
+  "say": "Hej."
+ },
+ {
+  "id": "lasse_chat_el_cap:start",
+  "file": "lasse_lasse_chat_el_cap_start.wav",
+  "hash": "1a638272d49b",
+  "durationMs": 1171,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_el_cap",
+  "node": "start",
+  "say": "Jeesus."
+ },
+ {
+  "id": "lasse_chat_fee:start",
+  "file": "lasse_lasse_chat_fee_start.wav",
+  "hash": "0232dab337b3",
+  "durationMs": 1607,
+  "kind": "dialogue",
+  "say": "Öh, tre dollar.",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_fee",
+  "node": "start"
+ },
+ {
+  "id": "lasse_chat_fika:start",
+  "file": "lasse_lasse_chat_fika_start.wav",
+  "hash": "9a2642be8d28",
+  "durationMs": 1032,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_fika",
+  "node": "start",
+  "say": "Åh, fiika."
+ },
+ {
+  "id": "lasse_chat_mamma:start",
+  "file": "lasse_lasse_chat_mamma_start.wav",
+  "hash": "f3f8661ac206",
+  "durationMs": 932,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_mamma",
+  "node": "start",
+  "say": "Hej, hej."
+ },
+ {
+  "id": "lasse_chat_rain:start",
+  "file": "lasse_lasse_chat_rain_start.wav",
+  "hash": "056e9eefd669",
+  "durationMs": 857,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_rain",
+  "node": "start",
+  "say": "Åh, hej."
+ },
+ {
+  "id": "lasse_chat_stonemasters:start",
+  "file": "lasse_lasse_chat_stonemasters_start.wav",
+  "hash": "1ce8a9b98594",
+  "durationMs": 1793,
+  "kind": "dialogue",
+  "say": "Jaha, sådär.",
+  "npc": "lasse",
+  "dialogue": "lasse_chat_stonemasters",
+  "node": "start"
+ },
+ {
+  "id": "lasse_talk:start",
+  "file": "lasse_lasse_talk_start.wav",
+  "hash": "f877ce0475af",
+  "durationMs": 1220,
+  "kind": "dialogue",
+  "npc": "lasse",
+  "dialogue": "lasse_talk",
+  "node": "start",
+  "say": "Hej! Svedd?"
+ },
+ {
+  "id": "lasse:beer",
+  "file": "lasse_beer.wav",
+  "hash": "cb48dcd0344d",
+  "durationMs": 2091,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Is datt bir? Tjiers!"
+ },
+ {
+  "id": "lasse:brother",
+  "file": "lasse_brother.wav",
+  "hash": "34fd50e78a2d",
+  "durationMs": 2051,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Hej, broder! Fiika?"
+ },
+ {
+  "id": "lasse:bun",
+  "file": "lasse_bun.wav",
+  "hash": "bd20e04b367b",
+  "durationMs": 1570,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Hävv a sinnamon bann."
+ },
+ {
+  "id": "lasse:bun_gone",
+  "file": "lasse_bun_gone.wav",
+  "hash": "b29dea7566bb",
+  "durationMs": 1598,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Maj bann... gånn."
+ },
+ {
+  "id": "lasse:camalot",
+  "file": "lasse_camalot.wav",
+  "hash": "cf15478f1767",
+  "durationMs": 1781,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Hävv ju siin maj kamalått?"
+ },
+ {
+  "id": "lasse:cold",
+  "file": "lasse_cold.wav",
+  "hash": "78964584585b",
+  "durationMs": 2237,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Jeesus, itt is kåld."
+ },
+ {
+  "id": "lasse:fika",
+  "file": "lasse_fika.wav",
+  "hash": "e8dd00f9d1de",
+  "durationMs": 1503,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Hej! Fiika?"
+ },
+ {
+  "id": "lasse:fire",
+  "file": "lasse_fire.wav",
+  "hash": "bb331746d0bd",
+  "durationMs": 1716,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Fajer tunajt. Sitt!"
+ },
+ {
+  "id": "lasse:raven",
+  "file": "lasse_raven.wav",
+  "hash": "ad9c6b0e7f2d",
+  "durationMs": 2433,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Jor granola! Itt flajs!"
+ },
+ {
+  "id": "lasse:sister",
+  "file": "lasse_sister.wav",
+  "hash": "c05d9e5a6e56",
+  "durationMs": 2005,
+  "kind": "bark",
+  "npc": "lasse",
+  "say": "Hej, sister! Fiika?"
+ },
+ {
+  "id": "nigel_chat_naday:start",
+  "file": "nigel_nigel_chat_naday_start.wav",
+  "hash": "2fd5838ba354",
+  "durationMs": 1614,
+  "kind": "dialogue",
+  "say": "Nose in a day? Ha!",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_naday",
+  "node": "start"
+ },
+ {
+  "id": "nigel_chat_nose:start",
+  "file": "nigel_nigel_chat_nose_start.wav",
+  "hash": "361b0c55e310",
+  "durationMs": 627,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_nose",
+  "node": "start",
+  "say": "Right."
+ },
+ {
+  "id": "nigel_chat_pint:start",
+  "file": "nigel_nigel_chat_pint_start.wav",
+  "hash": "f45ef5255564",
+  "durationMs": 662,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_pint",
+  "node": "start",
+  "say": "Cheers."
+ },
+ {
+  "id": "nigel_chat_runout:start",
+  "file": "nigel_nigel_chat_runout_start.wav",
+  "hash": "d2b1dc3ff97f",
+  "durationMs": 952,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_runout",
+  "node": "start",
+  "say": "Bloody hell."
+ },
+ {
+  "id": "nigel_chat_sweep:start",
+  "file": "nigel_nigel_chat_sweep_start.wav",
+  "hash": "b129249fec3d",
+  "durationMs": 1242,
+  "kind": "dialogue",
+  "say": "Rangers are sweeping.",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_sweep",
+  "node": "start"
+ },
+ {
+  "id": "nigel_chat_tea:start",
+  "file": "nigel_nigel_chat_tea_start.wav",
+  "hash": "a966febdc2ff",
+  "durationMs": 430,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_tea",
+  "node": "start",
+  "say": "Tea!"
+ },
+ {
+  "id": "nigel_chat_weather:start",
+  "file": "nigel_nigel_chat_weather_start.wav",
+  "hash": "1247441ff92f",
+  "durationMs": 1300,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_chat_weather",
+  "node": "start",
+  "say": "Sunshine. Again."
+ },
+ {
+  "id": "nigel_talk:start",
+  "file": "nigel_nigel_talk_start.wav",
+  "hash": "82881bc2a541",
+  "durationMs": 580,
+  "kind": "dialogue",
+  "npc": "nigel",
+  "dialogue": "nigel_talk",
+  "node": "start",
+  "say": "Ey up!"
+ },
+ {
+  "id": "nigel:brew_f",
+  "file": "nigel_brew_f.wav",
+  "hash": "bb28bd9b67fc",
+  "durationMs": 964,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Brew's on, love!"
+ },
+ {
+  "id": "nigel:brew_m",
+  "file": "nigel_brew_m.wav",
+  "hash": "f9f4102c870a",
+  "durationMs": 789,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Brew's on, mate!"
+ },
+ {
+  "id": "nigel:cheers_f",
+  "file": "nigel_cheers_f.wav",
+  "hash": "b03d8be8c614",
+  "durationMs": 836,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Cheers, love."
+ },
+ {
+  "id": "nigel:cheers_m",
+  "file": "nigel_cheers_m.wav",
+  "hash": "35cfbcee4f04",
+  "durationMs": 871,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Cheers, mate."
+ },
+ {
+  "id": "nigel:freezing",
+  "file": "nigel_freezing.wav",
+  "hash": "ae4adbae8e03",
+  "durationMs": 1324,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Bloody freezing, innit?"
+ },
+ {
+  "id": "nigel:pint",
+  "file": "nigel_pint.wav",
+  "hash": "737d4e5d6cda",
+  "durationMs": 848,
+  "kind": "bark",
+  "npc": "nigel",
+  "say": "Pint later?"
+ },
+ {
+  "id": "ranger_chat_bears:start",
+  "file": "ranger_ranger_chat_bears_start.wav",
+  "hash": "0bb6a0a2ecb8",
+  "durationMs": 210,
+  "kind": "dialogue",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_bears",
+  "node": "start",
+  "say": "Heh."
+ },
+ {
+  "id": "ranger_chat_box:start",
+  "file": "ranger_ranger_chat_box_start.wav",
+  "hash": "cfd41570a981",
+  "durationMs": 464,
+  "kind": "dialogue",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_box",
+  "node": "start",
+  "say": "Morning."
+ },
+ {
+  "id": "ranger_chat_fee:start",
+  "file": "ranger_ranger_chat_fee_start.wav",
+  "hash": "60804dff5cdf",
+  "durationMs": 809,
+  "kind": "dialogue",
+  "say": "Three dollars.",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_fee",
+  "node": "start"
+ },
+ {
+  "id": "ranger_chat_limit:start",
+  "file": "ranger_ranger_chat_limit_start.wav",
+  "hash": "b25c19502890",
+  "durationMs": 793,
+  "kind": "dialogue",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_limit",
+  "node": "start",
+  "say": "Seven nights."
+ },
+ {
+  "id": "ranger_chat_smell:start",
+  "file": "ranger_ranger_chat_smell_start.wav",
+  "hash": "82d1aa623a89",
+  "durationMs": 530,
+  "kind": "dialogue",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_smell",
+  "node": "start",
+  "say": "Hm."
+ },
+ {
+  "id": "ranger_chat_sweep:start",
+  "file": "ranger_ranger_chat_sweep_start.wav",
+  "hash": "1355320cbcba",
+  "durationMs": 810,
+  "kind": "dialogue",
+  "say": "Sweep tonight.",
+  "npc": "ranger",
+  "dialogue": "ranger_chat_sweep",
+  "node": "start"
+ },
+ {
+  "id": "ranger:bear",
+  "file": "ranger_bear.wav",
+  "hash": "65c7dab635e9",
+  "durationMs": 1079,
+  "kind": "bark",
+  "npc": "ranger",
+  "say": "Bear! Bear in camp!"
+ },
+ {
+  "id": "ranger:box",
+  "file": "ranger_box.wav",
+  "hash": "5aec4c54e8e3",
+  "durationMs": 1397,
+  "kind": "bark",
+  "npc": "ranger",
+  "say": "Food in the box, pal."
+ },
+ {
+  "id": "ranger:limit",
+  "file": "ranger_limit.wav",
+  "hash": "f50ec1388389",
+  "durationMs": 1747,
+  "kind": "bark",
+  "npc": "ranger",
+  "say": "Seven nights max, folks."
+ },
+ {
+  "id": "ranger:morning",
+  "file": "ranger_morning.wav",
+  "hash": "6c7b710035a3",
+  "durationMs": 1829,
+  "kind": "bark",
+  "npc": "ranger",
+  "say": "Rise and shine, campers."
+ },
+ {
+  "id": "ranger:permit",
+  "file": "ranger_permit.wav",
+  "hash": "5176c31d213b",
+  "durationMs": 1270,
+  "kind": "bark",
+  "npc": "ranger",
+  "say": "Got your receipt, pal?"
+ },
+ {
+  "id": "security_chat_coffee:start",
+  "file": "security_security_chat_coffee_start.wav",
+  "hash": "8040dc647492",
+  "durationMs": 360,
+  "kind": "dialogue",
+  "npc": "security",
+  "dialogue": "security_chat_coffee",
+  "node": "start",
+  "say": "Sir? Ma'am?"
+ },
+ {
+  "id": "security_chat_dress:start",
+  "file": "security_security_chat_dress_start.wav",
+  "hash": "fc25fcadeed7",
+  "durationMs": 569,
+  "kind": "dialogue",
+  "npc": "security",
+  "dialogue": "security_chat_dress",
+  "node": "start",
+  "say": "Hm."
+ },
+ {
+  "id": "security_chat_guest:start",
+  "file": "security_security_chat_guest_start.wav",
+  "hash": "db9bd1b840f6",
+  "durationMs": 801,
+  "kind": "dialogue",
+  "npc": "security",
+  "dialogue": "security_chat_guest",
+  "node": "start",
+  "say": "Excuse me."
+ },
+ {
+  "id": "security:chalk",
+  "file": "security_chalk.wav",
+  "hash": "d73ef345899a",
+  "durationMs": 685,
+  "kind": "bark",
+  "npc": "security",
+  "say": "Is that... chalk?"
+ },
+ {
+  "id": "security:guest",
+  "file": "security_guest.wav",
+  "hash": "f91880d3d75a",
+  "durationMs": 1115,
+  "kind": "bark",
+  "npc": "security",
+  "say": "Are you a guest, sir?"
+ },
+ {
+  "id": "security:guest_f",
+  "file": "security_guest_f.wav",
+  "hash": "7d04d1ab5986",
+  "durationMs": 1347,
+  "kind": "bark",
+  "npc": "security",
+  "say": "Are you a guest, ma'am?"
+ },
+ {
+  "id": "security:sofa",
+  "file": "security_sofa.wav",
+  "hash": "c775b2dcc1f5",
+  "durationMs": 1242,
+  "kind": "bark",
+  "npc": "security",
+  "say": "Off the sofa, please."
+ },
+ {
+  "id": "shop_clerk_chat_chamonix:start",
+  "file": "shop_clerk_shop_clerk_chat_chamonix_start.wav",
+  "hash": "0012b51cf372",
+  "durationMs": 1712,
+  "kind": "dialogue",
+  "npc": "shop_clerk",
+  "dialogue": "shop_clerk_chat_chamonix",
+  "node": "start",
+  "say": "Ah, Chamonix."
+ },
+ {
+  "id": "shop_clerk_chat_friend:start",
+  "file": "shop_clerk_shop_clerk_chat_friend_start.wav",
+  "hash": "e2166ad3212f",
+  "durationMs": 1138,
+  "kind": "dialogue",
+  "npc": "shop_clerk",
+  "dialogue": "shop_clerk_chat_friend",
+  "node": "start",
+  "say": "Oh la la."
+ },
+ {
+  "id": "shop_clerk_chat_loot:start",
+  "file": "shop_clerk_shop_clerk_chat_loot_start.wav",
+  "hash": "a20d1390fc80",
+  "durationMs": 2566,
+  "kind": "dialogue",
+  "say": "Ah, oui, ze gear.",
+  "npc": "shop_clerk",
+  "dialogue": "shop_clerk_chat_loot",
+  "node": "start"
+ },
+ {
+  "id": "shop_clerk_chat_rope:start",
+  "file": "shop_clerk_shop_clerk_chat_rope_start.wav",
+  "hash": "62a70d9ddba6",
+  "durationMs": 1341,
+  "kind": "dialogue",
+  "npc": "shop_clerk",
+  "dialogue": "shop_clerk_chat_rope",
+  "node": "start",
+  "say": "Ah, ze rope."
+ },
+ {
+  "id": "shop_clerk_chat_shoes:start",
+  "file": "shop_clerk_shop_clerk_chat_shoes_start.wav",
+  "hash": "e2166ad3212f",
+  "durationMs": 1138,
+  "kind": "dialogue",
+  "npc": "shop_clerk",
+  "dialogue": "shop_clerk_chat_shoes",
+  "node": "start",
+  "say": "Oh la la."
+ },
+ {
+  "id": "shop_clerk:nose",
+  "file": "shop_clerk_nose.wav",
+  "hash": "cd220a805488",
+  "durationMs": 2316,
+  "kind": "bark",
+  "npc": "shop_clerk",
+  "say": "Ze Nohze, magnifique!"
+ },
+ {
+  "id": "shop_clerk:pump",
+  "file": "shop_clerk_pump.wav",
+  "hash": "26a8078a0343",
+  "durationMs": 2328,
+  "kind": "bark",
+  "npc": "shop_clerk",
+  "say": "Oh la la, ze peump!"
+ },
+ {
+  "id": "shop_clerk:rope",
+  "file": "shop_clerk_rope.wav",
+  "hash": "f5c6aeac9bce",
+  "durationMs": 2862,
+  "kind": "bark",
+  "npc": "shop_clerk",
+  "say": "Ze rope iss nouve. Nott iou."
+ },
+ {
+  "id": "shop_clerk:touch",
+  "file": "shop_clerk_touch.wav",
+  "hash": "e124fb782117",
+  "durationMs": 1985,
+  "kind": "bark",
+  "npc": "shop_clerk",
+  "say": "Iou tautch, iou baille!"
+ },
+ {
+  "id": "skye_chat_boulder:start",
+  "file": "skye_skye_chat_boulder_start.wav",
+  "hash": "18121a0e33fc",
+  "durationMs": 672,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_chat_boulder",
+  "node": "start",
+  "say": "Duuude."
+ },
+ {
+  "id": "skye_chat_chipmunk:start",
+  "file": "skye_skye_chat_chipmunk_start.wav",
+  "hash": "7dce6216aede",
+  "durationMs": 1296,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_chat_chipmunk",
+  "node": "start",
+  "say": "Ha, radical."
+ },
+ {
+  "id": "skye_chat_degnans:start",
+  "file": "skye_skye_chat_degnans_start.wav",
+  "hash": "5ebd35890ba8",
+  "durationMs": 1856,
+  "kind": "dialogue",
+  "say": "Degnan's dumpster, dude.",
+  "npc": "skye",
+  "dialogue": "skye_chat_degnans",
+  "node": "start"
+ },
+ {
+  "id": "skye_chat_forgot:start",
+  "file": "skye_skye_chat_forgot_start.wav",
+  "hash": "41432a26d169",
+  "durationMs": 1040,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_chat_forgot",
+  "node": "start",
+  "say": "Oh, dude."
+ },
+ {
+  "id": "skye_chat_ikea:start",
+  "file": "skye_skye_chat_ikea_start.wav",
+  "hash": "bc9e2c521b7b",
+  "durationMs": 1312,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_chat_ikea",
+  "node": "start",
+  "say": "Sweden, right?"
+ },
+ {
+  "id": "skye_chat_ledge:start",
+  "file": "skye_skye_chat_ledge_start.wav",
+  "hash": "366bd78832c5",
+  "durationMs": 736,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_chat_ledge",
+  "node": "start",
+  "say": "Whoaaa."
+ },
+ {
+  "id": "skye_chat_sweep:start",
+  "file": "skye_skye_chat_sweep_start.wav",
+  "hash": "45ef7f3b471a",
+  "durationMs": 1936,
+  "kind": "dialogue",
+  "say": "Whoa. Rangers, man.",
+  "npc": "skye",
+  "dialogue": "skye_chat_sweep",
+  "node": "start"
+ },
+ {
+  "id": "skye_talk:start",
+  "file": "skye_skye_talk_start.wav",
+  "hash": "6fc216ff2401",
+  "durationMs": 1328,
+  "kind": "dialogue",
+  "npc": "skye",
+  "dialogue": "skye_talk",
+  "node": "start",
+  "say": "Whoaaa. Hey."
+ },
+ {
+  "id": "skye:chipmunks",
+  "file": "skye_chipmunks.wav",
+  "hash": "a6b8c1aa5979",
+  "durationMs": 2896,
+  "kind": "bark",
+  "npc": "skye",
+  "say": "Whoaaa. Chipmunks, man? Radical."
+ },
+ {
+  "id": "skye:gnarly",
+  "file": "skye_gnarly.wav",
+  "hash": "8fafef61c1b6",
+  "durationMs": 2432,
+  "kind": "bark",
+  "npc": "skye",
+  "say": "Duuude... that's, like, so gnarly."
+ },
+ {
+  "id": "skye:radical_f",
+  "file": "skye_radical_f.wav",
+  "hash": "b1c17881ffbc",
+  "durationMs": 1392,
+  "kind": "bark",
+  "npc": "skye",
+  "say": "Radical, sisterrr."
+ },
+ {
+  "id": "skye:radical_m",
+  "file": "skye_radical_m.wav",
+  "hash": "a1aaeba5d251",
+  "durationMs": 1312,
+  "kind": "bark",
+  "npc": "skye",
+  "say": "Radical, brooo."
+ },
+ {
+  "id": "skye:sending",
+  "file": "skye_sending.wav",
+  "hash": "401b17150d23",
+  "durationMs": 2800,
+  "kind": "bark",
+  "npc": "skye",
+  "say": "Bro, I'm totally sending it? So stoked!"
+ },
+ {
+  "id": "tourist_de_talk:start",
+  "file": "tourist_de_tourist_de_talk_start.wav",
+  "hash": "d35eaaaeb6a6",
+  "durationMs": 2229,
+  "kind": "dialogue",
+  "npc": "tourist_de",
+  "dialogue": "tourist_de_talk",
+  "node": "start",
+  "say": "Exkjuus mi! Iss siss se Hahf Dohm?"
+ },
+ {
+  "id": "tourist_de:dome",
+  "file": "tourist_de_dome.wav",
+  "hash": "3b524d6de339",
+  "durationMs": 1382,
+  "kind": "bark",
+  "npc": "tourist_de",
+  "say": "Iss siss se Hahf Dohm?"
+ },
+ {
+  "id": "tourist_de:stone",
+  "file": "tourist_de_stone.wav",
+  "hash": "2db3fc9f71be",
+  "durationMs": 1765,
+  "kind": "bark",
+  "npc": "tourist_de",
+  "say": "Wörri bick stohn, ja?"
+ },
+ {
+  "id": "tourist_de:toilet",
+  "file": "tourist_de_toilet.wav",
+  "hash": "99cc9e33b731",
+  "durationMs": 1184,
+  "kind": "bark",
+  "npc": "tourist_de",
+  "say": "Wär iss se Toilett?"
+ },
+ {
+  "id": "tourist_us_talk:start",
+  "file": "tourist_us_tourist_us_talk_start.wav",
+  "hash": "5313bb1e1065",
+  "durationMs": 2003,
+  "kind": "dialogue",
+  "npc": "tourist_us",
+  "dialogue": "tourist_us_talk",
+  "node": "start",
+  "say": "How DO you go to the bathroom up there?"
+ },
+ {
+  "id": "tourist_us:guy",
+  "file": "tourist_us_guy.wav",
+  "hash": "586ad3d5aada",
+  "durationMs": 1431,
+  "kind": "bark",
+  "npc": "tourist_us",
+  "say": "Is that a guy up there?"
+ },
+ {
+  "id": "tourist_us:lady",
+  "file": "tourist_us_lady.wav",
+  "hash": "fde4b819ac31",
+  "durationMs": 1465,
+  "kind": "bark",
+  "npc": "tourist_us",
+  "say": "Is that a lady up there?"
+ },
+ {
+  "id": "tourist_us:potty",
+  "file": "tourist_us_potty.wav",
+  "hash": "ca068a9fc279",
+  "durationMs": 1258,
+  "kind": "bark",
+  "npc": "tourist_us",
+  "say": "How do they go potty?"
+ },
+ {
+  "id": "tourist_us:tiny",
+  "file": "tourist_us_tiny.wav",
+  "hash": "ef299a2b7b4e",
+  "durationMs": 1627,
+  "kind": "bark",
+  "npc": "tourist_us",
+  "say": "Honey! Tiny climbers!"
+ },
+ {
+  "id": "walt_chat_bivy:start",
+  "file": "big_walt_walt_chat_bivy_start.wav",
+  "hash": "8d202c3ba922",
+  "durationMs": 1424,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_bivy",
+  "node": "start",
+  "say": "Ledge or no ledge."
+ },
+ {
+  "id": "walt_chat_cement:start",
+  "file": "big_walt_walt_chat_cement_start.wav",
+  "hash": "6bd642950829",
+  "durationMs": 1984,
+  "kind": "dialogue",
+  "say": "Sierra cement, kid.",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_cement",
+  "node": "start"
+ },
+ {
+  "id": "walt_chat_dee:start",
+  "file": "big_walt_walt_chat_dee_start.wav",
+  "hash": "feb4d6cbc705",
+  "durationMs": 944,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_dee",
+  "node": "start",
+  "say": "That Dee kid."
+ },
+ {
+  "id": "walt_chat_horror:start",
+  "file": "big_walt_walt_chat_horror_start.wav",
+  "hash": "ea57a4974a4f",
+  "durationMs": 1990,
+  "kind": "dialogue",
+  "say": "Lost a haul bag once.",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_horror",
+  "node": "start"
+ },
+ {
+  "id": "walt_chat_peaches:start",
+  "file": "big_walt_walt_chat_peaches_start.wav",
+  "hash": "3c229bfac65b",
+  "durationMs": 1484,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_peaches",
+  "node": "start",
+  "say": "One can of peaches."
+ },
+ {
+  "id": "walt_chat_pig:start",
+  "file": "big_walt_walt_chat_pig_start.wav",
+  "hash": "de4cc7c317e3",
+  "durationMs": 1116,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_pig",
+  "node": "start",
+  "say": "That's my pig."
+ },
+ {
+  "id": "walt_chat_storms:start",
+  "file": "big_walt_walt_chat_storms_start.wav",
+  "hash": "0a84b5438858",
+  "durationMs": 1518,
+  "kind": "dialogue",
+  "npc": "big_walt",
+  "dialogue": "walt_chat_storms",
+  "node": "start",
+  "say": "Weather turns fast."
+ },
+ {
+  "id": "yosar_captain:helmet",
+  "file": "yosar_captain_helmet.wav",
+  "hash": "56326cdf6aa5",
+  "durationMs": 1610,
+  "kind": "bark",
+  "npc": "yosar_captain",
+  "say": "Helmet on, hero."
+ },
+ {
+  "id": "yosar_captain:litter",
+  "file": "yosar_captain_litter.wav",
+  "hash": "269ccee2fc08",
+  "durationMs": 1629,
+  "kind": "bark",
+  "npc": "yosar_captain",
+  "say": "Need strong backs tonight."
+ },
+ {
+  "id": "yosar_captain:radio",
+  "file": "yosar_captain_radio.wav",
+  "hash": "432a3fd2a0ce",
+  "durationMs": 1677,
+  "kind": "bark",
+  "npc": "yosar_captain",
+  "say": "Radio check. Over."
+ },
+ {
+  "id": "yosar_chat_join:start",
+  "file": "yosar_captain_yosar_chat_join_start.wav",
+  "hash": "932c50f7210f",
+  "durationMs": 675,
+  "kind": "dialogue",
+  "npc": "yosar_captain",
+  "dialogue": "yosar_chat_join",
+  "node": "start",
+  "say": "Hey there."
+ },
+ {
+  "id": "yosar_chat_rescue:start",
+  "file": "yosar_captain_yosar_chat_rescue_start.wav",
+  "hash": "85f7e7659255",
+  "durationMs": 955,
+  "kind": "dialogue",
+  "npc": "yosar_captain",
+  "dialogue": "yosar_chat_rescue",
+  "node": "start",
+  "say": "Long night."
+ },
+ {
+  "id": "yosar_chat_tourists:start",
+  "file": "yosar_captain_yosar_chat_tourists_start.wav",
+  "hash": "e3ca45bab063",
+  "durationMs": 582,
+  "kind": "dialogue",
+  "npc": "yosar_captain",
+  "dialogue": "yosar_chat_tourists",
+  "node": "start",
+  "say": "Sigh."
+ }
+]

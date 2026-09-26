@@ -25,6 +25,7 @@ export function runOption(option: MenuOption): void {
   if (option.opens === 'pack') present({ scene: 'Pack', modal: 'pack' });
   // The Visitor Center's board: tomorrow's weather, as a pop-up.
   if (option.opens === 'forecast') flash(`${t('forecast_title')}\n${t(`forecast_${currentState().weather.tomorrow}`)}`);
+  if (option.opens === 'goals') present({ scene: 'Goals', modal: 'goals' });
   if (option.dialogue) present({ scene: 'Dialogue', modal: 'dialogue', data: { id: option.dialogue } });
   if (option.store) {
     present({ scene: 'Store', modal: 'store', data: { storeId: option.store, verb: option.storeVerb, hotspotId: option.hotspotId, locationId: option.locationId } });

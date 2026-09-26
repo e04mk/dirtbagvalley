@@ -19,22 +19,17 @@ function carriesFood(state: GameState): boolean {
   return Object.keys(state.items).some(id => FOOD_IDS.has(id) && owns(state, id));
 }
 
-// The gear pile grows in stages as you collect what a big wall needs (strip_gear_0 to _4).
-// Only the highest stage you have reached is drawn.
-const GEAR_STAGES: string[][] = [
-  [],
-  ['rope'],
-  ['rope', 'small_rack'],
-  ['rope', 'small_rack', 'haul_bag'],
-  ['rope', 'small_rack', 'haul_bag', 'portaledge', 'water_jug'],
+// The gear pile grows in stages (strip_gear_0 to _4) with each kind of big-wall gear you own,
+// in any order: bought, borrowed or found. Only one stage is drawn, the pile at its size now.
+const GEAR_KINDS: string[][] = [
+  ['rope', 'harness', 'belay_device'],
+  ['small_rack', 'cams', 'double_rack'],
+  ['haul_bag', 'aiders', 'ascenders'],
+  ['portaledge', 'storm_fly', 'water_jug'],
 ];
 
 export function gearStage(state: GameState): number {
-  let stage = 0;
-  GEAR_STAGES.forEach((needed, i) => {
-    if (needed.every(itemId => owns(state, itemId))) stage = i;
-  });
-  return stage;
+  return GEAR_KINDS.filter(kind => kind.some(itemId => owns(state, itemId))).length;
 }
 
 // Your paid site (not hiding in the boulders or staying at the YOSAR site).
@@ -88,5 +83,5 @@ export const STRIP_LAYERS: StripLayer[] = [
   { id: 'strip_headlamp', visible: state => owns(state, 'headlamp') && !wearsHeadlamp(state) },
   { id: 'strip_firepit', visible: () => true },
   { id: 'strip_fire', anim: 'burn', visible: () => true },
-  ...GEAR_STAGES.map((_, stage): StripLayer => ({ id: `strip_gear_${stage}`, visible: state => gearStage(state) === stage })),
+  ...[0, 1, 2, 3, 4].map((stage): StripLayer => ({ id: `strip_gear_${stage}`, visible: state => gearStage(state) === stage })),
 ];

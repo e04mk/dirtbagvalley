@@ -3,7 +3,9 @@
 import type { GameState } from '../../src/sim/types';
 import { plan, type Choice, type Style } from './planner';
 
-export type Strategy = (state: GameState) => Choice;
+// wallId is the run's goal wall (--wall), so a Strategy can work toward it without every style
+// needing its own copy of the wall logic; see wallStep in wallPlan.ts.
+export type Strategy = (state: GameState, wallId: string) => Choice;
 
 // The reference payer (lead's decision, TASK.md 9): an *active* karma player. It pays the Camp 4
 // fee every night, takes the karma option of every tip, and works evenings: every other day the
@@ -52,5 +54,5 @@ function waiter(state: GameState): Choice {
 
 export const strategies: Record<string, Strategy> = { waiter };
 for (const [name, style] of Object.entries(styles)) {
-  strategies[name] = (state) => plan(state, style);
+  strategies[name] = (state, wallId) => plan(state, style, wallId);
 }

@@ -35,13 +35,18 @@ export const lasse: Npc = {
   ],
   dialogue: 'lasse_talk',
   dialogueWhen: { notFlag: 'lasse_fika_done' },
-  chatter: ['lasse_chat_fika', 'lasse_chat_mamma', 'lasse_chat_el_cap', 'lasse_chat_camalot', 'lasse_chat_rain'],
+  chatter: [
+    'lasse_chat_fika', 'lasse_chat_mamma', 'lasse_chat_el_cap', 'lasse_chat_camalot', 'lasse_chat_rain',
+    'lasse_chat_fee', 'lasse_chat_stonemasters',
+  ],
   partner: {
     unlock: { minKarma: 10 },
     demand: { take: [{ item: 'granola_bar', n: 1 }] },
     demandText: 'Fika: one granola bar.',
     quirk: 'Slow on cruxes, but never drops a piece.',
     bringsRack: true,
+    tier: 'normal',
+    wallBonus: 0.03, // steady and careful, not fast
   },
   lends: [{ item: 'harness', minKarma: 8, days: 3 }],
 };
@@ -112,6 +117,10 @@ const lasseChats: Dialogue[] = [
     'Still no blue Camalot. I think the raven has it.\nHe has a nest full of gear up there.'),
   chat('lasse_chat_rain', 'Åh, hej.',
     'In Göteborg it rains three hundred days a year.\nHere it never rains. I do not trust it.'),
+  chat('lasse_chat_fee', 'Öh, tre dollar.',
+    'Three dollars a night, for dirt.\nIn Sweden this would be a small\nscandal. Here it is only Tuesday.'),
+  chat('lasse_chat_stonemasters', 'Jaha, sådär.',
+    'They say the old climbers here soloed\nwalls in leather boots. Crazy men.\nI wear a helmet to get coffee.'),
 ];
 
 export const lasseChatter: Dialogue[] = withMenu(lasseChats, 'lasse', [

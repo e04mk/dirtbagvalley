@@ -17,11 +17,15 @@ export const foodItems: Item[] = [
   food('day_old_bagel', 'Day-old bagel', 0, 0.3, 250),
   food('canned_beans', 'Can of beans', 89, 1, 400, 4), // heated in the can
   food('granola_bar', 'Granola bar', 60, 0.1, 200),
+  food('energy_bar', 'Energy bar', 75, 0.1, 230), // PowerBar-style, about a buck new in '94
   food('pizza_hot', 'Hot pizza slice', 225, 0.3, 300, 4), // from the Pizza Deck oven
   food('degnans_sandwich', "Degnan's sandwich", 450, 0.6, 650),
   food('coffee', 'Cup of coffee', 95, 0.5, 5, 8),
   food('degnans_soup', "Degnan's soup of the day", 225, 0.8, 250, 8), // clam chowder, mostly
   food('hot_cocoa', 'Hot cocoa packet', 45, 0.1, 110, 8), // Swiss Miss-style, in hot water
+  // One person-day of food on a wall: dense, packable, doesn't need a stove. water_jug (below)
+  // counts as one person-day of water up there (contracts M3).
+  food('wall_food', 'Wall food bag', 300, 2.5, 2200),
   {
     // A gallon of drinking water. The jug stays useful as a water container.
     id: 'water_jug',

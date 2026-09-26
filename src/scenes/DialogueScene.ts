@@ -2,6 +2,7 @@
 // four lines of text and numbered choices. Used for looks (one node) and conversations.
 
 import Phaser from 'phaser';
+import { playDialogueLine } from '../engine/audio/voiceLines';
 import { dialogues, npcs } from '../data';
 import type { Dialogue, DialogueChoice, DialogueNode } from '../data';
 import { checkCondition } from '../sim';
@@ -48,7 +49,7 @@ export class DialogueScene extends Phaser.Scene {
     const talker = Object.values(this.dialogue.nodes).find(node => node.speaker !== 'player');
     this.talkerId = talker ? talker.speaker : null;
     setConversationWith(this.talkerId);
-    this.showNode(this.dialogue.nodes.start);
+    this.showNode(this.dialogue.nodes.start, 'start');
   }
 
   update(): void {
@@ -79,11 +80,16 @@ export class DialogueScene extends Phaser.Scene {
       }
     }
     const next = choice.next === 'end' ? undefined : this.dialogue!.nodes[choice.next];
-    if (next) this.showNode(next);
+    if (next) this.showNode(next, choice.next);
     else this.close();
   }
 
-  private showNode(node: DialogueNode): void {
+  private showNode(node: DialogueNode, nodeKey: string): void {
+    // The one voiced exclamation that opens a conversation (TASK 3.13); the rest is text.
+    if (node.say) {
+      const gender = node.speaker === 'player' ? currentState().player.gender : null;
+      playDialogueLine(this.dialogue!.id, nodeKey, node.say, gender);
+    }
     for (const object of this.objects) object.destroy();
     this.objects = [];
     const state = currentState();

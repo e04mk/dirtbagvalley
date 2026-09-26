@@ -15,6 +15,8 @@ export const yosemiteLodge: Location = {
   bgNight: ['bg_yosemite_lodge_0_night', 'bg_yosemite_lodge_1_night'],
   groundY: 150,
   exits: [{ side: 'left', to: 'swan_slab', toScreen: 0 }],
+  // Northside Drive fronts the whole Lodge; the falls are the far side, past the cafeteria.
+  ambience: [{ sound: 'cars' }, { sound: 'falls', x: 560 }],
   hotspots: [
     // Screen 0: the Mountain Room Bar.
     {
@@ -37,7 +39,7 @@ export const yosemiteLodge: Location = {
           verb: 'use', label: 'Clear the empties for the bartender',
           when: { phase: ['evening', 'night'], notFlag: 'today_lodge_pitcher' },
           effect: {
-            karma: 2, dirtbag: 0, give: [{ item: 'empty_can', n: 6 }],
+            karma: 2, dirtbag: 0, give: [{ item: 'empty_can', n: 10 }],
             setFlag: 'today_lodge_pitcher',
           },
         },
@@ -52,17 +54,17 @@ export const yosemiteLodge: Location = {
         { verb: 'look', label: 'Look', dialogue: 'look_lodge_cafeteria' },
         {
           // Odd job: the dish pit is always one washer short.
-          verb: 'use', label: 'Wash dishes for $1.80',
+          verb: 'use', label: 'Wash dishes for $3.20',
           cost: { phase: 1 },
           when: { phase: ['evening'], notFlag: 'today_lodge_dishes' },
-          effect: { money: 180, karma: 1, dirtbag: 0, setFlag: 'today_lodge_dishes', tally: 'shifts_worked' },
+          effect: { money: 320, karma: 1, dirtbag: 0, setFlag: 'today_lodge_dishes', tally: 'shifts_worked' },
         },
         {
           verb: 'use', label: 'Wash dishes, eat off the plates',
           cost: { phase: 1 },
           when: { phase: ['evening'], notFlag: 'today_lodge_dishes' },
           effect: {
-            money: 180, hunger: -15, dirtbag: 2, karma: 0,
+            money: 320, hunger: -15, dirtbag: 2, karma: 0,
             setFlag: 'today_lodge_dishes', tally: 'shifts_worked',
           },
         },
@@ -82,7 +84,7 @@ export const yosemiteLodge: Location = {
             dirtbag: 3, karma: 0, tally: 'dumpster_dives',
             chance: [
               { p: 0.4, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
-              { p: 0.6, effect: { give: [{ item: 'empty_can', n: 8 }] } },
+              { p: 0.6, effect: { give: [{ item: 'empty_can', n: 12 }] } },
               { p: 0.35, effect: { heat: 10 } },
             ],
           },
@@ -95,7 +97,7 @@ export const yosemiteLodge: Location = {
             dirtbag: 4, karma: 0, tally: 'dumpster_dives',
             chance: [
               { p: 0.6, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
-              { p: 0.6, effect: { give: [{ item: 'empty_can', n: 8 }] } },
+              { p: 0.6, effect: { give: [{ item: 'empty_can', n: 12 }] } },
               { p: 0.1, effect: { heat: 10 } },
               { p: 0.35, effect: { event: 'chase_bear' } },
             ],

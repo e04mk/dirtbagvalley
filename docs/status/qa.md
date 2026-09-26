@@ -1,26 +1,39 @@
-# QA status (2026-09-25)
+# QA status (2026-09-26)
 
-**State:** M2 wave 2: sim and data tests green. tsc clean; `npm test` 216 passed, 2 skipped, 1 todo.
-The last full e2e was 18/18 (wave 1); **the wave 2 e2e is not written yet** (ranger chase, strip raid, borrowing).
+**State:** M3 wave C, run 2 done. tsc clean; `npm test` 254 passed, 1 todo; full Playwright suite 34
+passed. The wall-start deadlock (systems' morning-gate fix, plus four bot bugs found here) is resolved:
+Column and the Nose now really start and Column can summit. The current blocker is a balance one, not
+a correctness one — see below. Full detail in `docs/qa/balance.md` ("M3 wave C, run 2") and
+`docs/qa/CHANGELOG.md`.
 
-**Where things are**
-- Data tests: `tests/data*.test.ts` (M0 base, world, endings, m2, wave2). Loader: `tests/helpers/game-data.ts`
-  sorts records by shape; text limits are in `tests/helpers/text-fit.ts` (font glyphs from font.json).
-- Sim tests: `tests/sim-*.test.ts`. Helpers in `tests/helpers/sim-helpers.ts` (play, atPhase, withStat...).
-- E2e: `tests/e2e/*.spec.ts`. Helpers in `tests/e2e/game-page.ts` (openGame skipIntro, walkToFocus,
-  chooseFromList via view().list, view().hint). Run with `DV_PORT=5191 npm run e2e` (engine uses 5193/5195).
-- Bot: `tools/sim/` — planner.ts (day plan + Style), climbPlan.ts (partners, loans, crag ladder), strategies.ts
-  (styles), metrics.ts / targets.ts (TASK.md 9 report), `--tune a=1,b=2`, `--give item`.
-- Reports: `docs/qa/balance.md` (latest: "M2 wave 2"), `docs/qa/CHANGELOG.md`.
+**Bot fixes this run, all in `tools/sim/` (no `tuning.ts`/data changes)**
+1. `wall_food` excluded from ordinary hunger eating once a wall goal is active (the assigned bug).
+2. The reserved `wall_food` stash is now boxed (`stash`/`unstash`) while other checklist items are
+   still being gathered, or a routine bear raid at camp wipes it (raids take every carried food item
+   at once) — `wallPlan.ts`'s `prepStep`.
+3. `returnLoan` (`climbPlan.ts`) takes a keep-list (`wallPlan.ts`'s `wallChecklistItemIds`) so it stops
+   proactively handing back borrowed wall gear mid-checklist.
+4. Partner choice for a wall (`wallPlan.ts`'s `bestPartnerFor`) now scores candidates by how many open
+   checklist lines their `wallCovers` would close, instead of always landing on the first eligible NPC
+   (Skye, whose coverage is minimal) — this is what unblocked Column's ascenders requirement.
 
-**Open items**
-- Wave 2 e2e: a ranger chase (dawn sweep via `--tune`-like __dv? use act + skipChase), a raid in the strip,
-  borrowing from an NPC by keyboard. Screenshots m2w2-*.png.
-- Balance: with Crag.minSkill (content), skill 40 comes on day 15 (squatter, mixer) and 21 (payer); target 10–12. Waiting on the lead.
-- Bot gaps: on village days the night is spent travelling (no fire); `no_gear` lasts only 5 nights for that reason.
+**Mid-run: systems landed the snack-pack rule** (`food_at_camp`/`pack_snack`/`eat_carried`). Adapted
+the bot (buys a backpack early, packs up to 3 cold/light snacks at camp, eats via `eat_carried` away
+from camp, `use_item` only at camp) and fixed two casualties in `tests/e2e/m1-slice.spec.ts`: the
+ramen-eating step travels to camp first now (ramen has warmth, can't be a snack), and the Swan Slab
+climb step dismisses the send's own `'climb'` result modal (unrelated to the snack rule — `readDialogue`
+doesn't know about it, and it was silently blocking the next modal).
 
-**Gotchas**
-- Dawn ranger sweeps block all actions until `chase_result` (answer `state.chase` in any loop).
-- Camp ids (camp4, camp4_boulders, yosar_site) all live in the location `camp4`.
-- Content and systems edit data while tests run: rerun before calling a failure a bug.
-- Don't wipe docs/qa/screens/ (other agents keep images there); specs overwrite their own files.
+**Open finding, not qa's to tune**: clinic (starvation) rates of 55–99% across all 5 walls with
+`--strategy payer`, up sharply from the ~0.8% background rate — a likely regression from the new
+mandatory ~$12 backpack plus the 3-slot cold-food-only snack cap. Flagged to systems/content with
+specific tuning knobs named in `docs/qa/balance.md`. Only `payer` was run (time budget); half_dome/
+zodiac/sea show 0% starts with it and are unconfirmed with other strategies.
+
+**Gotchas (carried over, still true)**
+- Dawn ranger sweeps and a pending crux block all actions until answered.
+- Content and systems edit data/sim while tests run: rerun before calling a failure a bug.
+- Don't wipe `docs/qa/screens/`; specs overwrite only their own files.
+- `travel` costs a phase; `walk` (neighbours only) is free.
+- `tests/e2e/m3-walls.spec.ts` still reaches its wall base via a `__dv` teleport, not real travel —
+  still on the list, not done this wave (time went to the wall-start bugs and the snack rule instead).

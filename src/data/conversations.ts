@@ -106,4 +106,64 @@ export const conversations: Conversation[] = [
       { by: 'a', text: 'On the Column. Again.', say: 'On the Column. Again.' },
     ],
   },
+  {
+    id: 'conv_walt_dee_haulbag',
+    locationId: 'camp4', a: 'big_walt', b: 'dee',
+    lines: [
+      { by: 'a', text: 'Dee. Still no haul bag?', say: 'Dee. Still no haul bag?' },
+      { by: 'b', text: 'Haul bags are for quitters.', say: 'Haul bags are for quitters.' },
+      { by: 'a', text: 'Forty trips say otherwise.', say: 'Forty trips say otherwise.' },
+      { by: 'b', text: "Someday I'll do Nose in a day.", say: "Someday I'll do Nose in a day." },
+    ],
+  },
+  {
+    id: 'conv_walt_ranger_fee',
+    locationId: 'camp4', a: 'big_walt', b: 'ranger',
+    lines: [
+      { by: 'b', text: 'Walt. Paid your three bucks?', say: 'Walt. Paid your three bucks?' },
+      { by: 'a', text: 'Every week for forty years.', say: 'Every week for forty years.' },
+      { by: 'b', text: 'Sweep tonight. Hide your beer.', say: 'Sweep tonight. Hide your beer.' },
+      { by: 'a', text: "Beer's in the pig. Good luck.", say: "Beer's in the pig. Good luck." },
+    ],
+  },
+  {
+    id: 'conv_dee_tourist_stonemasters',
+    locationId: 'swan_slab', a: 'dee', b: 'tourist_us',
+    lines: [
+      { by: 'b', text: 'Did a guy free-solo this once?', say: 'Did a guy free-solo this once?' },
+      { by: 'a', text: "That's the rumor. Maybe true.", say: "That's the rumor. Maybe true." },
+      { by: 'b', text: 'In tennis shoes?', say: 'In tennis shoes?' },
+      { by: 'a', text: 'Dirtbags exaggerate. A lot.', say: 'Dirtbags exaggerate. A lot.' },
+    ],
+  },
+  {
+    id: 'conv_lodge_nigel_bartender_loot',
+    locationId: 'yosemite_lodge', a: 'nigel', b: 'bartender',
+    lines: [
+      { by: 'a', text: 'Found a cam stuck in a crack.', say: 'Found a cam stuck in a crack.' },
+      { by: 'b', text: 'Whose was it?', say: 'Whose was it?' },
+      { by: 'a', text: 'Mine now. Finders keepers.', say: 'Mine now. Finders keepers.' },
+      { by: 'b', text: 'You climbers and your loot.', say: 'You climbers and your loot.' },
+    ],
+  },
+  {
+    id: 'conv_yosar_skye_sweep',
+    locationId: 'camp4', a: 'yosar_captain', b: 'skye',
+    lines: [
+      { by: 'a', text: 'Rangers sweep tonight, Skye.', say: 'Rangers sweep tonight, Skye.' },
+      { by: 'b', text: 'Whoa. Bad vibes.', say: 'Whoa. Bad vibes.' },
+      { by: 'a', text: 'Hide the dumpster loot.', say: 'Hide the dumpster loot.' },
+      { by: 'b', text: "It's, like, recycled food.", say: "It's, like, recycled food." },
+    ],
+  },
+  {
+    id: 'conv_ranger_skye_cement',
+    locationId: 'camp4', a: 'ranger', b: 'skye',
+    lines: [
+      { by: 'a', text: 'Sierra cement up top today.', say: 'Sierra cement up top today.' },
+      { by: 'b', text: 'Whoa. Is that, like, bad?', say: 'Whoa. Is that, like, bad?' },
+      { by: 'a', text: 'Boot-eating snow. Stay low.', say: 'Boot-eating snow. Stay low.' },
+      { by: 'b', text: 'Totally staying low, dude.', say: 'Totally staying low, dude.' },
+    ],
+  },
 ];

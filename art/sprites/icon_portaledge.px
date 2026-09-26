@@ -1,0 +1,26 @@
+# icon_portaledge: the portaledge in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #666666
+  b #000000
+  c #888888
+  d #3366CC
+  e #6699CC
+frame 0
+.......aaa......
+.....aa...aa....
+.bbaabbbbbbbaab.
+bcacccccccccccab
+bccccccccccccccb
+bccddddddddddccb
+bccdeeeeeeeedccb
+bccddddddddddccb
+bccddddddddddccb
+bccddddddddddccb
+bccddddddddddccb
+bccddddddddddccb
+bccddddddddddccb
+bccddddddddddccb
+bccbbbbbbbbbbccb
+.bb..........bb.

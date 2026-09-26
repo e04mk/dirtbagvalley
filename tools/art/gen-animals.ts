@@ -30,10 +30,10 @@ write('animal_bear', [...BEAR_IDLE, ...BEAR_WALK, ...BEAR_RUN, ...BEAR_RUMMAGE].
 write('animal_raven', [...RAVEN_IDLE, ...RAVEN_HOP, ...RAVEN_FLY, ...RAVEN_PECK, ...RAVEN_UNZIP].map(drawRaven), {
   idle: { fps: 2, frames: [0, 1] },
   walk: { fps: 6, frames: [2, 3] },
-  fly: { fps: 8, frames: [4, 5] },
-  peck: { fps: 4, frames: [6, 7, 6, 6] },
-  unzip: { fps: 5, frames: [8, 9, 8, 9, 8, 8] },
-}, ['animal_raven: the camp raven.', 'Frames: 0-1 idle (head cock), 2-3 walk (hop), 4-5 fly, 6-7 peck, 8-9 unzip (tugging a zip).']);
+  fly: { fps: 10, frames: [4, 5, 6, 7] },
+  peck: { fps: 4, frames: [8, 9, 8, 8] },
+  unzip: { fps: 5, frames: [10, 11, 10, 11, 10, 10] },
+}, ['animal_raven: the camp raven.', 'Frames: 0-1 idle (head cock), 2-3 walk (hop), 4-7 fly (a full up-tuck-down-tuck wingbeat, for the fly-off), 8-9 peck, 10-11 unzip (tugging a zip).']);
 
 write('animal_chipmunk', [drawChipmunk(0, true), drawChipmunk(0, false), drawChipmunk(0, true), drawChipmunk(1, true), drawNibblingChipmunk(false), drawNibblingChipmunk(true)], {
   idle: { fps: 3, frames: [0, 1] },

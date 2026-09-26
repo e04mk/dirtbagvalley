@@ -4,16 +4,20 @@
 import type { ActionContext, ActionOption, GameState } from './types';
 import type { HotspotAction, Store } from '../data/schema';
 import { checkCondition } from './effects';
-import { findCrag, findHotspot, findItem, findStore } from './lookup';
+import { findCrag, findHotspot, findItem, findStore, findWall } from './lookup';
+import { whyCantStartWall } from './wallRules';
 import { npcOptions } from './npcOptions';
 import { soldSinceRestock } from './shops';
 import { cragOpen, meetsRequirement } from './crags';
 import { itemCount } from './inventory';
 import { canSleep } from './actions';
+import { snackOptions } from './snackPack';
 
-// Facing an NPC: talk, hire, borrow, return. With a hotspot: its actions whose `when` holds. Otherwise: wait and sleep.
+// Facing an NPC: talk, hire, borrow, return. With a hotspot: its actions whose `when` holds.
+// Otherwise: wait, sleep and the backpack snacks (pack/unpack at camp, eat away from it).
 export function availableActions(state: GameState, context: ActionContext): ActionOption[] {
-  if (state.over !== null || state.chase !== null) return [];
+  // On a wall the engine's WallScene has its own keys; nothing on the ground can be used.
+  if (state.over !== null || state.chase !== null || state.wall !== null) return [];
   if (context.npcId !== undefined) return npcOptions(state, context.npcId);
   if (context.hotspotId === undefined) return generalOptions(state);
 
@@ -37,6 +41,7 @@ function generalOptions(state: GameState): ActionOption[] {
       enabled: sleepAllowed,
       reason: sleepAllowed ? undefined : 'not_tired',
     },
+    ...snackOptions(state),
   ];
 }
 
@@ -65,6 +70,7 @@ function optionsFor(state: GameState, hotspotAction: HotspotAction): ActionOptio
     }
     return [option];
   }
+  if (hotspotAction.wall !== undefined) return [wallOption(state, hotspotAction, hotspotAction.wall)];
   if (hotspotAction.store !== undefined) return storeOptions(state, hotspotAction.store, verb);
   if (hotspotAction.simAction !== undefined) return [campOption(state, hotspotAction)];
   if (hotspotAction.opens !== undefined) {
@@ -81,6 +87,19 @@ function optionsFor(state: GameState, hotspotAction: HotspotAction): ActionOptio
     reason: affordable ? undefined : 'no_money',
     dialogue: hotspotAction.dialogue,
   }];
+}
+
+// The foot of a wall: start it, or see why not yet.
+function wallOption(state: GameState, hotspotAction: HotspotAction, wallId: string): ActionOption {
+  const wall = findWall(wallId);
+  const reason = wall === undefined ? 'no_wall' : whyCantStartWall(state, wall);
+  return {
+    action: { type: 'start_wall', wall: wallId },
+    label: hotspotAction.label,
+    verb: hotspotAction.verb,
+    enabled: reason === null,
+    reason: reason ?? undefined,
+  };
 }
 
 // Camp strip actions: the bear box and going to bed.

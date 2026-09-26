@@ -37,8 +37,19 @@ export const curryVillage: Location = {
           verb: 'use', label: 'Haul ropes for the school',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_school_job' },
-          effect: { money: 160, karma: 1, dirtbag: 0, setFlag: 'today_school_job', tally: 'shifts_worked' },
+          effect: { money: 280, karma: 1, dirtbag: 0, setFlag: 'today_school_job', tally: 'shifts_worked' },
         },
+      ],
+    },
+    {
+      // The trailhead for Half Dome (M3): the real Mist Trail starts further off at Happy Isles,
+      // but the wall's approach begins from here for the game.
+      id: 'curry_half_dome_trail',
+      name: 'Half Dome trailhead',
+      x: 210, y: 96, w: 100, h: 54,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_half_dome_wall' },
+        { verb: 'climb', label: 'Start up Half Dome', wall: 'half_dome' },
       ],
     },
     // Screen 1: the Pizza Deck and the showers.

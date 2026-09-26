@@ -29,8 +29,8 @@ import { createStripRaids } from '../ui/stripRaids';
 import { createPartnerView } from '../ui/partnerView';
 import type { PartnerView } from '../ui/partnerView';
 import type { StripRaids } from '../ui/stripRaids';
-import { createHeadlamp } from '../ui/headlamp';
-import type { Headlamp } from '../ui/headlamp';
+import { createClimberGear } from '../ui/climberGear';
+import type { ClimberGear } from '../ui/climberGear';
 import type { Highlight } from '../ui/hotspotHighlight';
 
 const STRIP_EDGE_MARGIN = 8;
@@ -41,7 +41,7 @@ export class CampStripScene extends Phaser.Scene {
   private clock!: Phaser.GameObjects.BitmapText;
   private clockNight = false;
   private climberSprite!: Phaser.GameObjects.Sprite;
-  private headlamp!: Headlamp;
+  private climberGear!: ClimberGear;
   private highlight!: Highlight;
   private raids!: StripRaids;
   private partner!: PartnerView;
@@ -60,7 +60,7 @@ export class CampStripScene extends Phaser.Scene {
     this.clock = addText(this, 0, STRIP_Y + 3, '', COLORS.darkBrown);
     this.clockNight = false;
     this.climberSprite = addWalkerSprite(this, climberGfxId(currentState().player.gender));
-    this.headlamp = createHeadlamp(this, this.climberSprite, currentState());
+    this.climberGear = createClimberGear(this, this.climberSprite, currentState());
     this.highlight = createHighlight(this);
     this.raids = createStripRaids(this);
     this.partner = createPartnerView(this);
@@ -108,8 +108,8 @@ export class CampStripScene extends Phaser.Scene {
     if (climber.place === 'strip') {
       updateWalkerSprite(this.climberSprite, climber, climber.x, STRIP_Y + STRIP_GROUND_Y);
     }
-    // After the climber has moved, so the headlamp sits on this frame's head.
-    this.headlamp.update(state);
+    // After the climber has moved, so the gear sits on this frame's body.
+    this.climberGear.update(state);
   }
 
   // The day clock sits in the top right. At night it uses a fire colour, which the night

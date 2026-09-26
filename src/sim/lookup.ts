@@ -4,13 +4,21 @@
 import { area } from '../data/area';
 import { items, locations, npcs } from '../data';
 import { crags } from '../data/crags';
+import { walls } from '../data/walls';
 import { stores } from '../data/stores';
 import { threats } from '../data/threats';
 import { campStrip } from '../data/campStrip';
+import { loot } from '../data/loot';
 import { swedishNamesFemale, swedishNamesMale } from '../data/names';
-import type { Area, Crag, Hotspot, Item, Location, Npc, Store, Threat } from '../data/schema';
+import type { LootEntry } from './types';
+import type { Area, Crag, Hotspot, Item, Location, Npc, Store, Threat, Wall } from '../data/schema';
 
-export { area, stores, swedishNamesFemale, swedishNamesMale };
+export { area, stores, swedishNamesFemale, swedishNamesMale, walls };
+
+// Everything that can be found lying around (loot.ts rolls for it).
+export function lootEntries(): LootEntry[] {
+  return loot;
+}
 
 export function findItem(id: string): Item | undefined {
   return items.find((item) => item.id === id);
@@ -22,6 +30,10 @@ export function findStore(id: string): Store | undefined {
 
 export function findCrag(id: string): Crag | undefined {
   return crags.find((crag) => crag.id === id);
+}
+
+export function findWall(id: string): Wall | undefined {
+  return walls.find((wall) => wall.id === id);
 }
 
 export function findThreat(id: string): Threat | undefined {

@@ -59,12 +59,12 @@ export const ahwahnee: Location = {
           verb: 'use', label: 'Carry their luggage in',
           cost: { phase: 1 },
           when: { notFlag: 'today_ahwahnee_guests' },
-          effect: { money: 90, karma: 2, dirtbag: 0, setFlag: 'today_ahwahnee_guests' },
+          effect: { money: 160, karma: 2, dirtbag: 0, setFlag: 'today_ahwahnee_guests' },
         },
         {
           verb: 'talk', label: 'Pose as a famous climber for tips',
           when: { notFlag: 'today_ahwahnee_guests' },
-          effect: { money: 120, dirtbag: 2, karma: 0, setFlag: 'today_ahwahnee_guests' },
+          effect: { money: 220, dirtbag: 2, karma: 0, setFlag: 'today_ahwahnee_guests' },
         },
       ],
     },
@@ -100,6 +100,16 @@ export const washingtonColumn: Location = {
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_column_astroman' },
         { verb: 'climb', label: 'Climb Astroman', crag: 'astroman' },
+      ],
+    },
+    {
+      // The South Face wall (M3), left of Astroman on the same formation.
+      id: 'column_south_face',
+      name: 'South Face (5.8 C1)',
+      x: 6, y: 12, w: 96, h: 138,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_column_south_face' },
+        { verb: 'climb', label: 'Start up the South Face', wall: 'column' },
       ],
     },
   ],

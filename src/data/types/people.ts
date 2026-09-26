@@ -24,6 +24,11 @@ export interface PartnerDef {
   demandText: string;  // the same demand in plain words, for the menu
   quirk: string;       // how they change a climb, in plain words
   bringsRack?: boolean; // their rack counts for rack requirements that day
+  // Big walls (contracts M3): a 'top' tier partner is needed for the hardest walls.
+  tier: 'normal' | 'top';
+  wallBonus: number;      // added straight into the normal-pitch success chance
+  wallCovers?: ItemId[];  // their gear covers these requirement lines on a wall
+  wallDaysSaved?: number; // a faster partner needs fewer days of supplies
 }
 
 // Something an NPC will lend you. It must come back within `days`, or karma crashes.

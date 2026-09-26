@@ -18,6 +18,7 @@ export function foodCarried(state: GameState): string[] {
 
 // True when the player stands where they sleep (the boulders and YOSAR site are in Camp 4).
 export function isAtCamp(state: GameState): boolean {
+  if (state.wall !== null) return false;   // on a wall you sleep on a ledge, not in camp
   return state.location === campLocationOf(state.camp);
 }
 

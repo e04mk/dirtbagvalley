@@ -1,0 +1,26 @@
+{
+ "id": "end",
+ "bpm": 76,
+ "voices": [
+  {
+   "wave": "fm",
+   "gain": 0.42,
+   "notes": [
+    { "note": "A3", "beats": 1 },
+    { "note": "G3", "beats": 1 },
+    { "note": "F3", "beats": 1 },
+    { "note": "E3", "beats": 2 },
+    { "note": "D3", "beats": 1 },
+    { "note": "C3", "beats": 2 }
+   ]
+  },
+  {
+   "wave": "square",
+   "gain": 0.2,
+   "notes": [
+    { "note": "A2", "beats": 4 },
+    { "note": "F2", "beats": 4 }
+   ]
+  }
+ ]
+}

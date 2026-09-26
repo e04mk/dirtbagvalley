@@ -24,7 +24,7 @@ has the interfaces between agents, and `docs/art-bible.md` has the look.
 | Style sample | `docs/reference/style-demo.html` is the agreed look, sound and feel. Match it. |
 | Score | Dubbelmoral-style dual score: **Dirtbag points** (the devil side) + **Karma points** (the angel side) + climbing progress. See 3.12. |
 | Language | **Everything is in English**: interface, menus, hints, signs and all speech. Nobody speaks Swedish. The player and Lasse are Swedes, so they speak English with a **heavy Swedish accent** ("Yesus, it is cold."), and everyone else speaks English in their own accent. |
-| Era | September to October 1994. No phones, and gear is period-correct (hexes, stoppers, Friends, early Camalots, swami belts are passé, 50 m ropes). |
+| Era | August to September 1994. No phones, and gear is period-correct (hexes, stoppers, Friends, early Camalots, swami belts are passé, 50 m ropes). |
 | Saving | No saving during play. Each run is one sitting. |
 | High score | A local top-10 table (browser storage) with arcade-style initials, the dirtbag, karma and climbing parts of the score, the end cause, the chosen wall and the run seed. |
 | Player | Gender is random at the start of each run (man or woman), along with a random Swedish name. |
@@ -35,8 +35,8 @@ has the interfaces between agents, and `docs/art-bible.md` has the look.
 
 ## 2. The game in one paragraph
 
-You arrive in Camp 4 on **1 September 1994** with worn-out climbing shoes, a chalk bag, a beanie
-and **$3.50**. The first snow closes the high walls around **1 October** (day 30). You choose a goal
+You arrive in Camp 4 on **1 August 1994** with worn-out climbing shoes, a chalk bag, a beanie
+and **$3.50**. The first snow closes the high walls around **1 October** (day 60). You choose a goal
 wall at the Camp 4 bulletin board (you can change it until you start climbing it). Each wall has a
 requirement list. You build skill on the small crags; get food, money and gear by hustling tourists,
 dumpster diving, returning cans, working odd jobs, borrowing and trading with other dirtbags, and
@@ -50,7 +50,7 @@ in the clinic, or running out the season, just with a smaller score.
 ## 3. Core loop and systems
 
 ### 3.1 Time
-- **30 days.** Each day has four phases: **Morning, Afternoon, Evening, Night**.
+- **60 days** (changed from 30 in M3 to fit 2–3 walls in a season). Each day has four phases: **Morning, Afternoon, Evening, Night**.
 - Most actions cost a phase (a crag climb, a job, travel across the Valley). Short actions cost
   nothing (talking, buying, looking).
 - Night: sleep (in a tent, a bivy, the boulders or a stolen spot in a Curry Village tent cabin), or
@@ -188,7 +188,7 @@ screen shows the requirement checklist, ticked off live against your inventory.
   the attempt is over. One retry is allowed if days remain.
 
 ### 3.11 Ending a run
-The run ends at the **summit** (win), on **day 30** (snow), at **max ranger heat** (evicted), or
+The run ends at the **summit** (win), on **day 60** (snow), at **max ranger heat** (evicted), or
 in the **clinic** (hypothermia, starvation or a bad fall). The end screen is a newspaper clipping
 from the *Yosemite Sentinel* or a postcard home, depending on the ending. Then comes the high
 score entry.
@@ -362,9 +362,9 @@ skill about 1.5× faster), and the bot confirms the new versions.
   passivity is allowed to kill you. A campfire warms you once a day (an evening fire), not without limit. A squatter (skips
   the $3 fee, takes the ranger heat) gets there around day 5–6, and a paying player around day 9–10: the
   shortcut is the dirtbag side of the double morality. The $3 fee stays.
-- Early income from hustling is about **$4–5.50 a day gross** for an active hustler, spread over several
+- Early income from hustling is about **$5.50–6.50 a day gross** (raised in M3; the bot measured this, and the bag days stay on target) for an active hustler, spread over several
   hustles (cans, tips, dives, jobs), so no single hustle dominates. After the $3 fee and food, a paying
-  player keeps about $1.50 a day and a squatter about $4. That is what makes day 9–10 and day 5–6 work.
+  player keeps more than the old $1.50 (squatter more than $4); the bot re-measures the day 9–10 and 5–6 targets.
 - Squatting is a managed risk, not a timer: squatting every night and scrounging daily gets you evicted
   in most runs, but late (around day 18–24), and a player who mixes squatting with paid nights and
   karma deeds survives the season. (M2's rangers, the 7-day limit and boulder camping build on this.)

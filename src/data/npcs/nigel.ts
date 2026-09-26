@@ -24,13 +24,18 @@ export const nigel: Npc = {
   ],
   dialogue: 'nigel_talk',
   dialogueWhen: { notFlag: 'met_nigel' },
-  chatter: ['nigel_chat_nose', 'nigel_chat_tea', 'nigel_chat_runout', 'nigel_chat_pint', 'nigel_chat_weather'],
+  chatter: [
+    'nigel_chat_nose', 'nigel_chat_tea', 'nigel_chat_runout', 'nigel_chat_pint', 'nigel_chat_weather',
+    'nigel_chat_naday', 'nigel_chat_sweep',
+  ],
   partner: {
     unlock: { flag: 'met_nigel', minDirtbag: 10 },
     demand: { take: [{ item: 'beer', n: 1 }] },
     demandText: 'A pint. Every time.',
     quirk: 'Fast, and takes risky shortcuts on cruxes.',
     bringsRack: true,
+    tier: 'normal',
+    wallBonus: 0.05, // bold and quick between placements
   },
   lends: [{ item: 'rope', minKarma: 5, days: 3 }],
 };
@@ -82,6 +87,10 @@ const nigelChats: Dialogue[] = [
     "Buy us a pint and I'll tell you where the good\nbooty is. Or don't, and I'll tell you anyway.\nI'm too honest. Wait, no I'm not."),
   chat('nigel_chat_weather', 'Sunshine. Again.',
     "Sunshine every bloody day. Where's the drizzle?\nA man can't climb without drizzle. It's not\nnatural."),
+  chat('nigel_chat_naday', 'Nose in a day? Ha!',
+    "Some Yanks did the Nose in under a day.\nIn a DAY. Takes me a day just to find\nmy shoes in this tent."),
+  chat('nigel_chat_sweep', 'Rangers are sweeping.',
+    "Rangers sweep the boulders tonight, so I\nhear. Best hide the tent, mate. Or don't.\nGreat view from the drunk tank."),
 ];
 
 export const nigelDialogues: Dialogue[] = [nigelTalk, ...withMenu(nigelChats, 'nigel', [

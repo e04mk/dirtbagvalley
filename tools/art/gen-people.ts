@@ -2,7 +2,7 @@
 // in art/sprites/. The .px files are the source after that; rerunning this OVERWRITES hand edits.
 // Usage: npx tsx tools/art/gen-people.ts
 import { writeFileSync } from 'node:fs';
-import { Layer, outlinedPart } from './layer';
+import { Layer, outlinedPart, EMPTY } from './layer';
 import { drawPerson, headPosition, type Look } from './people/person';
 import { drawHuddle } from './people/huddle';
 import { IDLE, WALK, RUN, JUMP, CLIMB, SIT } from './people/poses';
@@ -19,10 +19,18 @@ const LEGEND: Record<string, string> = {
 // The climber's frames start at canvas row 5 (42 px tall); tall people need the whole canvas.
 const CLIMBER_FRAME_TOP = 5;
 
+// The rope is not baked in here any more: it is its own overlay (writeGearOverlay below), drawn
+// only when the player owns it, same as the backpack. Chalk bag stays part of the body — it is in
+// the start kit, so every climber always has one.
 const CLIMBER_CLOTHES = {
   skin: '#FFCC99', top: '#CC3333', plaid: '#990000', pants: '#6699CC', patch: '#CC6633', shoes: '#663300',
-  hair: '#996633', hat: { kind: 'beanie', colour: '#339933', band: '#006633' }, chalkBag: true, rope: true,
+  hair: '#996633', hat: { kind: 'beanie', colour: '#339933', band: '#006633' }, chalkBag: true,
 } as const;
+
+// The gear worn as overlays: a backpack (behind the shoulders, reusing the same look field the
+// tourists' packs use) and a coiled rope (across the chest). Olive, not the shirt's red or the
+// jeans' blue, so the pack reads as its own shape against the body at 1x.
+const CLIMBER_BACKPACK = { colour: '#666633', flap: '#333300' };
 
 const CLIMBER_MAN: Look = { ...CLIMBER_CLOTHES, hat: { ...CLIMBER_CLOTHES.hat }, hairStyle: 'short', beard: '#663300' };
 const CLIMBER_WOMAN: Look = { ...CLIMBER_CLOTHES, hat: { ...CLIMBER_CLOTHES.hat }, hairStyle: 'braid' };
@@ -199,6 +207,47 @@ function writeHeadlampOverlay(): void {
   console.log(`wrote art/sprites/climber_headlamp.px (${frames.length} frames)`);
 }
 
+// Same 22 poses, same order, as writeClimber: 0-1 idle, 2-7 walk, 8-13 run, 14-17 jump, 18-21 climb.
+const GEAR_POSES = [...IDLE, ...WALK, ...RUN, ...JUMP, ...CLIMB];
+
+/**
+ * Renders `withLook` and `withoutLook` (otherwise identical) for every pose and keeps only the
+ * pixels that differ. Anything that legitimately draws over the gear in the normal pipeline (an
+ * arm swinging back over the pack, say) ends up identical in both renders and drops out of the
+ * diff on its own, so the overlay can just be drawn on top of the plain climber sprite and still
+ * come out in the right order — no separate coordinate math to keep in sync with drawPerson.
+ */
+function diffOverlay(withLook: Look, withoutLook: Look, frameTop: number): Layer[] {
+  return GEAR_POSES.map((pose) => {
+    const withFrame = drawPerson(withLook, pose, frameTop);
+    const withoutFrame = drawPerson(withoutLook, pose, frameTop);
+    const overlay = new Layer(withFrame.width, withFrame.height);
+    for (let y = 0; y < withFrame.height; y++) {
+      for (let x = 0; x < withFrame.width; x++) {
+        const value = withFrame.get(x, y);
+        if (value !== EMPTY && value !== withoutFrame.get(x, y)) overlay.px(x, y, value);
+      }
+    }
+    return overlay;
+  });
+}
+
+/**
+ * A gear overlay for one climber (backpack or rope): same size and frame numbers as climber_m/
+ * climber_f, so the engine can draw it over the base sprite only while the player owns that item.
+ */
+function writeGearOverlay(id: string, baseLook: Look, gear: Partial<Look>, description: string): void {
+  const frames = diffOverlay({ ...baseLook, ...gear }, baseLook, CLIMBER_FRAME_TOP);
+  const comments = [
+    `${id}: overlay for the matching climber, frame for frame (same size, same frame numbers) — ${description}.`,
+    'Frames: 0-1 idle, 2-7 walk, 8-13 run, 14-17 jump (crouch, rise, tuck, fall), 18-21 climb.',
+    'Built by diffing the climber with and without this gear, so anything that already covers it (an arm swinging',
+    'back, say) is cut out. Draw it over the plain climber_m/climber_f frame. Started by tools/art/gen-people.ts.',
+  ];
+  writeFileSync(`art/sprites/${id}.px`, formatPx(frames, LEGEND, {}, comments, palette().colors));
+  console.log(`wrote art/sprites/${id}.px (${frames.length} frames)`);
+}
+
 /** Benighted on the slab: the climber huddled on a ledge, 2 frames. Always shown at night, so night-remapped here. */
 function writeBenighted(): void {
   const frames = [drawHuddle(false), drawHuddle(true)].map((day) => {
@@ -277,8 +326,24 @@ const YOSAR_CAPTAIN: Look = {
   hat: { kind: 'cap', colour: '#FFFFFF' }, beard: '#996633', rope: true,
 };
 
+// Big Walt: veteran big-wall rat, grizzled beard, plaid flannel, beanie, heavy boots, rope.
+const BIG_WALT: Look = {
+  body: 'fat', skin: '#FFCC99', cheeks: true, top: '#993333', plaid: '#663300', pants: '#666666', patch: '#996633',
+  shoes: '#333333', hair: '#CCCCCC', hairStyle: 'short', beard: '#CCCCCC',
+  hat: { kind: 'beanie', colour: '#336633', band: '#003300' }, rope: true,
+};
+
+// Dee: athletic speed climber from Bishop, cyan tank top, shorts, braid, climbing shoes, chalk bag.
+const DEE: Look = {
+  body: 'slim', skin: '#FFCC99', cheeks: true, top: '#00CCCC', shortSleeves: true,
+  pants: '#333333', shorts: true, socks: true, shoes: '#CC3333',
+  hair: '#663300', hairStyle: 'braid', chalkBag: true,
+};
+
 writeNpc('npc_security', SECURITY, CLIMBER_FRAME_TOP, 'Ahwahnee security: navy blazer with a badge, grey trousers, a moustache');
 writeNpc('npc_yosar_captain', YOSAR_CAPTAIN, CLIMBER_FRAME_TOP, 'the YOSAR captain: red rescue jacket, white helmet, rope coil, beard');
+writeNpc('npc_big_walt', BIG_WALT, CLIMBER_FRAME_TOP, 'Big Walt: veteran El Cap aid climber, husky, grizzled beard, plaid flannel, beanie', { sit: true });
+writeNpc('npc_dee', DEE, CLIMBER_FRAME_TOP, 'Dee: fast athletic speed climber from Bishop, tank top, shorts, braid, chalk bag', { sit: true });
 writeNpc('npc_nigel', NIGEL, CLIMBER_FRAME_TOP, 'Nigel from Sheffield: pale, ginger, purple jumper, a mug of tea', { sit: true });
 writeNpc('npc_skye', SKYE, CLIMBER_FRAME_TOP, 'Skye from California: tie-dye, board shorts, sandals, dreads, shades, crash pad', { sit: true });
 writeNpc('npc_bartender', BARTENDER, CLIMBER_FRAME_TOP, 'the Mountain Room Bar bartender: a woman in her forties, auburn perm, red shirt, white apron');
@@ -292,5 +357,9 @@ writeAhwahneeGuests();
 writeBinocularTourists();
 writeHeadlampOverlay();
 writeBenighted();
-writeClimber('climber_m', CLIMBER_MAN, 'the climber, man: beard, beanie, flannel, patched jeans, chalk bag, rope');
-writeClimber('climber_f', CLIMBER_WOMAN, 'the climber, woman: braid, beanie, flannel, patched jeans, chalk bag, rope');
+writeClimber('climber_m', CLIMBER_MAN, 'the climber, man: beard, beanie, flannel, patched jeans, chalk bag');
+writeClimber('climber_f', CLIMBER_WOMAN, 'the climber, woman: braid, beanie, flannel, patched jeans, chalk bag');
+writeGearOverlay('climber_m_backpack', CLIMBER_MAN, { backpack: CLIMBER_BACKPACK }, 'a backpack worn on the back');
+writeGearOverlay('climber_f_backpack', CLIMBER_WOMAN, { backpack: CLIMBER_BACKPACK }, 'a backpack worn on the back');
+writeGearOverlay('climber_m_rope', CLIMBER_MAN, { rope: true }, 'a coiled rope worn across the chest');
+writeGearOverlay('climber_f_rope', CLIMBER_WOMAN, { rope: true }, 'a coiled rope worn across the chest');

@@ -2,11 +2,13 @@
 // (like a camera position), not game state: the sim only knows which location you are in.
 
 import { newJump, stepJump, canSteer, PLAYER_JUMP_SPEED } from './jump';
+import { playSfx, playFootstep } from './audio/sfx';
 import type { Jump, JumpEvent } from './jump';
 
 export const WALK_SPEED = 40;            // pixels per second, from the style demo
 export const RUN_MULTIPLIER = 2;
 const WALK_FRAMES_PER_SECOND = 9;
+const WALK_FRAMES_PER_STEP = 2;   // a foot lands every other walk frame
 export const HOP_SECONDS = 0.55;         // the hop between Camp 4 and the camp strip
 
 // 'world' is the top view, 'strip' is your camp site below; the hops are the jumps between them.
@@ -35,13 +37,19 @@ export function moveClimber(direction: number, running: boolean, dt: number, min
   if (direction !== 0 && canSteer(climber.jump)) {
     climber.facing = direction > 0 ? 1 : -1;
     climber.x = Math.max(minX, Math.min(maxX, climber.x + direction * speed * dt));
-    if (!climber.jump) climber.walkPhase += dt * WALK_FRAMES_PER_SECOND * (running ? RUN_MULTIPLIER : 1);
+    if (!climber.jump) {
+      const stepBefore = Math.floor(climber.walkPhase / WALK_FRAMES_PER_STEP);
+      climber.walkPhase += dt * WALK_FRAMES_PER_SECOND * (running ? RUN_MULTIPLIER : 1);
+      if (Math.floor(climber.walkPhase / WALK_FRAMES_PER_STEP) !== stepBefore) playFootstep();
+    }
   } else if (!climber.jump) {
     climber.walkPhase = 0;
   }
   if (!climber.jump) return null;
   const event = stepJump(climber.jump, dt);
   if (event === 'done') climber.jump = null;
+  if (event === 'takeoff') playSfx('jump');
+  if (event === 'land') playSfx('land');
   return event;
 }
 

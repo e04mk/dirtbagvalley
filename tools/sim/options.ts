@@ -10,7 +10,7 @@ export type BotOptions = {
   tuning: Record<string, number>; // what-if: tuning.ts values for every run (--set nightWarmthLossBase=24)
 };
 
-const defaults: BotOptions = { wall: 'washington_column', runs: 200, seed: 1, strategy: 'hustler', give: [], tuning: {} };
+const defaults: BotOptions = { wall: 'washington_column', runs: 200, seed: 1, strategy: 'payer', give: [], tuning: {} };
 
 export function parseOptions(args: string[]): BotOptions {
   const options = { ...defaults, give: [...defaults.give], tuning: { ...defaults.tuning } };

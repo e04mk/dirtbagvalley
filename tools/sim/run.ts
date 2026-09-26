@@ -4,7 +4,9 @@
 import { apply, isOver, newRun, score } from '../../src/sim/index';
 import type { Action, GameState, SimEvent } from '../../src/sim/types';
 import { rngStateFromSeed } from '../../src/sim/rng';
+import { walls } from '../../src/data';
 import { rollChase } from './chase-model';
+import { rollCrux } from './crux-model';
 import { newMetrics, recordChase, recordStep } from './metrics';
 import { parseOptions, type BotOptions } from './options';
 import { strategies, type Strategy } from './strategies';
@@ -40,7 +42,23 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
       state = after;
       continue;
     }
-    const choice = rejectionsInARow >= maxRejectionsInARow ? { action: { type: 'wait' } as Action, why: 'wait' } : strategy(state);
+    // Likewise a crux waiting for its result (the mini-game a person would play for real):
+    // resolved with the bot's own dice, the way a chase is (crux-model.ts).
+    if (state.wall?.pendingCrux) {
+      const wall = walls.find((candidate) => candidate.id === state.wall!.wallId)!;
+      const crux = state.wall.pendingCrux;
+      const roll = rollCrux(state, wall.pitches[crux.pitch], crux, botRng);
+      botRng = roll.botRng;
+      const after = apply(state, { type: 'crux_result', success: roll.success, quality: roll.quality, placements: roll.placements }).state;
+      state = after;
+      continue;
+    }
+    // On a wall, only climb_pitch, bivy and bail are legal; after repeated rejections (for
+    // example no ledge to bivy on) a bail gets unstuck instead of the usual wait, which the wall
+    // would just reject too.
+    const stuck = rejectionsInARow >= maxRejectionsInARow;
+    const fallback: Action = state.wall !== null ? { type: 'bail' } : { type: 'wait' };
+    const choice = stuck ? { action: fallback, why: state.wall !== null ? 'bail_stuck' : 'wait' } : strategy(state, options.wall);
     const step = apply(state, choice.action);
     const rejected = step.events.some((event: SimEvent) => event.type === 'rejected');
     rejectionsInARow = rejected ? rejectionsInARow + 1 : 0;
@@ -58,6 +76,7 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
     collapses: state.collapses,
     days,
     metrics,
+    tally: state.tally,
   };
 }
 

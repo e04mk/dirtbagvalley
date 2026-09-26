@@ -8,6 +8,7 @@ import { currentState, act } from '../engine/session';
 import { closeModal, setModalHint } from '../engine/modal';
 import { wasPressed, isHeld, horizontalDirection } from '../engine/input';
 import { newJump, stepJump, PLAYER_JUMP_SPEED } from '../engine/jump';
+import { playSfx } from '../engine/audio/sfx';
 import type { Jump } from '../engine/jump';
 import { newChaseRun, stepChase, chaseQuality, distract, playerSpeed, PLAYER_SCREEN_X } from '../engine/chaseRun';
 import type { ChaseRun, Obstacle } from '../engine/chaseRun';
@@ -16,6 +17,8 @@ import { flash } from '../engine/flash';
 import { textureFor, hasGfx, loopingFrame, gfxEntry } from '../engine/gfx';
 import { COLORS } from '../engine/colors';
 import { SCREEN_WIDTH, WORLD_HEIGHT } from '../engine/layout';
+import { createClimberGear } from '../ui/climberGear';
+import type { ClimberGear } from '../ui/climberGear';
 import { addWalkerSprite, updateWalkerSprite, climberGfxId, WALKER_DEPTH } from '../ui/walkerSprite';
 import { t } from '../ui/strings';
 
@@ -44,6 +47,7 @@ export class ChaseScene extends Phaser.Scene {
   private obstacleShapes!: Phaser.GameObjects.Graphics;
   private obstacleSprites: Phaser.GameObjects.Image[] = [];
   private climberSprite!: Phaser.GameObjects.Sprite;
+  private climberGear!: ClimberGear;
   private threatSprite!: Phaser.GameObjects.Sprite;
 
   constructor() {
@@ -65,6 +69,7 @@ export class ChaseScene extends Phaser.Scene {
     this.obstacleShapes = this.add.graphics();
     this.threatSprite = this.add.sprite(0, GROUND_Y, textureFor(this, this.threatGfx(), 40, 24)).setOrigin(0.5, 1).setDepth(WALKER_DEPTH);
     this.climberSprite = addWalkerSprite(this, climberGfxId(currentState().player.gender));
+    this.climberGear = createClimberGear(this, this.climberSprite, currentState());
     setModalHint('chase', t('hint_chase'));
     flash(this.threat()?.startText ?? t(`chase_start_${data.threat}`));
     setChaseFinisher(success => this.finish(success));
@@ -76,7 +81,9 @@ export class ChaseScene extends Phaser.Scene {
     const dt = Math.min(0.05, deltaMs / 1000);
     if (!this.jump && (wasPressed('up') || wasPressed('jump'))) this.jump = newJump(PLAYER_JUMP_SPEED);
     if (wasPressed('drop')) this.dropFood();
-    if (this.jump && stepJump(this.jump, dt) === 'done') this.jump = null;
+    const jumpEvent = this.jump ? stepJump(this.jump, dt) : null;
+    if (jumpEvent === 'takeoff') playSfx('jump');
+    if (jumpEvent === 'done') this.jump = null;
     this.run.airborne = this.jump !== null && this.jump.phase === 'air';
     this.run.sliding = !this.jump && isHeld('down');
 
@@ -156,6 +163,7 @@ export class ChaseScene extends Phaser.Scene {
 
     const pose = { walkPhase: this.walkPhase + 1, running: true, jump: this.run.sliding ? SLIDE_CROUCH : this.jump, facing: 1 as const };
     updateWalkerSprite(this.climberSprite, pose, PLAYER_SCREEN_X, GROUND_Y, night);
+    this.climberGear.update(currentState());
     this.threatSprite.setPosition(Math.round(PLAYER_SCREEN_X - 16 - this.run.gap), GROUND_Y);
     const gfx = this.threatGfx();
     if (hasGfx(this, gfx)) this.threatSprite.setFrame(loopingFrame(gfx, this.threatAnim(), seconds));

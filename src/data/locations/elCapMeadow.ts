@@ -23,6 +23,8 @@ export const elCapMeadow: Location = {
     phases: ['evening', 'night'],
     effect: { chance: [{ p: 0.3, effect: { event: 'chase_coyote' } }] },
   },
+  // Northside Drive runs along the meadow; the Merced is under the bridge on screen 1.
+  ambience: [{ sound: 'cars', x: 150 }, { sound: 'river', x: 600 }],
   props: [
     {
       gfx: 'npc_tourist_binoculars', x: 120, y: 108, anim: 'idle',
@@ -35,7 +37,17 @@ export const elCapMeadow: Location = {
       id: 'meadow_el_cap',
       name: 'El Capitan',
       x: 186, y: 4, w: 134, h: 146, // starts right of the tourists' box so the two never overlap
-      actions: [{ verb: 'look', label: 'Look', dialogue: 'look_meadow_el_cap' }],
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_meadow_el_cap' },
+        // Big walls (M3): each route starts here. `wall` sends start_wall (contracts M3);
+        // set the goal at the Camp 4 bulletin board first to see its checklist.
+        { verb: 'look', label: 'Study the Nose', dialogue: 'look_meadow_nose' },
+        { verb: 'climb', label: 'Start up the Nose', wall: 'nose' },
+        { verb: 'look', label: 'Study Zodiac', dialogue: 'look_meadow_zodiac' },
+        { verb: 'climb', label: 'Start up Zodiac', wall: 'zodiac' },
+        { verb: 'look', label: 'Study Sea of Dreams', dialogue: 'look_meadow_sea' },
+        { verb: 'climb', label: 'Start up Sea of Dreams', wall: 'sea' },
+      ],
     },
     {
       id: 'meadow_tourists',
@@ -47,12 +59,12 @@ export const elCapMeadow: Location = {
         {
           verb: 'talk', label: 'Point out the climbers on the Nose',
           when: { notFlag: 'today_meadow_tourists' },
-          effect: { money: 60, karma: 2, dirtbag: 0, setFlag: 'today_meadow_tourists' },
+          effect: { money: 100, karma: 2, dirtbag: 0, setFlag: 'today_meadow_tourists' },
         },
         {
           verb: 'talk', label: 'Rent them their own binoculars',
           when: { notFlag: 'today_meadow_tourists' },
-          effect: { money: 80, dirtbag: 2, karma: 0, setFlag: 'today_meadow_tourists' },
+          effect: { money: 140, dirtbag: 2, karma: 0, setFlag: 'today_meadow_tourists' },
         },
       ],
     },
@@ -67,7 +79,7 @@ export const elCapMeadow: Location = {
           verb: 'take', label: 'Pick cans out of the river',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_meadow_cans' },
           effect: {
-            give: [{ item: 'empty_can', n: 8 }], karma: 1, dirtbag: 0, setFlag: 'today_meadow_cans',
+            give: [{ item: 'empty_can', n: 12 }], karma: 1, dirtbag: 0, setFlag: 'today_meadow_cans',
           },
         },
       ],

@@ -4,13 +4,13 @@
 import Phaser from 'phaser';
 import type { Target } from '../engine/hotspots';
 import { COLORS } from '../engine/colors';
-import { createBubble, BUBBLE_DEPTH } from './bubble';
+import { createBubble, BUBBLE_DEPTH, BUBBLE_FULL_HEIGHT } from './bubble';
 
 const BLINKS_PER_SECOND = 2;
 // Big things (a whole boulder) get corner brackets instead of a box, so the art stays visible.
 const BIG_SIZE = 60;
 const BRACKET_LENGTH = 6;
-const NAME_TAG_HEIGHT = 16;   // a bubble and its tail
+const NAME_TAG_HEIGHT = BUBBLE_FULL_HEIGHT;
 
 export type Highlight = {
   show(target: Target, screenLeft: number, seconds: number, labelX: number, withName?: boolean): void;

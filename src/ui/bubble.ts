@@ -16,6 +16,7 @@ export type Bubble = {
 const PADDING = 3;
 const HEIGHT = 8 + PADDING * 2 - 1;
 export const BUBBLE_DEPTH = 20;
+export const BUBBLE_FULL_HEIGHT = HEIGHT + 3;   // the box and its tail
 
 export function createBubble(scene: Phaser.Scene): Bubble {
   // Bubbles float above everything else in their scene.

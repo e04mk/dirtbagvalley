@@ -63,3 +63,34 @@ leaning on it for a joke that only works if it is true.
   was an early all-nut ascent; Outer Limits (5.10c) is a steep hand crack at Cookie Cliff.
 - **1994 gear prices** (estimates): harness about $50, figure-eight $15 (the ATC was new), 50 m
   rope about $140, a set of four Friends about $220, a synthetic bag about $90.
+
+## M3 big walls (pitch-by-pitch, simplified)
+- **Washington Column, South Face** (5.8 C1, ~9 real pitches, usually 2 days): the Kor Roof (an
+  awkward aid roof low on the route, named for Layton Kor) and Dinner Ledge (the wide, popular
+  bivy about a third of the way up) are both real and well documented. High confidence.
+- **Half Dome, Regular NW Face** (5.9 C1, ~23 real pitches, compressed to 12 for the game): the
+  approach is the Mist Trail and sub-dome stairs, about 8 miles and 4,800 ft of gain. The Robbins
+  Traverse and the Zig-Zag cracks are the free crux pitches; Big Sandy Ledge is the standard
+  two-day bivy; Thank God Ledge (a famous, exposed near-horizontal traverse close to the top) is
+  real. High confidence on names and order; pitch count is compressed for the game.
+- **El Capitan, The Nose** (5.9 C2, ~31 real pitches, compressed to 20): Sickle Ledge, the
+  Stovelegs cracks, the King Swing pendulum, El Cap Tower ("Camp IV" on the route, not to be
+  confused with the campground), the Great Roof (the aid crux) and Changing Corners are all real,
+  well-documented named features, in the right order. High confidence. Camp VI as the pitch-16
+  bivy name is a simplification (the real camp numbering is denser).
+- **El Capitan, Zodiac** (C3, ~16 real pitches over usually 3-5 days, compressed to 5 days here):
+  it is genuinely an overhanging, sustained nailing route on El Cap's right side. I'm confident
+  about the general character (steep, technical aid, a bolt-ladder feature partway up) but not
+  fully confident on exact real ledge/pitch names, so "Cyrillic Corner," "the Nipple" and "Peanut
+  Ledge" in `walls.ts` are moderate-confidence (plausible, commonly cited in trip reports, but
+  not verified against a topo here) rather than guaranteed-accurate. Worth a second pass if we
+  ever show a real topo image for this wall.
+- **El Capitan, Sea of Dreams** (A4, a serious, sparsely protected aid route on thin copperheads
+  and beaks): high confidence on its reputation (one of El Cap's harder, scarier free-standing
+  aid lines) but low confidence on specific pitch-by-pitch feature names, so the pitch notes in
+  `walls.ts` use generic, accurate aid-climbing vocabulary (hook traverse, beak seam, copperhead
+  traverse, rivet ladder) rather than invented "real" feature names I can't verify.
+- **Big-wall gear prices** (1994 mail-order/shop estimates, unverified but in the right range):
+  aiders ~$50-60/pair, jumars/ascenders ~$130-170/pair, a haul bag ~$120-170, a portaledge
+  ~$300-400 (Metolius- and A5-style ledges were a real expense at the time), hooks/copperheads/
+  beaks/rivet hangers a few dollars to ~$50 a set, a portaledge rain fly ~$100-150.

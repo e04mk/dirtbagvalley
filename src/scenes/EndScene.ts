@@ -23,13 +23,16 @@ import { setEndStep } from '../engine/endStep';
 import type { EndStep } from '../engine/endStep';
 import { hasGfx } from '../engine/gfx';
 import { endTextBox, endLineHeight } from '../engine/endLayout';
+import { pickEndTip } from '../engine/endTip';
 import type { TextBox } from '../engine/endLayout';
 
 export type EndData = { cause: EndCause; state: GameState };
 
 
 const HINT_Y = SCREEN_HEIGHT - 10;
-const STORY_LINES = 6;
+const STORY_LINES = 5;
+const TIP_TOP = 158;      // under the story: why the run ended, and one tip
+const TIP_LINES = 3;
 
 export class EndScene extends Phaser.Scene {
   private endData!: EndData;
@@ -89,7 +92,7 @@ export class EndScene extends Phaser.Scene {
     if (hasGfx(this, screenId)) this.objects.push(this.add.image(0, 0, screenId).setOrigin(0, 0));
     else drawBox(shapes, 8, 12, SCREEN_WIDTH - 16, 200, COLORS.cream);
     const state = this.endData.state;
-    const values = { name: state.player.name, day: state.day, wall: state.climb.wallId ?? t('end_no_wall') };
+    const values = { name: state.player.name, day: state.day, wall: state.climb.goalRouteId ?? t('end_no_wall') };
     const headline = ending ? t(ending.headlineId, values) : this.endData.cause;
     const body = ending ? t(ending.textId, values) : '';
     const headlineBox = endTextBox(screenId, 'headline') ?? [16, 40, 288, 20];
@@ -143,6 +146,17 @@ export class EndScene extends Phaser.Scene {
     this.breakdown.story.slice(0, STORY_LINES).forEach((line, i) => {
       this.text(40, 96 + i * 11, t(`story_${line.id}`, { n: line.count, money: formatMoney(line.count) }), COLORS.darkGrey);
     });
+    this.drawTip();
+  }
+
+  // Why the run ended, then one thing to try next time (content's end tips).
+  private drawTip(): void {
+    this.text(40, TIP_TOP, t(`end_cause_${this.endData.cause}`), COLORS.red);
+    const tip = pickEndTip(this.endData.cause, this.endData.state);
+    if (!tip) return;
+    // The tip's line breaks are for a narrower box; reflow them to this width.
+    const lines = wrapText(t(tip.textId).split('\n').join(' '), Math.floor((SCREEN_WIDTH - 80) / 6));
+    lines.slice(0, TIP_LINES).forEach((line, i) => this.text(40, TIP_TOP + 11 + i * 11, line, COLORS.darkGreen));
   }
 
   private drawTable(shapes: Phaser.GameObjects.Graphics): void {
@@ -167,7 +181,7 @@ export class EndScene extends Phaser.Scene {
       dirtbag: this.breakdown.dirtbag,
       karma: this.breakdown.karma,
       climbing: this.breakdown.climbing,
-      wall: state.climb.wallId,
+      wall: state.climb.goalRouteId,
       endCause: this.endData.cause,
       days: state.day,
       seed: state.seed,

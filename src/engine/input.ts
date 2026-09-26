@@ -4,7 +4,7 @@
 export type GameKey =
   | 'left' | 'right' | 'up' | 'down'
   | 'jump' | 'act' | 'pack' | 'map' | 'run' | 'drop' | 'look'
-  | 'help' | 'pause'
+  | 'help' | 'pause' | 'bivy' | 'mute'
   | 'choice1' | 'choice2' | 'choice3' | 'choice4';
 
 // KeyboardEvent.key values, lower-cased for letters. Several keys can mean the same game key.
@@ -17,6 +17,8 @@ const KEY_MAP: Record<string, GameKey> = {
   e: 'act', enter: 'act',
   i: 'pack', tab: 'pack',
   m: 'map',
+  n: 'mute',
+  b: 'bivy',
   shift: 'run',
   f: 'drop',
   l: 'look',

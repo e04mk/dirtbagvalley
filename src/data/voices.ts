@@ -21,6 +21,9 @@ export const voices: Voice[] = [
   { id: 'ranger', piper: 'en_US-ryan-medium', lengthScale: 1.0, pitch: 0.86 },
   { id: 'security', piper: 'en_US-ryan-medium', lengthScale: 0.95, pitch: 1.0 },
   { id: 'yosar_captain', piper: 'en_US-lessac-medium', lengthScale: 1.0, pitch: 0.92 },
+  // Big-wall partners (M3): Dee talks fast, Big Walt is slow and gravelly.
+  { id: 'dee', piper: 'en_US-amy-medium', lengthScale: 0.92, pitch: 1.03 },
+  { id: 'big_walt', piper: 'en_US-john-medium', lengthScale: 1.08, pitch: 0.85 },
 ];
 
 // Dialogue nodes use the speaker 'player'; this picks the voice for the run's gender.

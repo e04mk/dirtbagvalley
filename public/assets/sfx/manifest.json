@@ -1,0 +1,103 @@
+[
+ {
+  "id": "bail",
+  "file": "bail.wav",
+  "durationMs": 560
+ },
+ {
+  "id": "bivy",
+  "file": "bivy.wav",
+  "durationMs": 230
+ },
+ {
+  "id": "buy",
+  "file": "buy.wav",
+  "durationMs": 160
+ },
+ {
+  "id": "can_clink",
+  "file": "can_clink.wav",
+  "durationMs": 181
+ },
+ {
+  "id": "caught",
+  "file": "caught.wav",
+  "durationMs": 405
+ },
+ {
+  "id": "chalk",
+  "file": "chalk.wav",
+  "durationMs": 75
+ },
+ {
+  "id": "chase_start",
+  "file": "chase_start.wav",
+  "durationMs": 320
+ },
+ {
+  "id": "eat",
+  "file": "eat.wav",
+  "durationMs": 94
+ },
+ {
+  "id": "error",
+  "file": "error.wav",
+  "durationMs": 220
+ },
+ {
+  "id": "escape",
+  "file": "escape.wav",
+  "durationMs": 305
+ },
+ {
+  "id": "fall",
+  "file": "fall.wav",
+  "durationMs": 550
+ },
+ {
+  "id": "footstep",
+  "file": "footstep.wav",
+  "durationMs": 52
+ },
+ {
+  "id": "jump",
+  "file": "jump.wav",
+  "durationMs": 260
+ },
+ {
+  "id": "land",
+  "file": "land.wav",
+  "durationMs": 160
+ },
+ {
+  "id": "menu_back",
+  "file": "menu_back.wav",
+  "durationMs": 120
+ },
+ {
+  "id": "menu_move",
+  "file": "menu_move.wav",
+  "durationMs": 47
+ },
+ {
+  "id": "menu_select",
+  "file": "menu_select.wav",
+  "durationMs": 120
+ },
+ {
+  "id": "pack_open",
+  "file": "pack_open.wav",
+  "durationMs": 200
+ },
+ {
+  "id": "rain",
+  "file": "rain.wav",
+  "durationMs": 1920,
+  "loop": true
+ },
+ {
+  "id": "summit",
+  "file": "summit.wav",
+  "durationMs": 720
+ }
+]

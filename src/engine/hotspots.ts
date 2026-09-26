@@ -27,7 +27,7 @@ export type MenuOption = {
   action: Action | null;    // what to send to the sim, if anything
   dialogue?: string;        // what to show afterwards (a look, a conversation)
   store?: string;           // opens this store's menu
-  opens?: 'pack' | 'forecast'; // a screen to open instead of (or after) a sim action
+  opens?: 'pack' | 'forecast' | 'goals'; // a screen to open instead of (or after) a sim action
   warning?: boolean;        // risky, like climbing in the dark: drawn in red
   verb?: string;            // 'look', 'talk', 'buy'...: names the action in a short hint
   storeVerb?: string;       // 'buy' lists the stock, anything else what the store buys back
@@ -48,9 +48,13 @@ export function nearestTarget(targets: Target[], x: number, facing: 1 | -1): Tar
     else if (x > target.right) distance = x - target.right;
     const ahead = (target.left + target.right) / 2 > x ? 1 : -1;
     if (distance > 0 && ahead !== facing) distance *= BEHIND_PENALTY;
-    if (distance <= REACH && distance < bestDistance) {
-      best = target;
-      bestDistance = distance;
+    if (distance <= REACH) {
+      if (distance < bestDistance) {
+        best = target;
+        bestDistance = distance;
+      } else if (distance === bestDistance && target.npcId !== undefined && best?.npcId === undefined) {
+        best = target;
+      }
     }
   }
   return best;

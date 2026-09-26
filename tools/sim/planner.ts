@@ -5,7 +5,10 @@ import { checkCondition } from '../../src/sim/index';
 import type { Action, GameState } from '../../src/sim/types';
 import * as world from './world';
 import { climbingStep, gearToBuy, returnLoan } from './climbPlan';
+import { pickGoalWall, wallChecklistItemIds, wallStep } from './wallPlan';
 import { area } from '../../src/data';
+import { backpackItem, tune, wallFoodItem } from '../../src/sim/tuning';
+import { isSnack } from '../../src/sim/snackPack';
 
 const areaNightLimit = (): number | undefined => area.campsite?.nightLimit;
 
@@ -25,7 +28,8 @@ export type Style = {
   eatsWarmFood: boolean;    // false: buys and eats only cold food (the fire-only measure)
   steals: boolean;          // does free deeds that cost ranger heat (pocketing beans...)
   climbsHigher: boolean;    // works up the crags past Swan Slab: partners, loans, used gear (M2)
-  gearBeforeBag: boolean;   // buys climbing gear after the blanket, before saving for the bag
+  gearBeforeBag: boolean;   // unused now: every buysGear style shops for crag gear once it has
+                             // the blanket (see gearTime in freeErrands), not only after the bag
   village: 'when_needed' | 'every_other_day' | 'every_day'; // how often it makes the village trip
   fee: 'pay' | 'squat' | 'mix' | 'skip'; // the nightly Camp 4 fee; 'mix' pays only when heat is high
   mixPayAtHeat: number;     // for 'mix': pay once heat reaches this
@@ -57,8 +61,13 @@ function count(state: GameState, itemId: string): number {
   return state.items[itemId] ?? 0;
 }
 
-function foodInPack(state: GameState): number {
-  return world.foodItemIds().reduce((sum, id) => sum + count(state, id), 0);
+// Counts food the bot can actually eat. A climbsHigher style's wall stash (wall_food) is bought
+// for the checklist, not for hunger, so it's left out here too: otherwise a full wall stash reads
+// as "enough food" and the bot never restocks anything it's willing to eat (see freeErrands).
+function foodInPack(state: GameState, style: Style): number {
+  return world.foodItemIds()
+    .filter((id) => !style.climbsHigher || id !== wallFoodItem)
+    .reduce((sum, id) => sum + count(state, id), 0);
 }
 
 // Walking to a neighbour is free; anywhere else goes by the map and costs a phase.
@@ -104,8 +113,8 @@ function campFee(state: GameState, style: Style, camp: string): Choice | null {
 }
 
 // Everything free and instant where you stand: the fee, selling, free deeds and tips, eating.
-function freeErrands(state: GameState, style: Style, camp: string): Choice | null {
-  const giveBack = returnLoan(state);
+function freeErrands(state: GameState, style: Style, camp: string, wallKeepItems: string[]): Choice | null {
+  const giveBack = returnLoan(state, wallKeepItems);
   if (giveBack) return giveBack;
   const fee = campFee(state, style, camp);
   if (fee) return fee;
@@ -127,15 +136,55 @@ function freeErrands(state: GameState, style: Style, camp: string): Choice | nul
     : (b.action.effect?.karma ?? 0) - (a.action.effect?.karma ?? 0));
   const tip = firstPossible(state, tips, (candidate) => `talk_${candidate.hotspotId}`);
   if (tip) return tip;
-  const warmFood = world.foodItemIds().filter((id) => count(state, id) > 0 && world.warmthOf(id) > 0)
-    .sort((a, b) => world.warmthOf(b) - world.warmthOf(a))[0];
+  // The backpack (about $12, used, at the Camp 4 board) is now required to eat anywhere but
+  // camp at all: away from camp, use_item on your own food is rejected (food_at_camp), and only
+  // packed snacks survive the trip (eat_carried, see below). Every style buys one early, cheap
+  // enough that it doesn't compete with the wool blanket or food money.
+  if (count(state, backpackItem) === 0) {
+    const offer = world.offerAnywhere(state, backpackItem);
+    if (offer && state.stats.money >= offer.price) {
+      if (state.location !== offer.store.locationId) return goTo(state, offer.store.locationId);
+      if (offer.store.hours.includes(state.phase)) return { action: { type: 'buy', store: offer.store.id, item: backpackItem }, why: 'buy_backpack' };
+    }
+  }
+  // The wall stash (wall_food) is bought for the checklist, not for ordinary hunger: once a
+  // climbsHigher style has a wall goal, everyday eating must leave it alone, or the checklist
+  // never stays met (it keeps getting eaten and rebought, see wallPlan.ts's buy_wall_wall_food).
+  const reserveWallStash = style.climbsHigher;
+  const edibleFoodIds = world.foodItemIds().filter((id) => !reserveWallStash || id !== wallFoodItem);
+  const atCamp = state.location === camp;
+  // Your own food (use_item) only works at camp now (src/sim/eating.ts's food_at_camp rule);
+  // away from it, only snacks packed ahead of time can be eaten, with eat_carried (see the
+  // packing step below). Warm food can't be packed at all (isSnack excludes anything with
+  // warmth), so eating for warmth only ever happens at camp too.
+  const warmFood = atCamp
+    ? edibleFoodIds.filter((id) => count(state, id) > 0 && world.warmthOf(id) > 0).sort((a, b) => world.warmthOf(b) - world.warmthOf(a))[0]
+    : undefined;
   if (style.eatsForWarmth && state.stats.warmth < coldAt && warmFood) return { action: { type: 'use_item', item: warmFood }, why: 'eat_warm' };
-  // A fire-only player (no_gear) eats only cold food, so meals never warm it.
-  const food = world.foodItemIds().filter((id) => count(state, id) > 0 && (style.eatsWarmFood || world.warmthOf(id) === 0))
-    .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
-  if (state.stats.hunger >= style.eatAt && food) return { action: { type: 'use_item', item: food }, why: 'eat' };
-  // Climbing gear for the next crag, once the warm-gear ladder has its bag.
-  const gearTime = !style.buysGear || hasShelter(state) || (style.gearBeforeBag && count(state, 'wool_blanket') > 0);
+  if (state.stats.hunger >= style.eatAt) {
+    if (atCamp) {
+      // A fire-only player (no_gear) eats only cold food, so meals never warm it.
+      const food = edibleFoodIds.filter((id) => count(state, id) > 0 && (style.eatsWarmFood || world.warmthOf(id) === 0))
+        .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
+      if (food) return { action: { type: 'use_item', item: food }, why: 'eat' };
+    } else {
+      const snack = Object.keys(state.packed).filter((id) => (state.packed[id] ?? 0) > 0)
+        .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
+      if (snack) return { action: { type: 'eat_carried', item: snack }, why: 'eat_carried' };
+    }
+  }
+  // Stock the snack bag before leaving camp, so there's something to eat_carried on the road:
+  // up to packSnackSlots cold, light items (granola bars, a bagel, a cold slice, a sandwich).
+  if (atCamp && count(state, backpackItem) > 0) {
+    const packedCount = Object.values(state.packed).reduce((total, n) => total + n, 0);
+    const toPack = packedCount < tune(state).packSnackSlots
+      ? edibleFoodIds.find((id) => count(state, id) > 0 && isSnack(state, id))
+      : undefined;
+    if (toPack) return { action: { type: 'pack_snack', item: toPack }, why: `pack_${toPack}` };
+  }
+  // Climbing gear for the next crag: once the blanket is bought (the cheap first rung), a
+  // motivated player also picks up crag gear as it's affordable, not only after the full bag.
+  const gearTime = !style.buysGear || hasShelter(state) || count(state, 'wool_blanket') > 0;
   if (style.climbsHigher && gearTime) {
     for (const item of gearToBuy(state)) {
       const offer = world.offerHere(state.location, item);
@@ -166,7 +215,7 @@ function inVillage(state: GameState, style: Style, village: string, camp: string
     return { action: { type: 'buy', store: warm.store.id, item: warm.itemId }, why: 'buy_warm_food' };
   }
   const food = world.cheapestFood(!style.eatsWarmFood);
-  if (food && foodInPack(state) < style.foodToCarry && state.stats.money >= food.price && food.store.hours.includes(state.phase)) {
+  if (food && foodInPack(state, style) < style.foodToCarry && state.stats.money >= food.price && food.store.hours.includes(state.phase)) {
     return { action: { type: 'buy', store: food.store.id, item: food.itemId }, why: 'buy_food' };
   }
   const dives = world.actionsWithVerb('dive').filter((dive) => dive.locationId === village);
@@ -188,15 +237,27 @@ function inVillage(state: GameState, style: Style, village: string, camp: string
   return goTo(state, camp);
 }
 
-export function plan(state: GameState, style: Style): Choice {
+export function plan(state: GameState, style: Style, wallId: string): Choice {
   // Every camp spot (the campground, the boulders, the YOSAR site) is in the area's camp location.
   const camp = area.campLocation;
   const village = world.cheapestFood()?.store.locationId ?? camp;
   const crag = world.firstCrag();
   const fire = world.fireAction(camp, false);
 
-  const errand = freeErrands(state, style, camp);
+  // A wall goal already in progress (state.wall set) or within reach (skill-gated, see
+  // pickGoalWall) claims its checklist's borrowed items so freeErrands' returnLoan doesn't hand
+  // them back on schedule while the checklist still needs them.
+  const goalWall = style.climbsHigher ? pickGoalWall(state, wallId) : null;
+  const wallKeepItems = goalWall ? wallChecklistItemIds(goalWall) : [];
+
+  const errand = freeErrands(state, style, camp, wallKeepItems);
   if (errand) return errand;
+  // The big-wall goal (M3): on a wall this is the only thing that isn't rejected; prepping for
+  // one (gear, a partner, travel to the trailhead) outranks the village and crag routine below.
+  if (style.climbsHigher) {
+    const wall = wallStep(state, wallId, goTo);
+    if (wall) return wall;
+  }
   if (state.location === village) return inVillage(state, style, village, camp);
 
   if (state.phase === 'night') {
@@ -210,7 +271,7 @@ export function plan(state: GameState, style: Style): Choice {
   const rung = style.buysGear ? nextGear(state) : null;
   const gearWaits = rung !== null && rung.store.locationId === village && state.stats.money >= rung.price + foodMoneyReserve;
   const villageDay = gearWaits || style.village === 'every_day' || (style.village === 'every_other_day' && state.day % 2 === 1)
-    || foodInPack(state) < Math.min(2, style.foodToCarry) || count(state, 'empty_can') >= cansForcingATrip
+    || foodInPack(state, style) < Math.min(2, style.foodToCarry) || count(state, 'empty_can') >= cansForcingATrip
     || (skillDone && style.slabJobs && state.day % 2 === 1);
   if (state.phase === 'morning' && villageDay) return goTo(state, village);
 

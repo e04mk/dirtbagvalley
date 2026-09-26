@@ -37,6 +37,11 @@ describe('use_item', () => {
     expect(state.tally.drunk_beer).toBe(1);
   });
 
+  it('eats your own food away from camp too (packing snacks only protects them)', () => {
+    const away = runAt('swan_slab', { items: { top_ramen: 1 } });
+    expect(apply(away, { type: 'use_item', item: 'top_ramen' }).state.items.top_ramen).toBeUndefined();
+  });
+
   it('refuses gear and items you do not have', () => {
     const state = runAt('camp4');
     expect(apply(state, { type: 'use_item', item: 'beanie' }).events).toEqual([{ type: 'rejected', reason: 'cant_use' }]);

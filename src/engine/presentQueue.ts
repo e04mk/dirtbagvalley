@@ -2,7 +2,7 @@
 // Each waits until no overlay is open, then starts its scene. Scenes never start each other directly.
 
 import type { ModalName } from './modal';
-import { openModal, isModalOpen } from './modal';
+import { openModal, isModalOpen, currentModal } from './modal';
 
 export type Presentation = {
   scene: string;             // Phaser scene key, e.g. 'Dialogue'
@@ -33,7 +33,8 @@ export function clearPresentations(): void {
 
 // Called once per frame by main.ts.
 export function startNextPresentation(): void {
-  if (isModalOpen() || queue.length === 0) return;
+  const current = currentModal();
+  if ((isModalOpen() && current !== 'wall') || queue.length === 0) return;
   const next = queue.shift()!;
   openModal(next.modal);
   startScene(next.scene, next.data);

@@ -115,6 +115,9 @@ test('the M1 slice, keyboard first', async ({ page }) => {
   });
 
   await test.step('eat the ramen from the pack', async () => {
+    // Your own food only works at camp now (the snack-pack rule): ramen has warmth, so it can't
+    // be packed as a snack for eat_carried on the road either — it has to be eaten at camp.
+    await travelByMap(page, 'Camp 4', 'camp4');
     await page.evaluate(() => window.__dv!.setStat('hunger', 80));
     await tap(page, 'i');
     await waitForModal(page, 'pack');
@@ -133,6 +136,13 @@ test('the M1 slice, keyboard first', async ({ page }) => {
     await walkTo(page, 'swan_slab', 'swan_slab_rock');
     await useHotspot(page, 'Toprope');
     await readDialogue(page);
+    // A send opens its own 'climb' modal (the up/top/lower animation, plus a raid animation if a
+    // chipmunk or raven took some loot) — readDialogue only waits out 'dialogue', so dismiss this
+    // one too, or it's still open for the next step to trip over.
+    if ((await view(page)).modal === 'climb') {
+      await tap(page, 'e');
+      await waitForModal(page, null, 10_000);
+    }
     await saveScreen(page, 'm1-swan-slab.png');
     expect((await dvState(page)).stats.skill).toBeGreaterThan(before.stats.skill);
   });

@@ -18,7 +18,7 @@ export function npcHere(state: GameState, npc: Npc): boolean {
 }
 
 // Where an NPC can be found right now (their first place whose `when` holds).
-function whereIs(state: GameState, npc: Npc): string | null {
+export function whereIs(state: GameState, npc: Npc): string | null {
   return (npc.places ?? []).find((place) => checkCondition(state, place.when))?.location ?? null;
 }
 
@@ -39,18 +39,26 @@ function holds(state: GameState, need: Requirement): boolean {
 }
 
 // Someone who will lend this item to us now (karma high enough, not burned, not already out).
-function lenderFor(state: GameState, itemId: string): Npc | null {
+export function lenderFor(state: GameState, itemId: string): Npc | null {
   return npcs.find((npc) => (npc.lends ?? []).some((loan) => loan.item === itemId && state.stats.karma >= loan.minKarma)
     && !state.lendersBurned.includes(npc.id) && !state.loans.some((loan) => loan.npc === npc.id && loan.item === itemId)
     && whereIs(state, npc) !== null) ?? null;
 }
 
 // A partner we could hire today: unlocked (or unlockable by talking) and a demand we can meet.
-function partnerAvailable(state: GameState): Npc | null {
-  if (state.partnerToday !== null) return npcs.find((npc) => npc.id === state.partnerToday) ?? null;
+// `requireTier` picks only a 'top' partner (the hardest walls need one); without it, today's
+// partner (if any) is kept rather than switched, same as the crag path always did.
+export function partnerAvailable(state: GameState, requireTier?: 'top'): Npc | null {
+  if (state.partnerToday !== null) {
+    const current = npcs.find((npc) => npc.id === state.partnerToday) ?? null;
+    if (current && (requireTier === undefined || current.partner?.tier === requireTier)) return current;
+    if (requireTier === undefined) return current;
+    // Today's partner doesn't meet the tier a wall needs; look for someone who does, below.
+  }
   return npcs.find((npc) => {
     const partner = npc.partner;
     if (!partner || whereIs(state, npc) === null) return false;
+    if (requireTier !== undefined && partner.tier !== requireTier) return false;
     const { flag, ...rest } = partner.unlock;
     if (!checkCondition(state, rest)) return false;
     if (flag && !state.flags[flag] && !meetingFor(state, npc)) return false;
@@ -61,7 +69,7 @@ function partnerAvailable(state: GameState): Npc | null {
 }
 
 // A dialogue choice that sets this partner's unlock flag and that we can take now.
-function meetingFor(state: GameState, npc: Npc): { effect: Effect } | null {
+export function meetingFor(state: GameState, npc: Npc): { effect: Effect } | null {
   const flag = npc.partner?.unlock.flag;
   if (!flag) return null;
   for (const dialogue of dialogues) {
@@ -142,9 +150,14 @@ export function climbingStep(state: GameState, goTo: Mover): Choice | null {
   return { action: { type: 'climb_crag', crag: crag.id }, why: `climb_${crag.id}` };
 }
 
-// Loans go back the day before they're due, whenever the lender is here.
-export function returnLoan(state: GameState): Choice | null {
-  const loan = state.loans.find((candidate) => candidate.dueDay - state.day <= 1);
+// Loans go back the day before they're due, whenever the lender is here. `keep` (a wall goal's
+// checklist items, from wallPlan.ts) is skipped: being overdue only costs a one-time karma hit
+// and burns that lender (src/sim/loans.ts, chargeOverdueLoans), it never reclaims the item, so
+// giving a wall item back on schedule would just force it to be re-borrowed — and if that keeps
+// happening every few days while the rest of the checklist is still being gathered, the checklist
+// can never hold still long enough to start the wall.
+export function returnLoan(state: GameState, keep: string[] = []): Choice | null {
+  const loan = state.loans.find((candidate) => candidate.dueDay - state.day <= 1 && !keep.includes(candidate.item));
   if (!loan) return null;
   const lender = npcs.find((npc) => npc.id === loan.npc);
   if (!lender || !npcHere(state, lender) || count(state, loan.item) === 0) return null;

@@ -3,7 +3,7 @@
 
 export type ModalName =
   | 'help' | 'pause' | 'menu' | 'dialogue' | 'pack' | 'store' | 'map'
-  | 'chase' | 'sleep' | 'end' | 'benighted' | 'climb';
+  | 'chase' | 'sleep' | 'end' | 'benighted' | 'climb' | 'goals' | 'wall' | 'crux';
 
 import { swallowPresses } from './input';
 

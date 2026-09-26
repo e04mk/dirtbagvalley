@@ -12,6 +12,8 @@ import { setClimbStage } from '../engine/climbStage';
 import { findLocation } from '../engine/world';
 import { hasGfx, gfxEntry, textureFor, loopingFrame } from '../engine/gfx';
 import { SCREEN_WIDTH } from '../engine/layout';
+import { createClimberGear } from '../ui/climberGear';
+import type { ClimberGear } from '../ui/climberGear';
 import { addWalkerSprite, climberGfxId, WALKER_DEPTH } from '../ui/walkerSprite';
 import { t } from '../ui/strings';
 
@@ -55,6 +57,7 @@ export class ClimbScene extends Phaser.Scene {
   private nextChalkAt = 0;
   private chalkStartedAt = -10;
   private climberSprite!: Phaser.GameObjects.Sprite;
+  private climberGear!: ClimberGear;
   private climberId = '';
   private cragId = '';
   private raiders: Phaser.GameObjects.Sprite[] = [];
@@ -90,6 +93,8 @@ export class ClimbScene extends Phaser.Scene {
     this.chalkStartedAt = -10;
     this.climberId = climberGfxId(state.player.gender);
     this.climberSprite = addWalkerSprite(this, this.climberId).setPosition(this.baseX, this.groundY);
+    // The pack goes up on your back; the rope is drawn trailing below, not as a coil.
+    this.climberGear = createClimberGear(this, this.climberSprite, state, ['_backpack', '_headlamp']);
     setModalHint('climb', t('hint_skip'));
   }
 
@@ -110,6 +115,7 @@ export class ClimbScene extends Phaser.Scene {
     const feetY = this.feetY();
     this.climberSprite.setY(Math.round(feetY));
     this.setClimbFrame(lowering);
+    this.climberGear.update(currentState());
     this.drawRope(feetY, lowering);
     this.updateChalk(feetY, lowering);
   }

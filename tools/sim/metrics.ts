@@ -14,8 +14,14 @@ const nearCap = Math.ceil(0.9 * (world.firstCrag()?.skillCap ?? 100));
 
 export type ChaseCost = { caught: boolean; foodValueLost: number; warmthLost: number; phasesLost: number };
 
+// The early-game money targets (TASK.md 9) are about the first couple of weeks; once a run's
+// wall phase starts, whole-run averages get diluted (or, while a wall goal is blocked, wasted
+// shuttling to a trailhead), so income earned in this window is tracked separately.
+export const earlyWindowDays = 15;
+
 export type RunMetrics = {
   cashByHustle: Record<string, number>;      // cents earned (cans at their buy-back price), by "why"
+  earlyCash: number;                         // cashByHustle's total, but only while day <= earlyWindowDays
   spendByWhy: Record<string, number>;        // cents spent, by label (fee_paid, buy_food, buy_gear...)
   foodByHustle: Record<string, number>;      // food found or earned, priced by calories (cents), by label
   bagDay: number | null;                     // first day you owned a bag or tent (not the blanket)
@@ -27,7 +33,7 @@ export type RunMetrics = {
 };
 
 export function newMetrics(): RunMetrics {
-  return { cashByHustle: {}, spendByWhy: {}, foodByHustle: {}, bagDay: null, gearDays: {}, chases: [], sends: 0, sendsToNearCap: null, actionCounts: {} };
+  return { cashByHustle: {}, earlyCash: 0, spendByWhy: {}, foodByHustle: {}, bagDay: null, gearDays: {}, chases: [], sends: 0, sendsToNearCap: null, actionCounts: {} };
 }
 
 function foodValue(state: GameState): number {
@@ -50,7 +56,11 @@ export function recordStep(metrics: RunMetrics, before: GameState, after: GameSt
   const cansFound = (after.items['empty_can'] ?? 0) - (before.items['empty_can'] ?? 0);
   if (cansFound > 0) add(metrics.cashByHustle, why, cansFound * canPrice);
   const cashGained = after.stats.money - before.stats.money;
-  if (cashGained > 0 && !why.startsWith('sell_')) add(metrics.cashByHustle, why, cashGained);
+  if (cashGained > 0 && !why.startsWith('sell_')) {
+    add(metrics.cashByHustle, why, cashGained);
+    if (after.day <= earlyWindowDays) metrics.earlyCash += cashGained;
+  }
+  if (cansFound > 0 && after.day <= earlyWindowDays) metrics.earlyCash += cansFound * canPrice;
   if (cashGained < 0) add(metrics.spendByWhy, why, -cashGained);
   // Food bought is spending, not income; eating is not a loss either.
   const foodGained = foodValue(after) - foodValue(before);

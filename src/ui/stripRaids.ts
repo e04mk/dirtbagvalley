@@ -1,12 +1,13 @@
 // Raids, shown live in the camp strip (contracts 16): the raider walks in from the edge, eats or
 // rummages at its target (a chipmunk at the snack bag, a raven at the pack, a bear at the tent),
-// then leaves. The sim has already taken the food; this is the show. Walk up to a chipmunk
-// and it runs off.
+// then leaves (a raven flies off). The sim has already taken the food; this is the show. Walk
+// up to a chipmunk and it runs off.
 
 import Phaser from 'phaser';
 import { textureFor, hasGfx, loopingFrame } from '../engine/gfx';
 import { STRIP_Y, STRIP_GROUND_Y, SCREEN_WIDTH } from '../engine/layout';
 import { WALKER_DEPTH } from './walkerSprite';
+import { createFlyOffs, canFly } from './flyOffs';
 
 type RaiderLook = { targetX: number; speed: number; eatAnim: string; w: number; h: number; scaredBy: number };
 
@@ -39,6 +40,7 @@ export type StripRaids = {
 export function createStripRaids(scene: Phaser.Scene): StripRaids {
   let raids: Raid[] = [];
   const feetY = STRIP_Y + STRIP_GROUND_Y;
+  const flyOffs = createFlyOffs(scene);
 
   return {
     start(by) {
@@ -53,12 +55,20 @@ export function createStripRaids(scene: Phaser.Scene): StripRaids {
     update(dt, seconds, climberX) {
       for (const raid of raids) step(raid, dt, climberX);
       for (const raid of raids) draw(raid, seconds);
+      // Birds don't walk home: they take off from where they are.
+      const fliers = raids.filter(raid => raid.stage === 'out' && canFly(`animal_${raid.by}`));
+      for (const raid of fliers) {
+        const direction = raid.from < raid.x ? -1 : 1;
+        flyOffs.start(`animal_${raid.by}`, Math.round(raid.x - raid.look.w / 2), feetY - raid.look.h, direction);
+        raid.x = raid.from;
+      }
+      flyOffs.update(dt);
       const gone = raids.filter(raid => raid.stage === 'out' && Math.abs(raid.x - raid.from) < 2);
       for (const raid of gone) raid.sprite.destroy();
       raids = raids.filter(raid => !gone.includes(raid));
     },
     busy() {
-      return raids.length > 0;
+      return raids.length > 0 || flyOffs.count() > 0;
     },
   };
 }

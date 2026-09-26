@@ -266,10 +266,19 @@ export function drawPerson(look: Look, pose: Pose, frameTop: number): Layer {
 
   if (look.chalkBag) frame.blit(part((layer) => layer.rect(torsoLeft - 1, legTop - 1, 3, 3, '#FFCC33')), 0, 0);
   if (look.rope) {
-    // The rope coil worn across the chest, shoulder to hip.
+    // A thick coiled rope worn bandolier-style, shoulder to hip, in a strong gold so it reads at
+    // 1x against the red shirt: a 3 px band with dark wrap ticks, and a coil hank at the hip end.
     frame.blit(part((layer) => {
-      layer.line(torsoLeft, torsoTop + 1, torsoLeft + body.torsoWidth - 1, torsoTop + torsoHeight - 3, '#00CCCC');
-      layer.line(torsoLeft, torsoTop + 2, torsoLeft + body.torsoWidth - 2, torsoTop + torsoHeight - 2, '#00CCCC');
+      const x0 = torsoLeft;
+      const y0 = torsoTop + 1;
+      const x1 = torsoLeft + body.torsoWidth - 1;
+      const y1 = torsoTop + torsoHeight - 3;
+      for (let thickness = 0; thickness < 3; thickness++) layer.line(x0, y0 + thickness, x1, y1 + thickness, '#FFCC00');
+      for (let t = 0.15; t < 1; t += 0.3) {
+        layer.px(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), '#CC9900');
+      }
+      layer.ellipse(x1, y1 + 2, 2, 2, '#FFCC00'); // the coil hank bunched at the hip
+      layer.ellipse(x1, y1 + 2, 1, 1, '#CC9900');
     }), 0, 0);
   }
   // A hanging arm swings against the front leg, but never more than 3 px, or it leaves the body.

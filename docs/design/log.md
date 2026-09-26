@@ -132,3 +132,22 @@ Borrowing (karma gated, must be returned), partners who bring a rack, and booty 
   partner (Nigel, Skye or Lasse bring the rack), a harness from Skye (granola) or Lasse's loan,
   Nigel's spare figure-eight (a beer) and his rope (3-day loan), then Nutcracker to 40.
 - Used gear on the Camp 4 board at a third of new, one of each, restocked every 4 days.
+
+## End tips, more chatter, M4 lead-in
+- `src/data/endTips.ts` (new, type `EndTip` in `types/story.ts`): `{ cause?, when?, textId,
+  priority? }`. The sim never records *why* a clinic run ended (cold vs. hunger vs. a fall use
+  the same EndCause), so the clinic tips read `hasItem` on the final pack as a proxy: dying with
+  a sleeping bag or cheapo bag already on your back is read as a hunger death, not a cold one,
+  and the two `hasItem` tips outrank the plain cold-gear-ladder fallback by `priority`. Evicted,
+  season_end and summit tips use the same trick with minMoney/minDirtbag/minSkill/minKarma/
+  hasItem - the only Condition fields the sim has, so there is no way to ask "you never owned a
+  bag" directly. 17 tips total; strings live in the new `tipsText.ts` (merged into `strings.ts`
+  the same way `yosemiteText.ts` is).
+- 15 new chatter lines (Lasse x2, Nigel x2, Dee x2, Big Walt x2, Skye x2, bartender x2, shop
+  clerk x1, ranger x2) covering the Camp 4 fee, Sierra cement, a Stonemasters rumour (no real
+  names), ranger sweeps, Degnan's dumpster, Nose-in-a-day talk, a haul bag horror story and a
+  booty story. 6 new ambient `Conversation`s pair NPCs who already share a place: Big Walt with
+  Dee and with the ranger at Camp 4, Dee with a tourist at Swan Slab, Nigel with the bartender at
+  the Lodge, and the YOSAR captain and the ranger each with Skye at Camp 4.
+- Mountain Shop's `stuck_nut`/`lost_cam` buys and their `story_sold_*` strings were already in
+  the tree from an earlier session; checked and left as is.

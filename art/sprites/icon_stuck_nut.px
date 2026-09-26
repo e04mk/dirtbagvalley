@@ -1,0 +1,28 @@
+# icon_stuck_nut: the stuck nut in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #999999
+  b #333333
+  c #888888
+  d #CCCCCC
+  e #777777
+  f #666666
+  g #CC3333
+frame 0
+aaaaaabbbbcccccc
+aaaaaabbdbcccccc
+aaaaaabbdbcccccc
+aeaaaabbdbcccccf
+aeaaaabbdbcccccf
+aeaaaabbdbcccccf
+aeaaaaggdgcccccf
+aeaaaaggggcccccf
+aaeaaaggggccccfc
+aaeaaabggbccccfc
+aaeaaabggbccccfc
+aaeaaabggbccccfc
+aaeaaabbbbccccfc
+aaeaaabbbbccccfc
+aaaaaabbbbcccccc
+aaaaaabbbbcccccc

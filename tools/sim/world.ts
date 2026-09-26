@@ -2,6 +2,8 @@
 // src/data so the bot keeps working when content moves a hotspot or changes a price.
 import { crags, dialogues, items, locations, npcs, stores } from '../../src/data';
 import type { Crag, Effect, HotspotAction, Store } from '../../src/data';
+import type { GameState } from '../../src/sim/types';
+import { soldSinceRestock } from '../../src/sim/shops';
 
 export type DataAction = { locationId: string; hotspotId: string; action: HotspotAction };
 
@@ -167,6 +169,20 @@ export function foodValueOf(itemId: string): number {
 // How warm a food or drink makes you (items' `warmth`, 0 for cold food).
 export function warmthOf(itemId: string): number {
   return items.find((item) => item.id === itemId)?.warmth ?? 0;
+}
+
+// The cheapest store anywhere selling this item right now (skips a limited line that's sold out
+// since the last restock), for gear that isn't sold at the places the bot already visits (M3
+// big-wall gear at the Mountain Shop). Unlike `offerHere`, this may be far from `state.location`.
+export function offerAnywhere(state: GameState, itemId: string): { store: Store; price: number } | null {
+  let best: { store: Store; price: number } | null = null;
+  for (const store of stores) {
+    const entry = store.stock.find((line) => line.itemId === itemId);
+    if (!entry) continue;
+    if (entry.limit !== undefined && soldSinceRestock(state, store.id, itemId) >= entry.limit) continue;
+    if (best === null || entry.price < best.price) best = { store, price: entry.price };
+  }
+  return best;
 }
 
 // The warm food with the most warmth per cent sold at this location.

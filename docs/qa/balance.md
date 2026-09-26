@@ -418,3 +418,204 @@ One run, 1000 games each, no tuning. The crags are now climbed in order.
 
 Skill 40 now comes 3–9 days later than the target for every style. The payer is slowest, because it goes to the village every
 other day and so climbs only on even days. Skill 55 is on target for the squatter and mixer (day 21) and late for the payer (25).
+
+### Bottleneck found and fixed in the bot's planner, 2026-09-25
+Cause: `tools/sim/planner.ts` gated ALL crag-climbing-gear purchases (belay device, harness, rope, small rack)
+behind `hasShelter(state)` for every style except `climber` — i.e. the bot would not buy a single piece of
+rope gear until it already owned the sleeping bag (day 11–18 for payer/squatter/mixer). Rope and harness are
+lendable (Nigel karma 5, Lasse karma 8) and a partner covers the rack, so in practice this blocked only the
+$5 used belay device, but that block alone made After Six/Nutcracker unreachable until the bag was bought.
+This is a bot-planner bug, not a balance choice: TASK.md 9 wants the bag by day 13–15 *and* skill 40 by
+day 10–12 for an active player, and the code was serializing them instead of letting a motivated player do
+both. Fixed (`tools/sim/planner.ts:138`): the gate is now "has the $3 wool blanket" (the cheap warmth first
+step) for every `buysGear` style, not "has the full bag" for all but `climber`. `gearBeforeBag` on `Style` is
+now unused (noted in its comment); not removed from `strategies.ts` to keep this a one-line fix.
+
+1000→500-run check (`npm run sim -- --strategy <name> --runs 500`), after the fix:
+
+| | skill 40 day (target 10–12) | skill 55 day (target 18–20) | bag day (target: payer ~13, squatter/mixer 5–6) |
+|---|---|---|---|
+| payer | 19.5 mean, 19 median (was 21) | 24.1 mean, 25 median (was 25) | 14.8 mean (was 17ish) |
+| squatter | 14.0 mean, **13 median** | **18.8 mean, 19 median ✓** | 7.8 mean (was 5) |
+| mixer | 14.9 mean, **15 median** | **20.0 mean, 19 median ✓** | 10.3 mean (was 6) |
+
+Squatter and mixer are now close to on-target for skill 40 (median 13/15 vs target 10–12) and on-target for
+skill 55. Bag day drifted a little later for squatter/mixer (belay device now competes for early cash) but
+is still close to target. Payer is still late on both skill targets (19.5/24.1 vs 10–12/18–20): it works
+the village every other day by design (TASK.md 9's "active karma player" script), so it only gets about half
+as many crag mornings as squatter/mixer. That gap looks structural to the payer's schedule, not a bug —
+flagging it to the lead/content rather than tuning further, since I've used my 3-run budget for this task.
+
+## M3 wave C: the wall phase, and the 60-day/higher-pay economy, 2026-09-25
+
+Gave the bot a wall phase (`tools/sim/wallPlan.ts`, `crux-model.ts`; wired into `planner.ts`, `strategies.ts`,
+`run.ts`): once a `climbsHigher` style is out of crags to climb, it works the goal wall's checklist (hire a
+partner — a top-tier one for Sea of Dreams — borrow what's lendable, buy the rest, travelling for Mountain
+Shop gear it doesn't already pass through), starts the wall, climbs pitches, resolves cruxes with a
+skill-based dice roll (`crux-model.ts`, fixed quality 0.7 on a clean send, like `chase-model.ts`), bivies,
+and bails automatically on a big fall (the real sim's rule). If the goal wall needs more skill than any crag
+gives (only Sea of Dreams, minSkill 92 vs. the crag cap of 85), the bot spends its one spare attempt (of
+`maxWallAttempts: 2`) training on the hardest wall it already qualifies for — climbing its cruxes for the
+skill, bailing before the last pitch so it can't summit the wrong wall — before using its last attempt on
+the real goal.
+
+### Blocking bug: no wall can currently be started (not a balance finding — a correctness bug)
+
+`npm run sim -- --wall <id> --runs 2000` for all 5 walls, `--strategy payer`: **0.0% of runs start the wall,
+for every one of the 5 walls** (column, half_dome, nose, zodiac, sea all confirmed at 2000 runs each). This
+isn't the bot failing to plan well — it's provably impossible to ever satisfy `start_wall`'s own gate, for
+these three facts together:
+- `whyCantStartWall` (`src/sim/wallRules.ts`) requires, on the same call: `state.location === wall.startLocation`,
+  `state.phase === 'morning'`, and `state.partnerToday !== null`.
+- Every partner's `places` (`src/data/npcs/*.ts`) sit only at `camp4`, `swan_slab` or `yosemite_lodge` — never
+  at any wall's `startLocation` (`washington_column`, `curry_village`, `el_cap_meadow`). Hiring requires being
+  where the NPC is (`whyNoPartner`, `src/sim/partners.ts`), so a partner can only ever be hired at camp, never
+  at a trailhead.
+- Reaching a trailhead costs a full phase (`travel`, `tuning.travelPhases: 1`), and `dawn()` (`src/sim/dawn.ts`)
+  unconditionally clears `partnerToday` every calendar morning (`src/sim/time.ts`'s `passPhase`). So hiring a
+  partner at camp4 in the morning, then travelling to the trailhead, lands you there in the afternoon with a
+  partner but the wrong phase; sleeping to the next morning is the only way to fix the phase, but that same
+  dawn clears the partner again. There is no sequence of real actions that has all three true at once.
+
+Reproduced directly against the sim (bypassing the bot entirely): hire Lasse at camp4 (morning, day 1) →
+`travel` to `washington_column` (now afternoon, `partnerToday` still `lasse`) → sleep to day 2 morning →
+`whyCantStartWall` now returns `no_partner`, standing right at the trailhead with every other requirement met.
+
+The existing `tests/e2e/m3-walls.spec.ts` doesn't catch this because it uses the `__dv` debug hook's `goto`
+(an instant teleport) to place the player at the trailhead, then hires the partner and starts immediately in
+the same synthetic moment — it never exercises `travel` or a real dawn in between, so it can't see the bug.
+
+This blocks every M3 balance target in TASK.md 9 (Column 12–18 days, the Nose 22–28, Sea of Dreams under 10%,
+every wall reachable) — none of them can be measured until this is fixed, since no wall can ever be started
+by anyone, bot or human. **Owner: systems (`src/sim/wallRules.ts` / `dawn.ts`) and/or content (`src/data/npcs`),
+whoever the lead assigns.** Three directions, not proposals — pick one:
+- Content: give at least one wall-capable partner a `places` entry at each wall's `startLocation` (or a shared
+  "meet at the trailhead" spot), so hiring there in the morning is possible.
+- Systems: don't clear `partnerToday` at dawn while `state.climb.goalRouteId` is set and the player isn't at
+  camp — a climbing partner for an actual wall attempt is a different commitment than "today's crag partner".
+  Systems: drop the `state.location !== wall.startLocation` gate from `whyCantStartWall` and let `approachPhases`
+  (already modelled as a post-start cost for some walls) cover the walk in from wherever you started, the way
+  it already does for Half Dome's hike.
+
+Once this is fixed, I'd want to re-check the bot doesn't waste days shuttling to a trailhead and back (before
+the fix, `payer` tried `wall_partner_skye` a mean 44.7 times and `travel` 148.8 times per run once skill
+reached 40, all futile) — a light safety valve may be worth adding to `wallPlan.ts` at that point.
+
+### A real bug this exposed and fixed in the bot itself (not a game bug)
+
+Before the fix above was even reachable, the bot's own wall-prep step had a bug that starved the character to
+death: it checked `whyCantStartWall`'s reason first, whose *first* check is location, so while the bot was at
+camp buying gear or hiring a partner it always got back `not_here` and never reached the gear/partner logic —
+instead it repeatedly travelled to the trailhead and back once skill allowed it, at the cost of a phase each
+way, crowding out the food-buying and hustle steps (`inVillage`) entirely. Result before the fix: with
+`--wall column --strategy payer`, 100% of runs ended in the clinic (starvation) between day 16–32, despite
+carrying $1000+ in cash. Fixed in `wallPlan.ts`'s `prepStep`: partner and gear readiness are now checked
+independently of location (both are found at camp/the village, never at a trailhead), and only once both are
+set does it consult `whyCantStartWall` for the final location/morning/weather/attempts gate. After the fix,
+30/30 and then 2000/2000 `--wall column --strategy payer` runs end in `season_end` (99.2%) or `clinic` (0.8%,
+the normal careless-collapse background rate), same as strategies with no wall goal at all.
+
+### Early-game money targets, re-measured with the 60-day season and the ~75%-higher pay
+
+The whole-run "income per day" average is now diluted by the (currently futile) wall phase once skill allows
+it, so `tools/sim/metrics.ts` gained `earlyCash`/`earlyWindowDays` (15 days) to report gross income for just
+the early game, alongside the existing whole-run number; `targets.ts`'s printed labels were also updated to
+the M3 numbers (the old M1 labels, $4–5.50 gross and "karma payer ~13" for the bag, were stale).
+2000 runs each, `--wall column` (irrelevant here — no run reaches it), no tuning:
+
+| style | bag day (median / mean) | gross, first 15 days (target $7–9) | notes |
+|---|---|---|---|
+| payer (karma) | 9 / 9.1 | $5.93 | target for payer is 9–10 ✓ on bag day; gross short |
+| squatter | 5 / 4.5 | $6.22 | target 5–6 ✓ on bag day; gross short |
+| mixer | 5 / 4.8 | $5.56 | close to squatter; gross short |
+| greedy (money, village every day, no climbing) | 4 / 4.1 | $9.17 | gross meets target; **100% evicted**, so not a sustainable "active hustler" read |
+
+Bag-day targets (payer 9–10, squatter 5–6) are met. Gross income for the karma-leaning styles (payer, squatter,
+mixer) is $5.6–6.2/day in the first 15 days, about 25–38% short of the new $7–9 target; only the pure
+money-chasing `greedy` style (which ignores climbing and karma, and gets evicted 100% of the time by day
+16–54) clears it. This reads like the ~75% pay raise (TASK.md 9) mainly helped the top-paying job
+(`job_village_store_door`, 27–36% of gross in every style above) rather than lifting the hustle mix broadly —
+worth a look for content/systems, not re-tuned here.
+
+## M3 wave C, run 2: the wall-start bug fixed, then a mid-run rule change, 2026-09-26
+
+### Bot fixes (`tools/sim/`, all bot-only, no `tuning.ts`/data changes)
+
+The assigned bug (`freeErrands`'s "eat when hungry" step ate `wall_food`, the highest-calorie item, so
+the wall checklist never stayed met) turned out to be the first of four compounding bot bugs, all needed
+together before any wall could ever be started:
+
+1. **Eating the wall stash** (the assigned bug): `wall_food` is now excluded from ordinary hunger/warmth
+   eating whenever a `climbsHigher` style has an active wall goal (`foodInPack` and the eat/eat_warm picks
+   in `planner.ts` skip it).
+2. **Bear raids on the reserved stash**: once (1) stopped the bot from eating it, the stash just sat in the
+   pack for however many days partner- and gear-hunting took — and a bear raid at camp takes *every* carried
+   food item in one roll (`src/sim/camp.ts`). Direct repro against the sim (no bot): 6/6 `wall_food`
+   purchases raided before use on seed 1. Fixed by boxing `wall_food` (`stash`/`unstash`, `wallPlan.ts`'s
+   `prepStep`) the moment it's bought, unstashing only once nothing else is missing. (`water_jug` doesn't
+   need this: it's `kind: 'water'`, not `'food'`, so `nightRaids`/`stash` never touch it.)
+3. **`returnLoan` undoing borrowed wall gear**: the everyday "give a loan back before it's due" habit
+   (`climbPlan.ts`, sound for crag gear) doesn't know a wall checklist is holding a borrowed rope/ascenders/
+   haul bag — being overdue only costs karma once (`chargeOverdueLoans` never reclaims the item), so handing
+   it back on schedule just forced an endless re-borrow while the rest of the checklist was still being
+   gathered. Fixed by passing `returnLoan` a keep-list (`wallPlan.ts`'s `wallChecklistItemIds`) of everything
+   the active goal wall's checklist mentions.
+4. **Partner choice starving the checklist**: `partnerAvailable` (the everyday crag-partner picker) always
+   returns the first eligible NPC in file order — for every seed tried, that's Skye, whose `wallCovers` is
+   just `['portaledge']`. For Washington Column that leaves 2 ascenders needed from a lender (Dee) who only
+   ever lends 1, or a $169.95 store buy the run's income never reaches by day 60. Big Walt's `wallCovers`
+   (`aiders, ascenders, haul_bag, double_rack, ...`) would strike all of that off the list in one hire. Added
+   `wallPlan.ts`'s `bestPartnerFor`: before anyone's hired today, score eligible partners by how many of the
+   wall's still-open checklist lines their `wallCovers` would close, and hire the best match (falls back to
+   `partnerAvailable`'s normal pick once someone's already hired for the day).
+
+With all four in place, `start_column` fires with a clean `whyCantStartWall` reason on the very first seed
+tried, and 2000-run batches show real (non-zero) start and summit rates for the first time (see below).
+
+### Mid-run rule change: the snack pack (`food_at_camp`, `pack_snack`, `eat_carried`)
+
+Partway through this wave's 2000×5 batch, systems landed a new rule: `use_item` on your own food is now
+rejected away from camp (`food_at_camp`, `src/sim/eating.ts`); only a snack packed ahead of time
+(`pack_snack`, cold and ≤1 lb, `packSnackSlots: 3`) can be eaten on the road (`eat_carried`, no phase cost).
+The bot didn't know any of this yet, so the run in progress at the time is invalid and was re-run after
+adapting `planner.ts`'s `freeErrands`:
+- buys a `backpack` (~$12, the Camp 4 board) as soon as affordable — it's now required to eat anywhere but
+  camp at all;
+- eats via `use_item` only when at camp (this also means eating for warmth, `eat_warm`, only happens at
+  camp now: warm food can never be a snack, since `isSnack` excludes anything with `warmth`);
+- away from camp, eats the highest-calorie item currently in `state.packed` via `eat_carried`;
+- at camp with a backpack, tops up the snack bag (up to `packSnackSlots`) from whatever cold, light food
+  is on hand, before the rest of the day's errands.
+
+This also broke `tests/e2e/m1-slice.spec.ts`'s "eat the ramen from the pack" step (Top Ramen has warmth, so
+it can never be a snack — it has to be eaten at camp) and, unrelated but in the same run, "climb Swan Slab":
+a send now opens its own `'climb'` result modal (the animation, plus a raid animation if a chipmunk/raven
+took loot), which `readDialogue` doesn't know about (it only waits out `'dialogue'`), so it stayed open and
+silently blocked the next modal in the test (the bear chase never visibly opened, though `dvState` showed it
+had started underneath). Both fixed in the spec: travel to camp before eating the ramen, and dismiss a
+`'climb'` modal if one is still open after `readDialogue`. `npm test` (254 passed, 1 todo) and the full
+Playwright suite (34 passed) are green.
+
+### Results, 2000 runs each, `--strategy payer`, re-run after both rounds of fixes above
+
+| wall | started | summited | end causes | vs. TASK.md 9 |
+|---|---|---|---|---|
+| column | 12.9% | 1.6% (day 43–59, mean 50.1) | clinic 89.5%, season_end 8.8% | target 12–18 days — **big miss**, summits 3× too late and almost never happen |
+| nose | 20.6% | 0.0% | clinic 99.2%, season_end 0.8% | target 22–28 days — never summited at all |
+| half_dome | 0.0% | 0.0% | season_end 73.9%, clinic 26.1% | not reached by this strategy |
+| zodiac | 0.0% | 0.0% | clinic 56.5%, season_end 43.4% | not reached by this strategy |
+| sea | 0.0% | 0.0% | clinic 54.9%, season_end 45.1% | not reached by this strategy (target is "barely possible", not "impossible") |
+
+**The dominant finding is the clinic (starvation) rate itself, not wall-specific tuning**: 55–99% across
+every wall, up sharply from the ~0.8% background rate this same style/seed range showed before the snack-pack
+rule (see "A real bug this exposed and fixed in the bot itself" above). The backpack is a new, mandatory
+~$12 up-front cost (on top of the fee, the wool blanket, and everyday food) before a player can eat away
+from camp *at all*, and only cold, ≤1 lb food can be packed (3 slots) for the road — Top Ramen, the
+cheapest hot meal, can never be one. This reads like a genuine balance regression from the new mechanic
+rather than a bot gap (the bot buys the backpack as soon as it's affordable and keeps the snack bag topped
+up every tick it's at camp); candidates worth a look, not tuned here per the "no tuning loop" instruction:
+`stores.ts`'s backpack price/availability (content), and `tuning.ts`'s `packSnackSlots`/`packSnackMaxWeight`
+or giving the player a starting backpack (systems). Only `--strategy payer` was run (time budget); the
+"every wall reachable by some strategy" target is unconfirmed for half_dome/zodiac/sea and worth another
+strategy's pass once the clinic rate above is addressed — chasing it further now would be more bot-tuning
+noise on top of a game-side regression.

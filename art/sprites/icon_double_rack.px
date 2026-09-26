@@ -1,0 +1,28 @@
+# icon_double_rack: the double rack in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #3366CC
+  b #000000
+  c #996600
+  d #CC0000
+  e #999999
+  f #FFCC00
+  g #CCCCCC
+frame 0
+..........aaaa..
+..........aaaa..
+...........bccb.
+...dddd....bccb.
+...dddd....bccb.
+.....bb....bccb.
+....beeb...bccbb
+....beeb.bbfccbf
+....beebbfffccff
+....beebbfffffff
+....beebbfffffff
+..bbgeebgbbfbbbf
+.bgggeeggggb...b
+.bgggggggggb....
+.bgggggggggb....
+..bbgbbbgbb.....

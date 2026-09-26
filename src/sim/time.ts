@@ -24,15 +24,20 @@ export function endRun(draft: GameState, cause: EndCause, events: SimEvent[]): v
 // How much warmth a night costs: every piece of warm gear you own (beanie, tent, sleeping bag)
 // takes its warmth off the base loss. Each item counts once, however many you have.
 export function nightWarmthLoss(state: GameState): number {
-  let gearWarmth = 0;
-  for (const itemId of Object.keys(state.items)) {
-    const item = findItem(itemId);
-    if (item !== undefined && item.kind === 'gear') gearWarmth += item.warmth ?? 0;
-  }
   const tuning = tune(state);
-  const gearLoss = Math.max(tuning.nightWarmthLossMin, tuning.nightWarmthLossBase - gearWarmth);
+  const gearLoss = Math.max(tuning.nightWarmthLossMin, tuning.nightWarmthLossBase - gearWarmth(state));
   // Gear can't keep out a storm or a cold snap: the weather adds on top.
   return gearLoss + weatherNightCost(state);
+}
+
+// The warmth of every piece of warm gear you own; each item counts once.
+export function gearWarmth(state: GameState): number {
+  let total = 0;
+  for (const itemId of Object.keys(state.items)) {
+    const item = findItem(itemId);
+    if (item !== undefined && item.kind === 'gear') total += item.warmth ?? 0;
+  }
+  return total;
 }
 
 // Lets `count` phases pass, stopping early if the run ends.

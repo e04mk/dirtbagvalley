@@ -15,6 +15,8 @@ export const yosemiteVillage: Location = {
   bgNight: ['bg_yosemite_village_0_night', 'bg_yosemite_village_1_night'],
   groundY: 150,
   exits: [],
+  // The falls are toward Degnan's end of the developed area.
+  ambience: [{ sound: 'falls', x: 450 }],
   props: [
     {
       gfx: 'npc_tourist_cart', x: 248, y: 108, anim: 'idle',
@@ -33,10 +35,10 @@ export const yosemiteVillage: Location = {
         {
           // Odd job: the stock boy never shows up after payday. Afternoons only: you arrive
           // from Camp 4 at noon, work, and still have the evening for a dive or Degnan's.
-          verb: 'use', label: 'Stock shelves for $2',
+          verb: 'use', label: 'Stock shelves for $3.50',
           cost: { phase: 1 },
           when: { phase: ['afternoon'], notFlag: 'today_store_shift' },
-          effect: { money: 200, karma: 1, dirtbag: 0, setFlag: 'today_store_shift', tally: 'shifts_worked' },
+          effect: { money: 350, karma: 1, dirtbag: 0, setFlag: 'today_store_shift', tally: 'shifts_worked' },
         },
         {
           verb: 'take', label: 'Pocket a dented can of beans',
@@ -68,12 +70,12 @@ export const yosemiteVillage: Location = {
         {
           verb: 'use', label: 'Carry their groceries to the car',
           when: { notFlag: 'today_village_carried' },
-          effect: { money: 90, karma: 2, dirtbag: 0, setFlag: 'today_village_carried' },
+          effect: { money: 150, karma: 2, dirtbag: 0, setFlag: 'today_village_carried' },
         },
         {
           verb: 'talk', label: 'Sell them a "real climber" photo',
           when: { notFlag: 'today_village_carried' },
-          effect: { money: 120, dirtbag: 2, karma: 0, setFlag: 'today_village_carried' },
+          effect: { money: 200, dirtbag: 2, karma: 0, setFlag: 'today_village_carried' },
         },
       ],
     },
@@ -113,8 +115,8 @@ export const yosemiteVillage: Location = {
             chance: [
               { p: 0.4, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
               { p: 0.2, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
-              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 11 }] } },
-              { p: 0.3, effect: { money: 40 } }, // change in a sandwich wrapper
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 15 }] } },
+              { p: 0.3, effect: { money: 60 } }, // change in a sandwich wrapper
               { p: 0.35, effect: { heat: 10 } },
             ],
           },
@@ -129,8 +131,8 @@ export const yosemiteVillage: Location = {
             chance: [
               { p: 0.6, effect: { give: [{ item: 'day_old_bagel', n: 1 }] } },
               { p: 0.35, effect: { give: [{ item: 'pizza_slice', n: 1 }] } },
-              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 11 }] } },
-              { p: 0.3, effect: { money: 40 } },
+              { p: 0.7, effect: { give: [{ item: 'empty_can', n: 15 }] } },
+              { p: 0.3, effect: { money: 60 } },
               { p: 0.1, effect: { heat: 10 } },
               { p: 0.35, effect: { event: 'chase_bear' } },
             ],
@@ -141,7 +143,7 @@ export const yosemiteVillage: Location = {
           cost: { phase: 1 },
           when: { phase: ['afternoon', 'evening'], notFlag: 'today_degnans_helped' },
           effect: {
-            money: 120, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
+            money: 200, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
             setFlag: 'today_degnans_helped',
           },
         },

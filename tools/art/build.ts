@@ -1,7 +1,10 @@
-// `npm run art`: rebuilds every generated graphic in public/assets/gfx/ from the sources in art/.
+// `npm run art`: rebuilds every generated graphic in public/assets/gfx/ from the sources in art/,
+// plus SFX and voice lines (tools/audio/) into public/assets/sfx/ and public/assets/voice/.
 // `npm run art -- --sheet` also writes a contact sheet (art/contact-sheet*.png) and Camp 4 mockups (art/mockup-*.png).
 // `npm run art -- --compare` writes docs/qa/screens/m0-art-vs-reference.png (Camp 4 next to the remake).
 import { rmSync } from 'node:fs';
+import { buildSfx } from '../audio/sfx';
+import { buildVoices } from '../audio/build-voices';
 import { writePalette } from './make-palette';
 import { reloadPalette } from './palette';
 import { buildBackgrounds } from './backgrounds';
@@ -14,6 +17,7 @@ import { buildChaseThemes } from './chase-themes';
 import { buildMap } from './map';
 import { buildEndScreens } from './end-screens';
 import { buildClimbFx } from './climb-fx';
+import { buildWallTopos } from './topos';
 import { writeManifest, GFX_DIR } from './output';
 import { writeContactSheet } from './contact-sheet';
 import { writeMockup } from './mockup';
@@ -40,6 +44,7 @@ async function main(): Promise<void> {
   buildMap();
   buildEndScreens();
   buildClimbFx();
+  buildWallTopos();
   writeManifest();
 
   if (wantSheet) {
@@ -51,6 +56,16 @@ async function main(): Promise<void> {
   }
   if (wantCompare) writeReferenceComparison('docs/qa/screens/m0-art-vs-reference.png');
   console.log(`done: ${GFX_DIR}/manifest.json`);
+
+  console.log('sfx');
+  buildSfx();
+  console.log('voices (Piper; skips lines whose text+voice have not changed)');
+  const { entries, skipped } = buildVoices();
+  console.log(`voices done: ${entries.length} lines, ${skipped.length} skipped`);
+  if (skipped.length) {
+    console.log('  skipped (see docs/status/artist.md for Piper setup):');
+    for (const s of skipped.slice(0, 20)) console.log(`  - ${s.id}: ${s.reason}`);
+  }
 }
 
 main().catch((error: unknown) => {

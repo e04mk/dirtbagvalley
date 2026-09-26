@@ -22,7 +22,10 @@ export const ranger: Npc = {
     { id: 'morning', text: 'Rise and shine, campers.', say: 'Rise and shine, campers.', when: { phase: ['morning'] } },
   ],
   dialogue: 'ranger_chat_box',
-  chatter: ['ranger_chat_box', 'ranger_chat_limit', 'ranger_chat_bears', 'ranger_chat_smell'],
+  chatter: [
+    'ranger_chat_box', 'ranger_chat_limit', 'ranger_chat_bears', 'ranger_chat_smell',
+    'ranger_chat_fee', 'ranger_chat_sweep',
+  ],
 };
 
 export const security: Npc = {
@@ -72,6 +75,10 @@ export const officialDialogues: Dialogue[] = [
     'Had a bear open a Buick like a sardine can last\nnight. Took one cooler and a Bible. Left the Bible.'),
   chat('ranger_chat_smell', 'ranger', 'Hm.',
     "You've been sleeping somewhere, pal. I can smell\nit's not a shower. Let's keep it legal, okay?"),
+  chat('ranger_chat_fee', 'ranger', 'Three dollars.',
+    "Three dollars a night, every night.\nSeven nights, then you're on your\nown. Rules are rules, pal."),
+  chat('ranger_chat_sweep', 'ranger', 'Sweep tonight.',
+    'Boulder sweep starts at nine. Anybody\nnot in a paid site moves along.\nNo exceptions, not even Swedes.'),
   chat('security_chat_guest', 'security', 'Excuse me.',
     'The Great Lounge is for guests. Guests have\nrooms. Rooms have showers. You see where I am\ngoing with this.'),
   chat('security_chat_coffee', 'security', 'Sir? Ma\'am?',

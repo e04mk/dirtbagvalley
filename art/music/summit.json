@@ -1,0 +1,31 @@
+{
+ "id": "summit",
+ "bpm": 132,
+ "voices": [
+  {
+   "wave": "square",
+   "gain": 0.55,
+   "notes": [
+    { "note": "C5", "beats": 0.5 },
+    { "note": "E5", "beats": 0.5 },
+    { "note": "G5", "beats": 0.5 },
+    { "note": "C6", "beats": 1.5 },
+    { "note": null, "beats": 0.25 },
+    { "note": "G5", "beats": 0.25 },
+    { "note": "C6", "beats": 2 }
+   ]
+  },
+  {
+   "wave": "fm",
+   "gain": 0.32,
+   "notes": [
+    { "note": "C4", "beats": 0.5 },
+    { "note": "E4", "beats": 0.5 },
+    { "note": "G4", "beats": 0.5 },
+    { "note": "C5", "beats": 1.5 },
+    { "note": null, "beats": 0.5 },
+    { "note": "C5", "beats": 2 }
+   ]
+  }
+ ]
+}

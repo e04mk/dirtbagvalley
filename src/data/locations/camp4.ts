@@ -16,6 +16,8 @@ export const camp4: Location = {
   bgNight: ['bg_camp4_0_night', 'bg_camp4_1_night'],
   groundY: 150,
   exits: [{ side: 'right', to: 'swan_slab', toScreen: 0 }],
+  // Northside Drive runs right past the walk-in sign on the front screen.
+  ambience: [{ sound: 'cars', x: 40 }],
   props: [
     { gfx: 'fx_campfire', x: 183, y: 137, anim: 'burn' },
     // The intro raven: first on the picnic table, then on the far bear box (see intro.ts).
@@ -59,6 +61,8 @@ export const camp4: Location = {
       x: 80, y: 120, w: 34, h: 30,
       actions: [
         { verb: 'look', label: 'Read the notes', dialogue: 'look_camp4_board' },
+        // Big walls (M3): the goal board. Picks which wall's checklist and multiplier count.
+        { verb: 'use', label: 'Check the wall goals', opens: 'goals' },
         { verb: 'buy', label: 'Buy used gear off the board', store: 'camp4_board' },
         { verb: 'give', label: 'Sell booty gear on the board', store: 'camp4_board' },
         {
@@ -87,7 +91,7 @@ export const camp4: Location = {
           verb: 'take', label: "Pick up last night's cans",
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_cans' },
           effect: {
-            give: [{ item: 'empty_can', n: 10 }], karma: 1, dirtbag: 0, setFlag: 'today_camp4_cans',
+            give: [{ item: 'empty_can', n: 14 }], karma: 1, dirtbag: 0, setFlag: 'today_camp4_cans',
           },
         },
         {
@@ -138,13 +142,13 @@ export const camp4: Location = {
           verb: 'use', label: 'Guard their site from ravens',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
-          effect: { money: 60, karma: 2, dirtbag: 0, setFlag: 'today_camp4_sitting' },
+          effect: { money: 100, karma: 2, dirtbag: 0, setFlag: 'today_camp4_sitting' },
         },
         {
           verb: 'use', label: 'Guard it, and eat their Pringles',
           cost: { phase: 1 },
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_sitting' },
-          effect: { money: 60, hunger: -12, dirtbag: 2, karma: 0, setFlag: 'today_camp4_sitting' },
+          effect: { money: 100, hunger: -12, dirtbag: 2, karma: 0, setFlag: 'today_camp4_sitting' },
         },
       ],
     },
@@ -164,12 +168,12 @@ export const camp4: Location = {
           // Tourists come to see the famous boulder and always ask the same question.
           verb: 'talk', label: 'Tell the gawkers how we poop up there',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
-          effect: { money: 60, karma: 1, dirtbag: 0, setFlag: 'today_camp4_gawkers' },
+          effect: { money: 100, karma: 1, dirtbag: 0, setFlag: 'today_camp4_gawkers' },
         },
         {
           verb: 'talk', label: 'Charge the gawkers for the legend',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_gawkers' },
-          effect: { money: 80, dirtbag: 2, karma: 0, setFlag: 'today_camp4_gawkers' },
+          effect: { money: 140, dirtbag: 2, karma: 0, setFlag: 'today_camp4_gawkers' },
         },
         {
           // Boulder camping: a cave under the talus. Settles the night, but it is cold and the
@@ -189,7 +193,7 @@ export const camp4: Location = {
       // The YOSAR site: Search and Rescue volunteers camp here legally, on call day and night.
       id: 'camp4_yosar',
       name: 'YOSAR site',
-      x: 490, y: 118, w: 88, h: 32,
+      x: 546, y: 118, w: 38, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_yosar' },
         {

@@ -9,6 +9,7 @@ import { currentState, onSimEvents } from '../engine/session';
 import { findLocation, screenIndexAt } from '../engine/world';
 import { climber } from '../engine/climber';
 import { wasPressed } from '../engine/input';
+import { updateAmbience } from '../engine/audio/ambience';
 import { isModalOpen, currentModal } from '../engine/modal';
 import { textureFor, hasGfx } from '../engine/gfx';
 import { setNight } from '../engine/screenPalette';
@@ -24,8 +25,8 @@ import { handleOverlayKeys } from '../engine/globalKeys';
 import { addWalkerSprite, updateWalkerSprite, climberGfxId } from '../ui/walkerSprite';
 import { createHighlight } from '../ui/hotspotHighlight';
 import type { Highlight } from '../ui/hotspotHighlight';
-import { createHeadlamp } from '../ui/headlamp';
-import type { Headlamp } from '../ui/headlamp';
+import { createClimberGear } from '../ui/climberGear';
+import type { ClimberGear } from '../ui/climberGear';
 import { createPeopleView } from '../ui/peopleView';
 import type { PeopleView } from '../ui/peopleView';
 import { createPropsView } from '../ui/propsView';
@@ -46,7 +47,7 @@ export class LocationScene extends Phaser.Scene {
   private people!: PeopleView;
   private highlight!: Highlight;
   private climberSprite!: Phaser.GameObjects.Sprite;
-  private headlamp!: Headlamp;
+  private climberGear!: ClimberGear;
 
   constructor() {
     super('Location');
@@ -71,11 +72,14 @@ export class LocationScene extends Phaser.Scene {
     this.exitMarkers = createExitMarkers(this, this.location);
     this.people = createPeopleView(this, state, this.location.id, this.location.groundY);
     this.climberSprite = addWalkerSprite(this, climberGfxId(state.player.gender));
-    this.headlamp = createHeadlamp(this, this.climberSprite, state);
+    this.climberGear = createClimberGear(this, this.climberSprite, state);
     this.highlight = createHighlight(this, signBottom);
 
     const stopListening = onSimEvents((events, _state, newRun) => this.handleSimEvents(events, newRun));
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopListening);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopListening();
+      this.people.destroy();
+    });
   }
 
   update(time: number, deltaMs: number): void {
@@ -93,8 +97,9 @@ export class LocationScene extends Phaser.Scene {
       handleOverlayKeys(true);
     }
 
-    this.props.update(state, seconds, screenLeft, this.nightSprites);
+    this.props.update(state, seconds, dt, screenLeft, this.nightSprites, climber.x);
     this.people.update(state, dt, screenLeft, free ? climber.x : null, this.nightSprites, this.location.id);
+    updateAmbience(this.location, state, inWorld ? climber.x : null, dt);
     const target = free ? this.currentTarget(screenLeft) : null;
     if (target) this.highlight.show(target, screenLeft, seconds, climber.x);
     else this.highlight.hide();
@@ -108,7 +113,7 @@ export class LocationScene extends Phaser.Scene {
     // The climb scene draws its own climber on the rock.
     this.climberSprite.setVisible(inWorld && currentModal() !== 'climb');
     updateWalkerSprite(this.climberSprite, climber, climber.x - screenLeft, this.location.groundY, this.nightSprites);
-    this.headlamp.update(state);
+    this.climberGear.update(state);
   }
 
   // Hotspots and people on this screen; the one in front of the climber gets highlighted.

@@ -1,31 +1,35 @@
 # Content status (src/data, docs/design)
 
-## State (end of M2 wave 2, npm test green: 216 passed)
-- Types are split by topic in `src/data/types/` (ids, world, people, things, climbing, story);
-  `schema.ts` only re-exports them. Wave 2 shapes are frozen (systems builds on them).
-- 10 locations: camp4, swan_slab, yosemite_village, yosemite_lodge, curry_village, el_cap_meadow,
-  manure_pile, cookie_cliff, ahwahnee, washington_column. Hotspots match the artist's art.
-- Crags: swan_slab, after_six, nutcracker, outer_limits, royal_arches, astroman (`crags.ts`).
-- NPCs in `npcs/`: lasse, tourist_us/de, nigel, skye, bartender, shop_clerk, ranger, security,
-  yosar_captain. Partners (Lasse, Nigel, Skye) get a hire/borrow/return/trade menu on every chat
-  via `npcs/menu.ts`. Ambient exchanges are in `conversations.ts`.
-- Area facts are in `area.ts` and `yosemiteText.ts`; generic UI text is in `strings.ts`
-  (merged into one `strings` export).
-- Economy is frozen by the lead: $4-5.50/day gross, karma pays about 75% of dirtbag, the payer's
-  cheapo bag around day 15, the $3 fee, and used gear on the Camp 4 board at a third of new.
+## State (npm test green: 254 passed)
+- M3 walls: `src/data/walls.ts` has the 5 TASK 3.9 walls with real simplified pitch lists
+  (Zodiac/Sea of Dreams pitch *names* are moderate-confidence, see `docs/design/research.md`).
+  Wall gear at the Mountain Shop; partners Dee and Big Walt (top tier) added; all 5 partners have
+  `tier`/`wallBonus`. Wall-start hotspots at washington_column, curry_village, el_cap_meadow and
+  camp4_board (`opens: 'goals'`).
+- End tips (new): `src/data/endTips.ts` + type `EndTip` in `types/story.ts` -
+  `{ cause?, when?, textId, priority? }`. Engine should sort by priority desc (undefined = 0,
+  ties keep list order) and show the first entry whose `cause` matches the run's EndCause and
+  whose `when` (a normal Condition) matches the *final* GameState: minSkill/minDirtbag/minKarma/
+  minMoney against the final stat, hasItem against the final pack, flag/notFlag against any flag
+  ever set. 17 tips; text in the new `tipsText.ts` (merged into `strings.ts`). Clinic tips can't
+  tell cold from hunger (the sim doesn't record it), so they read `hasItem` on the final pack as
+  a proxy - see `docs/design/log.md`.
+- 15 new chatter lines and 6 new ambient conversations (1994 Valley flavour: Camp 4 fee, Sierra
+  cement, a Stonemasters rumour, ranger sweeps, Degnan's, Nose-in-a-day, haul bag horror, booty).
+
+## Earlier: 10 locations, 6 crags, 9 base NPCs, economy frozen by the lead ($4-5.50/day gross,
+karma ~75% of dirtbag). Types split by topic in `src/data/types/`.
 
 ## Open items
-- M3: walls.ts (the five walls, pitches, cruxes, bivies), partners Dee and Big Walt, wall endings.
-- qa should confirm the skill path (40 by day 10-12 via partners, trades and loans) with the bot.
-- Voices: every `say` is checked with `espeak-ng -q -x -v <lang>` (no "(en)"); keep doing that.
+- systems: wire `HotspotAction.wall` in `sim/hotspots.ts` (sends `{type:'start_wall', wall}`).
+- engine: EndScene doesn't read `endTips` yet - needs the pick logic above.
+- qa: confirm wall reachability/timing with `npm run sim -- --wall <id>`.
 
 ## Gotchas
-- Every effect lists both `dirtbag` and `karma`; daily deeds use `today_*` flags (cleared at dawn).
-- Money paid goes in `cost.money`, money received in `effect.money`, all in cents.
-- Text limits: 52 characters x 4 lines per box, barks and conversation lines 30 characters.
-  End texts reflow into the artist's boxes (`public/assets/gfx/end-screens.json` limits).
-- Nobody speaks Swedish: no Swedish words in text (only "fika" and "mamma").
-- New engine string keys often arrive as templates (`reason_*`, `story_*`, `flash_*`); run
-  `npx vitest run tests/strings-used.test.ts` after engine changes.
-- Design decisions and the tuning history are in `docs/design/log.md`; facts are in
+- Plain-string `option.label`s in `src/sim/*.ts` aren't caught by `tests/strings-used.test.ts`;
+  grep `src/sim` for new `action_*`/label literals by hand.
+- Every effect lists both `dirtbag` and `karma`; money paid in `cost.money`, received in
+  `effect.money`, all cents. Text limits: 52 chars x 4 lines (barks/convo lines: 30). Nobody
+  speaks Swedish. English Piper voices (Dee, Big Walt, Nigel, bartender, ranger, etc.) don't need
+  the espeak-ng accent check; sv/de/fr voices do. Decisions in `docs/design/log.md`, facts in
   `docs/design/research.md`.

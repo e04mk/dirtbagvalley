@@ -18,12 +18,24 @@ import { hirePartner } from './partners';
 import { borrow, returnItem } from './loans';
 import { areNeighbours } from './lookup';
 import { tune } from './tuning';
+import { bail, setGoal, startWall } from './walls';
+import { climbPitch, cruxResult } from './wallPitch';
+import { bivy } from './bivy';
+import { eatCarried, packSnack, unpackSnack } from './snackPack';
+import { lootOnArrival, lootOnTravel } from './loot';
+
+// On a wall only these (and debug tools) are accepted.
+const wallActions: string[] = ['climb_pitch', 'crux_result', 'bivy', 'bail'];
 
 // Changes `draft` in place for one action.
 export function runAction(draft: GameState, action: Action, events: SimEvent[]): void {
   // While a chase is running, only its result (and debug tools) are accepted.
   if (draft.chase !== null && action.type !== 'chase_result' && !action.type.startsWith('debug_')) {
     events.push({ type: 'rejected', reason: 'in_chase' });
+    return;
+  }
+  if (draft.wall !== null && !wallActions.includes(action.type) && !action.type.startsWith('debug_')) {
+    events.push({ type: 'rejected', reason: 'on_wall' });
     return;
   }
   switch (action.type) {
@@ -43,6 +55,7 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
         return;
       }
       moveTo(draft, action.to, events);
+      lootOnTravel(draft, action.to, events);
       passPhases(draft, tune(draft).travelPhases, events);
       return;
     case 'walk':
@@ -52,6 +65,7 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
         return;
       }
       moveTo(draft, action.to, events);
+      lootOnArrival(draft, action.to, events);
       checkDanger(draft, events);
       return;
     case 'effect':
@@ -87,12 +101,36 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
     case 'unstash':
       unstash(draft, action.item, events);
       return;
+    case 'pack_snack':
+      packSnack(draft, action.item, events);
+      return;
+    case 'unpack_snack':
+      unpackSnack(draft, action.item, events);
+      return;
+    case 'eat_carried':
+      eatCarried(draft, action.item, events);
+      return;
     case 'chase_result':
       // quality (how cleanly you escaped) is not used yet; it can scale rewards later.
       resolveChase(draft, action.success, action.droppedFood ?? 0, events);
       return;
+    case 'set_goal':
+      setGoal(draft, action.wall, events);
+      return;
+    case 'start_wall':
+      startWall(draft, action.wall, events);
+      return;
+    case 'climb_pitch':
+      climbPitch(draft, events);
+      return;
     case 'crux_result':
-      // Cruxes arrive in M3; until then the result changes nothing.
+      cruxResult(draft, action.success, action.quality, action.placements, events);
+      return;
+    case 'bivy':
+      bivy(draft, events);
+      return;
+    case 'bail':
+      bail(draft, events);
       return;
     case 'debug_set_stat':
       setStat(draft, action.stat, action.value, events);

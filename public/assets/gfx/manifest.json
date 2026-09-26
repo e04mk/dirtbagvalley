@@ -116,9 +116,9 @@
  {
   "id": "animal_raven",
   "file": "animal_raven.png",
-  "w": 140,
+  "w": 168,
   "h": 12,
-  "frames": 10,
+  "frames": 12,
   "frameW": 14,
   "anims": {
    "idle": {
@@ -136,30 +136,32 @@
     ]
    },
    "fly": {
-    "fps": 8,
+    "fps": 10,
     "frames": [
      4,
-     5
+     5,
+     6,
+     7
     ]
    },
    "peck": {
     "fps": 4,
     "frames": [
-     6,
-     7,
-     6,
-     6
+     8,
+     9,
+     8,
+     8
     ]
    },
    "unzip": {
     "fps": 5,
     "frames": [
-     8,
-     9,
-     8,
-     9,
-     8,
-     8
+     10,
+     11,
+     10,
+     11,
+     10,
+     10
     ]
    }
   }
@@ -528,6 +530,22 @@
   }
  },
  {
+  "id": "climber_f_backpack",
+  "file": "climber_f_backpack.png",
+  "w": 528,
+  "h": 42,
+  "frames": 22,
+  "frameW": 24
+ },
+ {
+  "id": "climber_f_rope",
+  "file": "climber_f_rope.png",
+  "w": 528,
+  "h": 42,
+  "frames": 22,
+  "frameW": 24
+ },
+ {
   "id": "climber_headlamp",
   "file": "climber_headlamp.png",
   "w": 528,
@@ -615,6 +633,22 @@
     ]
    }
   }
+ },
+ {
+  "id": "climber_m_backpack",
+  "file": "climber_m_backpack.png",
+  "w": 528,
+  "h": 42,
+  "frames": 22,
+  "frameW": 24
+ },
+ {
+  "id": "climber_m_rope",
+  "file": "climber_m_rope.png",
+  "w": 528,
+  "h": 42,
+  "frames": 22,
+  "frameW": 24
  },
  {
   "id": "end_clipping",
@@ -724,8 +758,26 @@
   "h": 4
  },
  {
+  "id": "icon_aiders",
+  "file": "icon_aiders.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_ascenders",
+  "file": "icon_ascenders.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_backpack",
   "file": "icon_backpack.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_beaks",
+  "file": "icon_beaks.png",
   "w": 16,
   "h": 16
  },
@@ -790,6 +842,18 @@
   "h": 16
  },
  {
+  "id": "icon_coins",
+  "file": "icon_coins.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_copperheads",
+  "file": "icon_copperheads.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_day_old_bagel",
   "file": "icon_day_old_bagel.png",
   "w": 16,
@@ -808,8 +872,20 @@
   "h": 16
  },
  {
+  "id": "icon_double_rack",
+  "file": "icon_double_rack.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_empty_can",
   "file": "icon_empty_can.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_energy_bar",
+  "file": "icon_energy_bar.png",
   "w": 16,
   "h": 16
  },
@@ -826,14 +902,32 @@
   "h": 16
  },
  {
+  "id": "icon_haul_bag",
+  "file": "icon_haul_bag.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_headlamp",
   "file": "icon_headlamp.png",
   "w": 16,
   "h": 16
  },
  {
+  "id": "icon_hooks",
+  "file": "icon_hooks.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_hot_cocoa",
   "file": "icon_hot_cocoa.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_lost_cam",
+  "file": "icon_lost_cam.png",
   "w": 16,
   "h": 16
  },
@@ -846,6 +940,18 @@
  {
   "id": "icon_pizza_slice",
   "file": "icon_pizza_slice.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_portaledge",
+  "file": "icon_portaledge.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_rivet_hangers",
+  "file": "icon_rivet_hangers.png",
   "w": 16,
   "h": 16
  },
@@ -874,6 +980,18 @@
   "h": 16
  },
  {
+  "id": "icon_storm_fly",
+  "file": "icon_storm_fly.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_stuck_nut",
+  "file": "icon_stuck_nut.png",
+  "w": 16,
+  "h": 16
+ },
+ {
   "id": "icon_tent",
   "file": "icon_tent.png",
   "w": 16,
@@ -882,6 +1000,12 @@
  {
   "id": "icon_top_ramen",
   "file": "icon_top_ramen.png",
+  "w": 16,
+  "h": 16
+ },
+ {
+  "id": "icon_wall_food",
+  "file": "icon_wall_food.png",
   "w": 16,
   "h": 16
  },
@@ -944,6 +1068,80 @@
      5,
      6,
      7
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_big_walt",
+  "file": "npc_big_walt.png",
+  "w": 240,
+  "h": 42,
+  "frames": 10,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "sit": {
+    "fps": 1,
+    "frames": [
+     8,
+     8,
+     8,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "id": "npc_dee",
+  "file": "npc_dee.png",
+  "w": 240,
+  "h": 42,
+  "frames": 10,
+  "frameW": 24,
+  "anims": {
+   "idle": {
+    "fps": 2,
+    "frames": [
+     0,
+     1
+    ]
+   },
+   "walk": {
+    "fps": 8,
+    "frames": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "sit": {
+    "fps": 1,
+    "frames": [
+     8,
+     8,
+     8,
+     9
     ]
    }
   }
@@ -1464,5 +1662,35 @@
   "file": "strip_yosar_site.png",
   "w": 320,
   "h": 56
+ },
+ {
+  "id": "topo_column",
+  "file": "topo_column.png",
+  "w": 120,
+  "h": 156
+ },
+ {
+  "id": "topo_half_dome",
+  "file": "topo_half_dome.png",
+  "w": 120,
+  "h": 156
+ },
+ {
+  "id": "topo_nose",
+  "file": "topo_nose.png",
+  "w": 120,
+  "h": 156
+ },
+ {
+  "id": "topo_sea",
+  "file": "topo_sea.png",
+  "w": 120,
+  "h": 156
+ },
+ {
+  "id": "topo_zodiac",
+  "file": "topo_zodiac.png",
+  "w": 120,
+  "h": 156
  }
 ]

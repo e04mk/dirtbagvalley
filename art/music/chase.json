@@ -1,0 +1,34 @@
+{
+ "id": "chase",
+ "bpm": 168,
+ "voices": [
+  {
+   "wave": "square",
+   "gain": 0.4,
+   "notes": [
+    { "note": "E4", "beats": 0.5 },
+    { "note": "E4", "beats": 0.5 },
+    { "note": "G4", "beats": 0.5 },
+    { "note": "E4", "beats": 0.5 },
+    { "note": "F4", "beats": 0.5 },
+    { "note": "F4", "beats": 0.5 },
+    { "note": "A4", "beats": 0.5 },
+    { "note": "F4", "beats": 0.5 }
+   ]
+  },
+  {
+   "wave": "fm",
+   "gain": 0.38,
+   "notes": [
+    { "note": "E2", "beats": 0.25 },
+    { "note": null, "beats": 0.25 },
+    { "note": "E2", "beats": 0.25 },
+    { "note": null, "beats": 0.25 },
+    { "note": "F2", "beats": 0.25 },
+    { "note": null, "beats": 0.25 },
+    { "note": "F2", "beats": 0.25 },
+    { "note": null, "beats": 0.25 }
+   ]
+  }
+ ]
+}

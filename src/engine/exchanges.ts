@@ -9,10 +9,14 @@ import { checkCondition } from '../sim';
 import type { Person } from './people';
 import { quietLongEnough, noteSomeoneSpoke, showBubble } from './people';
 import { viewRandom } from './viewRandom';
+import { playConversationLine } from './audio/voiceLines';
 
 const HEAR_RANGE = 60;          // you must stand this close to one of them
 const TOGETHER_RANGE = 90;      // and they must stand this close to each other
 const SECONDS_PER_LINE = 2.6;
+
+// Where the player last stood, so each line is heard from the speaker's side.
+let listenerX = 0;
 
 type Playing = { conversation: Conversation; a: Person; b: Person; line: number; secondsLeft: number };
 
@@ -49,6 +53,7 @@ export function forgetPlayedExchanges(): void {
 }
 
 export function updateExchanges(people: Person[], state: GameState, locationId: string, playerX: number | null, dt: number): void {
+  if (playerX !== null) listenerX = playerX;
   if (playing) {
     advance(playing, dt);
     return;
@@ -100,6 +105,7 @@ function advance(current: Playing, dt: number): void {
   speaker.facing = listener.x >= speaker.x ? 1 : -1;
   listener.facing = speaker.x >= listener.x ? 1 : -1;
   showBubble(speaker, line.text, SECONDS_PER_LINE);
+  playConversationLine(current.conversation.id, current.line, line.say, speaker.x - listenerX);
   listener.bubble = null;
   current.secondsLeft = SECONDS_PER_LINE;
   noteSomeoneSpoke();

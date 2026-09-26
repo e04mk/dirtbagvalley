@@ -53,7 +53,10 @@ export const campStrip: CampStrip = {
       id: 'strip_gear',
       name: 'Gear pile',
       x: 224, y: 20, w: 94, h: 30,
-      actions: [{ verb: 'look', label: 'Look', dialogue: 'look_strip_gear' }],
+      actions: [
+        { verb: 'use', label: 'Go through gear', opens: 'pack' },
+        { verb: 'look', label: 'Look', dialogue: 'look_strip_gear' },
+      ],
     },
   ],
 };

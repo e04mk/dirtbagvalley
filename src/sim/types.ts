@@ -48,6 +48,7 @@ export type GameState = {
   stats: Stats;
   items: Record<string, number>;      // item id -> how many you carry (food here is "left out" in camp)
   bearBox: Record<string, number>;    // food locked in the camp bear box, safe from raids
+  packed: Record<string, number>;     // snacks in your backpack: safe from raids, eaten anywhere (eat_carried)
   flags: Record<string, boolean>;     // story and world flags set by effects
   location: string;                   // a location id from src/data
   introDialogue: string | null;       // the area's opening dialogue; engine shows it when the run starts
@@ -57,11 +58,13 @@ export type GameState = {
   collapses: number;                  // times you collapsed from hunger
   fines: number;                      // cents paid in fines, subtracted from the score
   climb: {
-    wallId: string | null;            // the goal wall chosen at the bulletin board
+    goalRouteId: string | null;       // the goal wall chosen at the bulletin board
     multiplier: number;               // that wall's score multiplier
-    pitchesClimbed: number;
+    pitchesClimbed: number;           // every pitch on every attempt
     summited: boolean;
+    attemptsUsed: number;             // walls started (at most maxWallAttempts)
   };
+  wall: WallClimb | null;             // the wall you are on right now, or null on the ground
   chase: ChaseParams | null;          // the chase waiting for its chase_result
   paidNights: number;                 // nights paid at the area's campsite (it has a limit)
   partnerToday: string | null;        // npc id of today's climbing partner, cleared at dawn
@@ -72,6 +75,26 @@ export type GameState = {
   stormsSoFar: number;                // storms rolled this season (the area caps them)
   over: EndCause | null;              // set once the run has ended
   tuning: TuningOverrides;            // balance numbers changed for this run only (see tuning.ts)
+};
+
+// What the engine needs to run a crux mini-game. The numbers come from the pitch in src/data/walls.ts.
+export type CruxParams = {
+  wall: string;
+  pitch: number;          // index into the wall's pitches
+  moves: number;          // arrow-key moves to get through
+  pumpRate: number;       // how fast the pump meter fills
+  gearSpacing: number;    // moves between good gear placements
+};
+
+// Being on a big wall. `pitch` is the index of the next pitch to climb (0 = at the base).
+export type WallClimb = {
+  wallId: string;
+  pitch: number;
+  wallDay: number;                    // 1 on the day you start, +1 per bivy
+  partner: string | null;             // npc id; the partner stays for the whole wall
+  pendingCrux: CruxParams | null;     // a crux waiting for its crux_result
+  placementsLastCrux: number;
+  phaseUsed: number;                  // part of the current phase already spent on pitches (0-1)
 };
 
 // Everything the engine (or QA) can ask the sim to do.
@@ -93,9 +116,18 @@ export type Action =
   | { type: 'return_item'; npc: string; item: string }
   | { type: 'stash'; item?: string }                       // into the bear box; no item = all food
   | { type: 'unstash'; item?: string }                     // out of the bear box; no item = all
+  | { type: 'pack_snack'; item: string }                   // one snack into the backpack (at camp)
+  | { type: 'unpack_snack'; item: string }                 // one snack back out (at camp)
+  | { type: 'eat_carried'; item: string }                  // eat a packed snack, anywhere, no time
   // droppedFood: food items dropped with F during the chase (0 if none)
   | { type: 'chase_result'; success: boolean; quality: number; droppedFood?: number }
-  | { type: 'crux_result'; success: boolean; quality: number }
+  // Walls (M3). placements: gear placed during the crux mini-game.
+  | { type: 'set_goal'; wall: string }
+  | { type: 'start_wall'; wall: string }
+  | { type: 'climb_pitch' }
+  | { type: 'crux_result'; success: boolean; quality: number; placements: number }
+  | { type: 'bivy' }
+  | { type: 'bail' }
   // Debug actions for window.__dv and tests.
   | { type: 'debug_set_stat'; stat: StatName; value: number }
   | { type: 'debug_give'; item: string; n: number }
@@ -121,7 +153,7 @@ export type ActionOption = {
   enabled: boolean;
   reason?: string;      // why it is disabled
   dialogue?: string;    // a dialogue the engine opens when this option is picked
-  opens?: 'pack' | 'forecast'; // a screen the engine opens (its `action` is then a no-op)
+  opens?: 'pack' | 'forecast' | 'goals'; // a screen the engine opens (its `action` is then a no-op)
   risky?: boolean;      // the engine shows a warning (climbing in the dark without a headlamp)
 };
 
@@ -140,6 +172,10 @@ export type SimEvent =
   | { type: 'collapsed' }
   | { type: 'stashed'; item: string; n: number }
   | { type: 'unstashed'; item: string; n: number }
+  | { type: 'packed'; item: string; n: number }
+  | { type: 'unpacked'; item: string; n: number }
+  // Something lying around (loot in src/data): an item, some money (cents), or both.
+  | { type: 'found'; item?: string; money?: number; textId: string }
   | { type: 'raid'; by: RaiderId; item: string; n: number; at: 'camp' | 'crag' }
   | { type: 'weather'; today: Weather; tomorrow: Weather }  // at dawn
   | { type: 'partner_hired'; npc: string }
@@ -151,10 +187,29 @@ export type SimEvent =
   | { type: 'chase_over'; threat: ThreatId; success: boolean; distracted: boolean }
   | { type: 'climbed'; crag: string; skillGained: number }
   | { type: 'benighted'; crag: string; warmthLost: number }   // stuck on the rock until morning
-  | { type: 'crux_start'; difficulty: number; length: number }
+  | ({ type: 'crux_start' } & CruxParams)
+  | { type: 'crux_over'; success: boolean; bigFall: boolean }
+  | { type: 'wall_started'; wall: string }
+  | { type: 'pitch_done'; wall: string; pitch: number; success: boolean; lost?: string }
+  | { type: 'bivy'; warmthLost: number; ate: { food: number; water: number }; missing: { food: number; water: number } }
+  | { type: 'bailed'; wall: string; pitch: number }
   | { type: 'dialogue'; id: string }
   | { type: 'rejected'; reason: string }                   // the action was not allowed
   | { type: 'run_over'; cause: EndCause };
+
+// Something to find (src/data/loot.ts). Exactly one trigger in `where`: `crag` after a send
+// there, `onTravel` on map travel (only to `location` if given), or `location` alone when you
+// arrive there by any means. Each entry is rolled at most once per day, so walking back and
+// forth doesn't farm it.
+export type LootEntry = {
+  id: string;
+  where: { crag?: string; onTravel?: boolean; location?: string };
+  chance: number;       // 0-1 per roll (scaled by tuning lootChanceFactor)
+  item?: string;
+  money?: number;       // cents
+  textId: string;       // strings key for the "you found..." line
+  once?: boolean;       // can only be found once per run
+};
 
 export type ScoreBreakdown = {
   dirtbag: number;

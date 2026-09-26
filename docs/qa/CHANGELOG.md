@@ -252,7 +252,7 @@ One entry per milestone: what is tested, results, screenshots and open bugs.
 - The M1.1 balance numbers use the M1 places only. The new M2 money sources aren't in the bot's
   plans yet (that's for the M2 balance round).
 
-## M2 wave 2 (sim and data; the e2e for wave 2 is not written yet)
+## M2 wave 2
 
 **Tests added or changed**
 - `tests/data-wave2.test.ts` (13 tests) checks:
@@ -282,3 +282,86 @@ One entry per milestone: what is tested, results, screenshots and open bugs.
 
 **Results (2026-09-25):** tsc clean; `npm test` 216 passed, 2 skipped, 1 todo. Balance: `docs/qa/balance.md`
 ("M2 wave 2"). The main finding: Outer Limits is reachable at skill about 18 with a partner, so the skill path skips crags.
+
+**Wave 2 e2e added:** `tests/e2e/m2-wave2.spec.ts` (3 specs, all green; full e2e suite 21/21):
+- a raid eats food left out at the camp strip overnight (chipmunk, checked by tally and item count)
+- a dawn ranger sweep leads to a chase, run with the keyboard, then a sensible (escape) outcome
+- borrowing gear from an NPC (Lasse's harness) entirely by keyboard, through the direct NPC menu
+  (not the dialogue tree)
+
+All three reseed to seed 3, found by brute-forcing seeds against the pure sim so the raid and the
+same-night dawn sweep are deterministic instead of retried probabilistic rolls. Screenshots:
+`docs/qa/screens/m2w2-strip-night.png`, `m2w2-chase-ranger.png`, `m2w2-borrow-menu.png`,
+`m2w2-borrowed.png`.
+
+**Bugs found, not fixed (outside qa's area, see `docs/status/qa.md` for detail):**
+- Skye (`src/data/npcs/skye.ts`) is unreachable by any player: her position sits fully inside the
+  Columbia Boulder hotspot's box, which always wins the tie in `nearestTarget`
+  (`src/engine/hotspots.ts`). Owner: content (placement) or engine (tie-break).
+- `action_hire_partner` has no entry in `src/data/strings.ts`, so a partner-capable NPC's menu
+  shows the literal key instead of real text (`m2w2-borrow-menu.png` shows it on Lasse's menu).
+  Owner: content.
+
+## M3 wave C: the wall phase, and the 60-day/higher-pay economy
+
+**Bot changes**
+- The bot now has a wall phase: `tools/sim/wallPlan.ts` (goal picking, checklist prep, on-wall
+  choices) and `tools/sim/crux-model.ts` (a skill-based dice roll for the crux mini-game, a fixed
+  quality 0.7 on a clean send, mirroring `chase-model.ts`), wired into `planner.ts`, `strategies.ts`
+  and `run.ts` (crux resolution happens centrally there, like a chase; the stuck-run fallback bails
+  instead of waiting while on a wall, since `wait` is rejected there). `world.ts` gained
+  `offerAnywhere` (cheapest store for an item anywhere, respecting sold-out limited stock).
+  `climbPlan.ts` exported a few more of its helpers (`whereIs`, `lenderFor`, `meetingFor`) and
+  `partnerAvailable` gained an optional tier filter, for reuse by the wall step.
+- `tools/sim/metrics.ts`/`targets.ts`: added `earlyCash` (gross income in the first 15 days only),
+  since the whole-run average is now diluted by the wall phase; updated the printed income and bag
+  targets to the M3 numbers (they still said M1's).
+- `tools/sim/wallTargets.ts` (new): prints summit rate, days-to-summit and attempt/bail/fall counts
+  for the run's `--wall` goal, from `state.tally` (now carried on `RunResult`).
+
+**Results (2026-09-25):** tsc clean; `npm test` 241 passed, 1 todo. Balance: `docs/qa/balance.md`
+("M3 wave C").
+
+**Blocking bug found, not fixed (outside qa's area — see `docs/qa/balance.md` and `docs/status/qa.md`
+for the full reproduction):** no wall can currently be started by anyone, bot or human.
+`whyCantStartWall` needs location, the morning phase and a hired partner all true at once, but every
+partner's `places` sit only at camp4/swan_slab/yosemite_lodge, never at a wall's `startLocation`;
+reaching one costs a phase (past "morning"), and `dawn()` clears `partnerToday` every calendar
+morning — so the three requirements can never coincide. `tests/e2e/m3-walls.spec.ts` doesn't catch it
+because it teleports there with the `__dv` debug hook instead of a real `travel`. This blocks every
+M3 balance target in TASK.md 9 for all 5 walls (confirmed 0% start rate at 2000 bot runs each).
+Owner: systems (`wallRules.ts`/`dawn.ts`) and/or content (`src/data/npcs`).
+
+**Bug found and fixed in the bot itself:** before the above was even reached, `wallPlan.ts`'s prep
+step checked `whyCantStartWall`'s reason first (whose first check is location), so it never got to
+gear/partner shopping while at camp — it just shuttled to the trailhead and back once skill allowed
+it, starving the character (100% of `--wall column --strategy payer` runs ended in the clinic).
+Fixed by checking partner and gear readiness independently of location first.
+
+## M3 wave C, run 2 (2026-09-26)
+
+Once systems relaxed `whyCantStartWall`'s morning gate (see `docs/status/systems.md`), the bot still
+showed 0% wall starts. Found and fixed three more bot-only bugs on top of the assigned one, all in
+`tools/sim/`, none touching `tuning.ts` or data (full detail in `docs/qa/balance.md`, "M3 wave C, run
+2"): the reserved `wall_food` stash was still getting wiped by ordinary bear raids while it sat around
+during multi-day gear/partner hunts (fixed by boxing it, `wallPlan.ts`); `returnLoan`'s "give it back
+before it's due" habit was undoing borrowed wall gear mid-checklist (fixed with a keep-list,
+`climbPlan.ts`/`planner.ts`); and the partner-choice always landed on Skye, whose gear coverage is
+minimal, leaving items like a second pair of ascenders unreachable (fixed with `wallPlan.ts`'s
+`bestPartnerFor`, which scores candidates by checklist coverage).
+
+Partway through the resulting 2000×5 balance run, systems landed the snack-pack rule (food only eats
+via `use_item` at camp; `pack_snack`/`eat_carried` for the road). Adapted the bot (buys a backpack
+early, packs snacks, eats via `eat_carried` away from camp) and fixed two casualties in
+`tests/e2e/m1-slice.spec.ts`: the ramen-eating step now travels to camp first (Top Ramen has warmth,
+so it can never be a packable snack), and the Swan Slab climb step now dismisses the send's own
+`'climb'` result modal, which `readDialogue` doesn't know about and which was silently blocking the
+bear-chase step after it. `npm test` (254 passed, 1 todo) and the full Playwright suite (34 passed)
+are green.
+
+Re-ran all 5 walls at 2000 runs, `--strategy payer`. Column and the Nose now start (12.9%, 20.6%) and
+Column even summits sometimes (1.6%, day 43–59) — both still far short of TASK.md 9's day targets, and
+the other three walls never start at all with this strategy. The bigger finding: clinic (starvation)
+rates of 55–99% across every wall, up sharply from the ~0.8% background rate before the snack-pack
+rule — a likely balance regression from the new mandatory ~$12 backpack plus the 3-slot, cold-food-only
+snack cap, flagged to systems/content rather than tuned here.

@@ -13,14 +13,31 @@ const GROUND = 150;
 const PATH = '#CCCC99';
 const PATH_SPECK = '#999966';
 
+/** A narrow ranger-station front, squeezed in left of the store (hotspot x 4-34, y 96-150). */
+function visitorCenter(scene: Scene): void {
+  prop(scene.near, 2, 92, 30, 56, (part) => {
+    shingleRoof(part, 2, 0, 22, 8, 4, '#336633', '#003300');
+    boardWall(part, 2, 8, 22, 24, '#999999', '#666666');
+    stoneWall(part, 2, 32, 22, 20, 91);
+  });
+  signBoard(scene.near, 17, 94, 'NPS', '#FFFFCC', '#003300');
+  windowPane(scene.near, 6, 108, 10, 12, 2, 2);
+  door(scene.near, 20, 108, 10, 26, '#336633', true);
+  // The weather board: a small pinned card, for the forecast the ranger posts each evening.
+  prop(scene.near, 20, 130, 10, 14, (part) => part.rect(1, 0, 8, 13, '#996633'));
+  scene.near.rect(22, 133, 6, 5, '#FFFFFF');
+  scene.near.rect(23, 134, 4, 1, '#3366CC');
+  scene.near.rect(23, 136, 3, 1, '#3366CC');
+}
+
 function villageStore(scene: Scene): void {
   // Hotspot x 40-160, y 90-150. The building is a little wider than the door hotspot.
-  prop(scene.near, 28, 84, 145, 67, (part) => {
+  const left = 34; // shifted right from the screen edge to leave room for the Visitor Center
+  prop(scene.near, left, 84, 145, 67, (part) => {
     shingleRoof(part, 8, 0, 128, 16, 7, '#663300', '#330000');
     boardWall(part, 8, 17, 128, 34, '#996633', '#663300');
     stoneWall(part, 8, 51, 128, 15, 81);
   });
-  const left = 28;
   signBoard(scene.near, left + 72, 86, 'VILLAGE STORE', '#FFFFCC', '#000000');
   // Big shop windows either side of the glass double doors.
   windowPane(scene.near, left + 14, 106, 20, 16, 2, 2);
@@ -76,13 +93,15 @@ function west(scene: Scene): void {
     ledges: [{ x: 20, y: 56, width: 10 }, { x: 230, y: 70, width: 12 }],
   });
   const random = seededRandom(72);
-  for (const [x, height] of [[8, 96], [182, 70], [258, 92], [306, 80]] as [number, number][]) {
+  // The first pine moved off x 8: the Visitor Center stands there now.
+  for (const [x, height] of [[182, 70], [258, 92], [306, 80]] as [number, number][]) {
     drawPine(scene.near, x, GROUND, height, 12 + Math.floor(height / 9), random);
   }
   drawOak(scene.near, 282, GROUND, random);
   drawGround(scene.near, GROUND, PATH, PATH_SPECK, 73);
   drawPebbles(scene.near, GROUND, 8, 74);
   drawTufts(scene.near, GROUND, 20, 75);
+  visitorCenter(scene);
   villageStore(scene);
   recyclingBins(scene);
 }

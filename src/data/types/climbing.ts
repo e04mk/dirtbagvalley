@@ -34,6 +34,8 @@ export interface Pitch {
   difficulty: number;
   ledge: 'none' | 'small' | 'bivy';
   note?: string;
+  // The crux mini-game's numbers (contracts M3). Present only when crux is true.
+  cruxParams?: { moves: number; pumpRate: number; gearSpacing: number };
 }
 
 export interface Wall {
@@ -45,4 +47,10 @@ export interface Wall {
   needs: Requirement[];
   multiplier: number;
   pitches: Pitch[];
+  startLocation: LocationId;  // where you stand to start_wall (contracts M3)
+  approachPhases: number;     // time spent walking in before the wall starts (Half Dome: 1)
+  approachWater?: number;     // water jugs the approach itself eats, on top of wall supplies
+  topPartnerOnly?: true;      // only a tier: 'top' partner can climb this wall (Sea of Dreams)
+  summitText: string;         // strings key: shown when you top out this wall
+  bailText: string;           // strings key: shown when you rappel off this wall
 }

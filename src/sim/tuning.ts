@@ -10,6 +10,12 @@ export const phasesPerDay = 4;           // morning, afternoon, evening, night
 export const dailyFlagPrefix = 'today_'; // flags with this prefix are cleared at dawn
 export const headlampItem = 'headlamp';  // owning one lets you climb crags in the dark
 export const backpackItem = 'backpack';  // carries your food up the crag (the snack-bag rule)
+export const haulBagItem = 'haul_bag';   // carries your food up a wall (the snack-bag rule)
+export const wallFoodItem = 'wall_food'; // one person-day of food on a wall
+export const waterItem = 'water_jug';    // one person-day of water on a wall
+export const portaledgeItem = 'portaledge'; // makes any pitch a ledge you can bivy on
+export const stormFlyItem = 'storm_fly'; // halves a storm's cost on a bivy
+export const peoplePerWallTeam = 2;      // you and the partner eat and drink supplies
 
 // A missing max means "no upper limit" (the score points only count up).
 export const statRanges = {
@@ -70,6 +76,14 @@ export const defaultTuning = {
   hungerPerCalorie: 0.08,     // Top Ramen (380 kcal) takes off about 30 hunger
   boozeHangover: 1,           // each drink adds a level of hangover
 
+  // --- Snacks in the backpack (pack_snack, eat_carried) ---
+  // A snack is cold food (no warmth: it needs no fire) that weighs at most this many pounds.
+  packSnackMaxWeight: 1,
+  packSnackSlots: 3,          // snacks the backpack holds at once
+
+  // --- Loot (what can be found where is src/data/loot.ts) ---
+  lootChanceFactor: 1,        // scales every loot chance; keep loot under ~$0.40 a day (TASK.md 9)
+
   // --- Collapse from hunger ---
   // At maximum hunger you collapse and lose a day. Someone feeds you a little.
   hungerAfterCollapse: 60,    // low enough that the lost day (4 phases) cannot collapse you again
@@ -90,6 +104,30 @@ export const defaultTuning = {
   cragRavenTakes: 2,          // items a raven gets away with
   darkClimbBenightedChance: 0.5, // climbing in the dark without a headlamp: chance to be stuck
   benightedWarmthLoss: 60,    // a night stuck on the rock (instead of the normal night cold)
+
+  // --- Big walls (contracts: M3) ---
+  maxWallAttempts: 2,         // one try and one retry
+  pitchPhaseCost: 0.5,        // two pitches per phase
+  // A normal pitch goes with chance pitchBaseChance + (skill - difficulty) x pitchChancePerSkill
+  // + partner bonus, minus hunger / pitchHungerDivisor, hangover, cold and storm penalties.
+  pitchBaseChance: 0.55,
+  pitchChancePerSkill: 0.03,
+  pitchHungerDivisor: 400,    // hunger 80 costs 0.2
+  pitchHangoverPenalty: 0.08, // per hangover level
+  pitchColdBelow: 30,         // below this warmth your fingers go numb...
+  pitchColdPenalty: 0.1,      // ...and cost this much
+  pitchStormPenalty: 0.2,
+  pitchChanceMin: 0.05,
+  pitchChanceMax: 0.97,
+  pitchFailLosePhaseChance: 0.5, // a failed pitch loses a phase; otherwise you drop a piece of gear
+  cruxSkillGain: 3,           // skill for a clean crux (quality 1); scaled down by quality
+  cruxFallFood: 1,            // wall_food lost when you fall at a crux (the haul bag swings)
+  bigFallClinicChance: 0.3,   // a big fall (too little gear placed) ends in the clinic, or forces a bail
+  bivyLedgeWarmth: 6,         // a real bivy ledge takes this off the night's cold...
+  portaledgeWarmth: 12,       // ...a portaledge more
+  stormFlyFactor: 0.5,        // a storm fly halves the storm's extra cold
+  bivyMissingFoodHunger: 25,  // per missing wall_food at a bivy
+  bivyMissingWaterWarmth: 10, // per missing water_jug at a bivy
 
   // --- Score (TASK.md 3.12) ---
   scoreSkillWeight: 10,

@@ -1,0 +1,27 @@
+# icon_lost_cam: the lost cam in the pack. 16×16, from tools/art/gen-icons.ts.
+size 16x16
+legend
+  . transparent
+  a #CC9966
+  b #996633
+  c #000000
+  d #999999
+  e #996600
+  f #666633
+frame 0
+......a...a.....
+......bcc.b.....
+......cbbb......
+......cbbb......
+....cccbbccc....
+...cddddddddc...
+...cddddddddc...
+....cccbbccc....
+...ccacbbccacc..
+..caeaaacaeaaac.
+..caaaaacaaaaac.
+..caaaaacaaaaac.
+.ccccacccccaccc.
+cffffffffffffffc
+cffffffffffffffc
+.cccccccccccccc.

@@ -49,6 +49,10 @@ export const stores: Store[] = [
       { itemId: 'small_rack', price: 4000, limit: 1 },    // frayed stopper wires, two hexes
       { itemId: 'rope', price: 4500, limit: 1 },          // core shots, cut to 45 m
       { itemId: 'cams', price: 7500, limit: 1 },          // two Friends, one sticky trigger
+      // A party that bailed off a wall (or went home for good) left these behind.
+      { itemId: 'aiders', price: 2000, limit: 1 },        // one rung duct-taped back on
+      { itemId: 'haul_bag', price: 4500, limit: 1 },      // a hauled-to-death pig, still holds air
+      { itemId: 'hooks', price: 900, limit: 1 },          // a film canister of assorted talons
     ],
     restockDays: 4,
     buys: [
@@ -71,6 +75,23 @@ export const stores: Store[] = [
       { itemId: 'backpack', price: 3995 },
       { itemId: 'sleeping_bag', price: 8995 },
       { itemId: 'headlamp', price: 2495 },
+      // Big-wall gear (M3): behind the counter, for the parties headed up El Cap or the Column.
+      { itemId: 'aiders', price: 5995 },
+      { itemId: 'ascenders', price: 16995 },
+      { itemId: 'haul_bag', price: 16995 },
+      { itemId: 'double_rack', price: 21995 },
+      { itemId: 'portaledge', price: 37995 },
+      { itemId: 'hooks', price: 2995 },
+      { itemId: 'copperheads', price: 3995 },
+      { itemId: 'beaks', price: 5495 },
+      { itemId: 'rivet_hangers', price: 1895 },
+      { itemId: 'storm_fly', price: 14995 },
+      { itemId: 'wall_food', price: 350 },
+    ],
+    // Booty at used-gear prices: the Mountain Shop takes it, no questions asked.
+    buys: [
+      { itemId: 'stuck_nut', price: 225 },
+      { itemId: 'lost_cam', price: 2100 },
     ],
     hours: ['morning', 'afternoon', 'evening'],
   },

@@ -50,9 +50,13 @@ export const RAVEN_UNZIP: RavenPose[] = [
   { bodyY: 2, headTilt: 2, wings: 'folded', feetDown: true },
   { bodyY: 2, headTilt: 3, wings: 'up', feetDown: true },
 ];
+// A full flap cycle (up, tucked, down, tucked) so the fly-off reads as real wingbeats, not a
+// flutter. Used for the intro raven's fly-off and whenever it is scared off elsewhere.
 export const RAVEN_FLY: RavenPose[] = [
   { bodyY: 1, headTilt: 0, wings: 'up', feetDown: false },
-  { bodyY: 0, headTilt: 0, wings: 'down', feetDown: false },
+  { bodyY: 0, headTilt: 0, wings: 'folded', feetDown: false },
+  { bodyY: 1, headTilt: 0, wings: 'down', feetDown: false },
+  { bodyY: 0, headTilt: 0, wings: 'folded', feetDown: false },
 ];
 
 export const CHIPMUNK_WIDTH = 12;

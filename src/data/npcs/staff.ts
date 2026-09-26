@@ -17,7 +17,10 @@ export const bartender: Npc = {
     { id: 'shoes', text: 'No shoes, no service.', say: 'No shoes, no service.' },
   ],
   dialogue: 'bartender_chat_tab',
-  chatter: ['bartender_chat_tab', 'bartender_chat_nigel', 'bartender_chat_smell', 'bartender_chat_rangers'],
+  chatter: [
+    'bartender_chat_tab', 'bartender_chat_nigel', 'bartender_chat_smell', 'bartender_chat_rangers',
+    'bartender_chat_degnans', 'bartender_chat_stonemasters',
+  ],
 };
 
 export const shopClerk: Npc = {
@@ -34,7 +37,10 @@ export const shopClerk: Npc = {
     { id: 'rope', text: 'Ze rope is new. Not you.', say: 'Ze rope iss nouve. Nott iou.' },
   ],
   dialogue: 'shop_clerk_chat_friend',
-  chatter: ['shop_clerk_chat_friend', 'shop_clerk_chat_chamonix', 'shop_clerk_chat_shoes', 'shop_clerk_chat_rope'],
+  chatter: [
+    'shop_clerk_chat_friend', 'shop_clerk_chat_chamonix', 'shop_clerk_chat_shoes', 'shop_clerk_chat_rope',
+    'shop_clerk_chat_loot',
+  ],
 };
 
 function chat(id: string, speaker: string, say: string, text: string): Dialogue {
@@ -58,4 +64,10 @@ export const staffDialogues: Dialogue[] = [
     'Your shoes, zey are... how you say... dead.\nResole or funeral, it is almost ze same price.'),
   chat('shop_clerk_chat_rope', 'shop_clerk', 'Ah, ze rope.',
     'A rope is like a marriage. Fifty metres of\ntrust, and one day, a core shot.'),
+  chat('bartender_chat_degnans', 'bartender', 'Hey, hon.',
+    "Degnan's closes at nine. Dumpster's open\nall night, though. Don't tell the deli\nI told you that."),
+  chat('bartender_chat_stonemasters', 'bartender', 'Heard some stories.',
+    'Old-timers say the real legends climbed\nhere in the seventies. Every year the\nstory gets a little taller.'),
+  chat('shop_clerk_chat_loot', 'shop_clerk', 'Ah, oui, ze gear.',
+    'You bring me ze booty gear, I give you\ncash. No questions. It is America, no?'),
 ];
