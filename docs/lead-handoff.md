@@ -3,33 +3,25 @@
 The short state of the project for a fresh lead session. Read this, `CLAUDE.md` (especially "Working
 lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in the sections you need.
 
-## Where we are (26 September 2026, midday)
-- **M0–M2 done and approved.** M3 (walls) is built and balanced once; M4 (polish) is well under way.
-- **Last commit:** edc29c1. Working tree clean; tsc clean, npm test 256, e2e 34 (last run). No teammate is
-  running; all old teammates can be ignored (start fresh ones from docs/status/*.md).
-- **Built in M3/M4:** walls (goal board, topo and crux scenes, drawn topos, start morning or afternoon);
-  audio (Piper voices incl. conversation openers, SFX, tunes, positional playback, live animals and
-  ambience, N = mute); camp gear list ("Go through gear"); NPCs walk in/out; backpack and rope drawn on the
-  climber; raven fly-off; optional snack packing (raid-safe); random loot (`src/data/loot.ts`) and the
-  Mountain Shop buys booty; end screen shows cause + tip (`src/data/endTips.ts`, uses clinic_cold/hunger/fall
-  flags); more chatter and conversations; Camp 4 slackline, Degnan's coffee refill (`old_cup`), night
-  bouldering at Columbia Boulder; used sleeping bag ($30) on the Camp 4 board; Big Walt brings a portaledge.
-- **Wall balance (docs/qa/balance.md "M3 balance pass", bot 500 runs, payer):** summits Column 10.2% (median
-  day 42), Half Dome 3.8%, Nose 4.6% (day 41), Zodiac 6.2% (day 45), Sea 0%. Early game unchanged: cheapo bag
-  day 11, $6.12/day gross.
+## Where we are (26 September 2026, afternoon)
+- **M0–M2 done and approved.** M3 (walls) built and balanced; M4 (polish) well under way.
+- **Last commit:** bbcd3fe. Tree clean; tsc clean, npm test 256. No teammate running (start fresh ones).
+- **Built in M3/M4:** walls, audio (voices, SFX incl. footstep/rain/land, tunes, ambience, N = mute), intro
+  (raven steals granola), score breakdown + story tally, end tips, camp gear list, loot, snack packing, etc.
+- **Bot (payer, 500 runs, seed 1):** Column 96.8% start / 76% summit, median summit day 36 (p25 31);
+  Nose 72.6% / 35.8%, day 43; Half Dome 23% (day 39); Zodiac 31% (day 45); Sea 0.2% (day 60).
+  Column gate was cams ($75 used): Lasse now covers small_rack + cams (karma twin of Big Walt); bot buys
+  partner demand items. Details: docs/qa/balance.md "M4 bot logistics pass" and after.
 
 ## Open, in order
-1. **qa: two bot-logistics fixes, then one final 5-wall run** (was interrupted by a usage limit, nothing
-   written yet). (a) `tools/sim` prepStep: once the checklist is met, on a morning hire the partner, travel
-   straight to the wall's startLocation and start the same day (99.8% have the checklist by ~day 25, only 18.6%
-   ever start; the partner is lost at dawn after an errand day). (b) the crag ladder quits at cap − 2 (skill
-   83); when the goal is Sea (minSkill 85), train to the cap. Report start %, summit %, median summit day per
-   wall. Targets: Column bot summit ≥25% by ~day 25, Nose ≥10% by ~day 35, Sea > 0 and < 10%. If a game-side
-   gap remains after this, one small systems round at most; accept close. Then commit.
-2. Show the human the M3/M4 screenshots (docs/qa/screens/m3-*, m4-*) and ask them to listen to voices.
-3. M4 rest (TASK.md 8): intro sequence, score breakdown check, the full Playwright run-through, a
-   tests/e2e/m3-walls.spec.ts spec that reaches a wall base by real travel. Small: `gearBeforeBag` in the bot
-   is dead code; coffee refill for free is a daily warm drink (watch warmth balance).
+1. **Ask the human (back later today):** (a) look at docs/qa/screens/m3-*, m4-*; (b) listen to voices;
+   (c) Yosemite Falls trickle or roar; (d) **wall timing**: bot summits Column ~day 36 vs TASK 9's 12–18
+   (skill 40 by day 16, gear money by ~25–30). Options: accept (a human plays faster than the payer bot),
+   cheaper used cams/rack, or faster early skill/money. Nose day 43 vs 22–28 (double_rack gate).
+   Sea: checklist only in 22% of runs (skill 85 reached ~day 58).
+2. M4 rest: the full Playwright run-through; a tests/e2e spec that reaches a wall base by real travel
+   (m3-walls.spec uses dv.goto); coffee refill as free daily warm drink (watch warmth balance).
+3. Small: engine open items in docs/status/engine.md (threat backgrounds for ranger/coyote are content).
 
 ## Decisions to remember
 - **Balance priority** (TASK.md 9): (1) the human's feel (warmth, food and money not easy); (2) an active karma
