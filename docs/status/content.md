@@ -1,6 +1,13 @@
 # Content status (src/data, docs/design)
 
 ## State (npm test green: 256 passed)
+- End-screen story text was missing keys for tally ids the sim can actually record: added
+  `story_partner_dee/lasse/skye/nigel/big_walt` (one per the 5 partners in `src/data/npcs/`,
+  counted in `src/sim/partners.ts`) and `story_raided_by_raven` (raven raids at a crag, see
+  `src/sim/crags.ts`). Checked every `addTally`/`` `raided_by_${by}` `` /`escaped_`/`caught_by_`/
+  `sends_`/`wall_attempt_`/`summit_`/`sold_`/`eaten_`/`drunk_` call against the full crag, wall,
+  item and threat/raider lists - everything else was already covered. No unresolved dynamic id
+  patterns.
 - Lasse's partner def gained `wallCovers: ['small_rack', 'cams']` (karma-side rack, mirrors Big
   Walt's aid coverage) - fixes Column being cam-gated on the karma route. No dialogue changes
   needed. Detail in the log.

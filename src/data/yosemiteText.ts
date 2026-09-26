@@ -118,6 +118,12 @@ export const yosemiteText: Strings = {
   story_summit_zodiac: 'Zodiac summits: {n}',
   story_wall_attempt_sea: 'Attempts on Sea of Dreams: {n}',
   story_summit_sea: 'Sea of Dreams summits: {n}',
+  story_raided_by_raven: 'Gear stolen by a raven: {n}',
+  story_partner_dee: 'Days getting smoked by Dee: {n}',
+  story_partner_lasse: 'Days climbing with Lasse: {n}',
+  story_partner_skye: 'Days Skye forgot something: {n}',
+  story_partner_nigel: 'Pints bought for Nigel: {n}',
+  story_partner_big_walt: "Days hauling Big Walt's pig: {n}",
 
   // Wall summit/bail flavor (M3), shown on the topo screen; not the end-screen clipping.
   wall_column_summit: 'The South Face! Two days, one Kor Roof,\nzero regrets. Dinner Ledge was a good hotel.',
