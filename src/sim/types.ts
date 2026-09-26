@@ -108,8 +108,9 @@ export type Action =
   | { type: 'buy'; store: string; item: string }
   | { type: 'sell'; store: string; item: string; n: number }
   // effect: a bonus on top of the send. inDark: climb outside the crag's hours without a
-  // headlamp, risking a night stuck on the rock.
-  | { type: 'climb_crag'; crag: string; effect?: Effect; inDark?: boolean }
+  // headlamp, risking a night stuck on the rock. npc: this came from that npc's dialogue (Dee's
+  // "watch me toprope this thing" and the like), so a failure fails quietly instead of rejecting.
+  | { type: 'climb_crag'; crag: string; effect?: Effect; inDark?: boolean; npc?: string }
   | { type: 'talk'; npc: string }                         // chat with someone standing here
   | { type: 'hire_partner'; npc: string }                 // climb with them today
   | { type: 'borrow'; npc: string; item: string }

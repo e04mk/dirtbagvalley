@@ -8,7 +8,7 @@ import { changeStat, setStat } from './stats';
 import { giveItem, takeItem } from './inventory';
 import { useItem } from './eating';
 import { buy, sell } from './shops';
-import { climbCrag } from './crags';
+import { climbCrag, climbCragFromDialogue } from './crags';
 import { resolveChase } from './chases';
 import { stash, unstash } from './camp';
 import { talk } from './talk';
@@ -81,7 +81,10 @@ export function runAction(draft: GameState, action: Action, events: SimEvent[]):
       sell(draft, action.store, action.item, action.n, events);
       return;
     case 'climb_crag':
-      climbCrag(draft, action.crag, action.effect, action.inDark === true, events);
+      // A dialogue choice's sim (contracts 16) reuses this action but adds `npc`; the hotspot
+      // action never does. See climbCragFromDialogue for why that one fails quietly.
+      if (action.npc !== undefined) climbCragFromDialogue(draft, action.crag, events);
+      else climbCrag(draft, action.crag, action.effect, action.inDark === true, events);
       return;
     case 'talk':
       talk(draft, action.npc, events);

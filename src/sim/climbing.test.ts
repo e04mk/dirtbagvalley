@@ -125,3 +125,24 @@ describe('climb_crag', () => {
     expect(runSends(3)).toEqual(runSends(3));
   });
 });
+
+// A dialogue choice (Dee's "watch me toprope this thing") sends this same action with the
+// speaking npc attached, which is how the engine's generic sim wiring (contracts 16) works.
+describe('climb_crag from a dialogue choice', () => {
+  const dialogueSend = { type: 'climb_crag' as const, crag: 'swan_slab', npc: 'dee' };
+
+  it('gives the same skill gain and climbed event as the crag hotspot', () => {
+    const plain = apply(runAt('swan_slab'), send);
+    const viaDialogue = apply(runAt('swan_slab'), dialogueSend);
+    expect(viaDialogue.events).toContainEqual({ type: 'climbed', crag: 'swan_slab', skillGained: plain.state.stats.skill });
+    expect(viaDialogue.state.stats.skill).toBe(plain.state.stats.skill);
+    expect(viaDialogue.state.phase).toBe(plain.state.phase);
+  });
+
+  it('fails quietly, with no rejected event, when the climb cannot happen right now', () => {
+    const barefoot = play(runAt('swan_slab'), [{ type: 'debug_give', item: 'climbing_shoes', n: -1 }]).state;
+    const { state, events } = apply(barefoot, dialogueSend);
+    expect(events).toEqual([]);
+    expect(state.stats.skill).toBe(barefoot.stats.skill);
+  });
+});

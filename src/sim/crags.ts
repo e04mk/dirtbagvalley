@@ -103,6 +103,17 @@ export function climbCrag(draft: GameState, cragId: string, bonus: Effect | unde
   passPhases(draft, crag.phaseCost, events);
 }
 
+// A dialogue choice can send the same climb (Dee's "watch me toprope this thing" and the like:
+// contracts 16). The engine tags it with the speaking npc, which is how we tell it apart from the
+// hotspot's own climb_crag here. Unlike the hotspot, a failed dialogue climb should not stop the
+// conversation: swallow the rejection (nothing was changed yet; every reject in climbCrag happens
+// before any state mutation) and let the dialogue carry on to its next node with no climb.
+export function climbCragFromDialogue(draft: GameState, cragId: string, events: SimEvent[]): void {
+  const before = events.length;
+  climbCrag(draft, cragId, undefined, false, events);
+  if (events[before]?.type === 'rejected') events.length = before;
+}
+
 // The snack-bag rule: without a backpack (or on a wall, a haul bag) your food waits at the base,
 // and the chipmunks and ravens get there first.
 export function leaveSnackBag(draft: GameState, events: SimEvent[], carriers: string[] = [backpackItem]): void {

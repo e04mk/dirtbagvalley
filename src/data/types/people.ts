@@ -2,6 +2,9 @@
 
 import type { Condition, Effect, LocationId, ItemId, NpcId, DialogueId, VoiceId, GfxId, SfxId } from './ids';
 
+// A crag id (src/data/crags.ts), plain snake_case like the other ids in this file.
+type CragId = string;
+
 // A short walk-by outburst. `text` is shown in a bubble, `say` is fed to Piper.
 export interface Bark {
   id: string;
@@ -74,8 +77,14 @@ export interface DialogueChoice {
   next: string; // node key, or 'end'
   when?: Condition;
   effect?: Effect;
-  // A sim action with the speaking NPC (contracts 16): hire them, or borrow or return an item.
-  sim?: { type: 'hire_partner' } | { type: 'borrow'; item: ItemId } | { type: 'return_item'; item: ItemId };
+  // A sim action with the speaking NPC (contracts 16): hire them, borrow or return an item, or
+  // climb a crag (the real climb, same as the crag's own hotspot; a failure just moves on to
+  // `next` with no climb, rather than blocking the talk).
+  sim?:
+    | { type: 'hire_partner' }
+    | { type: 'borrow'; item: ItemId }
+    | { type: 'return_item'; item: ItemId }
+    | { type: 'climb_crag'; crag: CragId };
 }
 
 export interface DialogueNode {

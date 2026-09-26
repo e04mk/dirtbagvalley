@@ -18,6 +18,19 @@
 
 - Wall balance pass done (docs/qa/balance.md "M3 balance pass"): bivy wall_food feeds you
   (`bivyFoodHunger`), crux-fall food loss is a chance, a survived big fall bails only half the time.
+- `DialogueChoice.sim` can now be `{type:'climb_crag', crag}` (contracts 16), so a dialogue choice
+  (Dee's "watch me toprope this thing.") can run a real climb: same `climbed` event, time cost and
+  skill gain as that crag's hotspot. The `Action.climb_crag` variant gained an optional `npc?:
+  string` (`types.ts`); `runAction` (`actions.ts`) checks it to route to
+  `crags.ts: climbCragFromDialogue`, which swallows a `rejected` event instead of surfacing it (all
+  of climbCrag's reject branches run before any state mutation, so this is safe) — the engine's
+  DialogueScene closes on any `rejected` event, and a failed dialogue climb should instead just fall
+  through to the choice's `next` node with no climb. Test: `climbing.test.ts` "climb_crag from a
+  dialogue choice". Verified live too: a throwaway Playwright spec (deleted after, not part of the
+  qa suite) drove Dee's dialogue and screenshotted the Climb scene opening
+  (`docs/qa/screens/dee-climb.png`). One non-obvious bit: `present()` queues scenes behind whatever
+  modal is open, so the Climb scene only opens once the dialogue box that triggered it is
+  dismissed, not the instant the choice is picked.
 
 ## Open items
 - Wall targets still short: bot starts only ~19% of ready column runs (bot logistics, qa), Sea never

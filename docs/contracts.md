@@ -50,7 +50,7 @@ so a run stays replayable; the game itself never passes overrides (only the bala
 | `use_item {item}` (food/booze only) | `cant_use`, `no_item` |
 | `buy {store, item}` | `no_money`, `closed`, `not_here`, `not_sold`, `out_of_stock` |
 | `sell {store, item, n}` | `not_here`, `closed`, `not_wanted`, `no_item` |
-| `climb_crag {crag, effect?, inDark?}` | `no_crag`, `not_here`, `too_hard` (below `minSkill`), `storm`, `closed`, `missing_gear` |
+| `climb_crag {crag, effect?, inDark?, npc?}` | `no_crag`, `not_here`, `too_hard` (below `minSkill`), `storm`, `closed`, `missing_gear` (with `npc` set, these fail quietly instead: see `DialogueChoice.sim` below) |
 | `talk {npc}` | `not_here` |
 | `hire_partner {npc}` | `not_here`, `not_a_partner`, `already_partner`, `not_unlocked`, `no_money`, `demand_unmet` |
 | `borrow {npc, item}` | `not_here`, `wont_lend`, `already_borrowed`, `not_unlocked` |
@@ -137,7 +137,9 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
 - **`Dialogue`**/`DialogueNode`/`DialogueChoice`: starts at node `'start'`; `next: 'end'` closes it.
   `DialogueNode.say?` is the one voiced line that opens a conversation. `DialogueChoice.sim?` sends
   a sim action against the speaking NPC: `{type:'hire_partner'} | {type:'borrow', item} |
-  {type:'return_item', item}`.
+  {type:'return_item', item} | {type:'climb_crag', crag}`. The last runs the real climb_crag (same
+  event, time cost and skill gain as that crag's own hotspot); if it can't happen right now (gear,
+  hours, storm, chase...) it fails quietly and the dialogue still moves on to `next`.
 - **`Conversation`**: two NPCs talking near each other (`a`, `b`, `lines: {by, text, say}[]`),
   played once a day.
 - **`Requirement`**: `{label, item?, count?, partner?, anyOf?, rack?}` — `anyOf` needs any one

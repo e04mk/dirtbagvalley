@@ -11,7 +11,7 @@ export const dee: Npc = {
   origin: 'Bishop, California',
   voice: 'dee',
   places: [
-    { location: 'swan_slab', x: 250, when: { phase: ['morning', 'afternoon'] } },
+    { location: 'swan_slab', x: 200, when: { phase: ['morning', 'afternoon'] } },
     { location: 'camp4', x: 445, when: { phase: ['evening', 'night'] } },
   ],
   barks: [
@@ -50,7 +50,8 @@ const deeTalk: Dialogue = {
         {
           text: 'Watch me toprope this thing.',
           next: 'watched',
-          effect: { skill: 1, dirtbag: 1, karma: 0, setFlag: 'met_dee' },
+          effect: { dirtbag: 1, karma: 0, setFlag: 'met_dee' },
+          sim: { type: 'climb_crag', crag: 'swan_slab' },
         },
         {
           text: 'I am not racing anyone. I am Swedish.',
