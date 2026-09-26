@@ -3,25 +3,33 @@
 The short state of the project for a fresh lead session. Read this, `CLAUDE.md` (especially "Working
 lean") and `docs/status/*.md`. Read `TASK.md` and `docs/contracts.md` only in the sections you need.
 
-## Where we are (26 September 2026, afternoon)
-- **M0–M2 done and approved.** M3 (walls) built and balanced; M4 (polish) well under way.
-- **Last commit:** 2676141. Tree clean; tsc clean, npm test 257, e2e 35 (incl. m4-runthrough.spec.ts, real travel). No teammate running.
+## Where we are (26 September 2026, evening)
+- **M0–M2 done and approved.** M3 (walls) built and balanced; M4 (polish) nearly done.
+- **Last commit:** see `git log -1` (Dee climb change is 15df034). Tree clean; tsc clean, npm test 259,
+  e2e 35 (last full run before the Dee change; re-run once). No teammate running; start fresh ones.
 - **Built in M3/M4:** walls, audio (voices, SFX incl. footstep/rain/land, tunes, ambience, N = mute), intro
-  (raven steals granola), score breakdown + story tally, end tips, camp gear list, loot, snack packing, etc.
+  (raven steals granola), score breakdown + season story, end tips, camp gear list, loot, snack packing.
+- **This session:** bot wall logistics (same-day hire+start, Sea trains to cap, buys partner demand items);
+  Lasse covers small_rack + cams (karma twin of Big Walt); full run-through e2e (m4-runthrough.spec.ts,
+  real map travel); missing story_partner_*/raided_by_raven strings + tests/story-lines.test.ts guard;
+  human play feedback: Dee's "Watch me toprope" choice now runs a real Swan Slab climb (dialogue
+  `sim: {type:'climb_crag'}`, animation + normal skill gain; Climb opens after the box closes) and Dee
+  stands at x 200 at Swan Slab (was overlapping the tourist dad).
 - **Bot (payer, 500 runs, seed 1):** Column 96.8% start / 76% summit, median summit day 36 (p25 31);
   Nose 72.6% / 35.8%, day 43; Half Dome 23% (day 39); Zodiac 31% (day 45); Sea 0.2% (day 60).
-  Column gate was cams ($75 used): Lasse now covers small_rack + cams (karma twin of Big Walt); bot buys
-  partner demand items. Details: docs/qa/balance.md "M4 bot logistics pass" and after.
+  Details: docs/qa/balance.md "M4 bot logistics pass" and after.
 
 ## Open, in order
-1. **Ask the human (back later today):** (a) look at docs/qa/screens/m3-*, m4-*; (b) listen to voices;
-   (c) Yosemite Falls trickle or roar; (d) **wall timing**: bot summits Column ~day 36 vs TASK 9's 12–18
-   (skill 40 by day 16, gear money by ~25–30). Options: accept (a human plays faster than the payer bot),
-   cheaper used cams/rack, or faster early skill/money. Nose day 43 vs 22–28 (double_rack gate).
-   Sea: checklist only in 22% of runs (skill 85 reached ~day 58).
-2. M4 rest: full run-through spec and story-line test done. Left: coffee refill (old_cup) is a free daily
-   warm drink, so check the warmth balance with the bot.
+1. **Waiting on the human** (they are play-testing and will answer): (a) screenshots docs/qa/screens/m3-*,
+   m4-*, m4-run-*; (b) listen to voices; (c) Yosemite Falls trickle or roar; (d) **wall timing**: Column
+   bot summit ~day 36 vs TASK 9's 12–18 (skill 40 by day 16, used-gear money by ~25–30); Nose day 43 vs
+   22–28 (double_rack gate); Sea checklist only in 22% of runs. Options: accept (a human plays faster than
+   the payer bot), cheaper used cams/rack, or faster early skill/money; (e) GitHub Pages: the build already
+   works on Pages (base "./", ~12 MB, localStorage). Offered to write .github/workflows/deploy.yml; no git
+   remote exists yet, the human creates the repo and pushes.
+2. Coffee refill (old_cup) is a free daily warm drink: check the warmth balance with the bot.
 3. Small: engine open items in docs/status/engine.md (threat backgrounds for ranger/coyote are content).
+4. Then TASK.md 10 "definition of done": npm run build, check dist in Chrome and Firefox, all e2e green.
 
 ## Decisions to remember
 - **Balance priority** (TASK.md 9): (1) the human's feel (warmth, food and money not easy); (2) an active karma
