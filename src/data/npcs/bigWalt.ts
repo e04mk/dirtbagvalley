@@ -31,7 +31,10 @@ export const bigWalt: Npc = {
     quirk: 'Owns every piece of aid gear. Makes you haul the pig.',
     tier: 'top',
     wallBonus: 0.06,
-    wallCovers: ['aiders', 'ascenders', 'haul_bag', 'double_rack', 'hooks', 'copperheads', 'beaks', 'rivet_hangers'],
+    wallCovers: [
+      'aiders', 'ascenders', 'haul_bag', 'double_rack', 'hooks', 'copperheads', 'beaks', 'rivet_hangers',
+      'portaledge',
+    ],
   },
   lends: [{ item: 'haul_bag', minKarma: 10, days: 5 }],
 };

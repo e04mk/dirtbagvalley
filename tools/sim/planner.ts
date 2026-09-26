@@ -136,51 +136,27 @@ function freeErrands(state: GameState, style: Style, camp: string, wallKeepItems
     : (b.action.effect?.karma ?? 0) - (a.action.effect?.karma ?? 0));
   const tip = firstPossible(state, tips, (candidate) => `talk_${candidate.hotspotId}`);
   if (tip) return tip;
-  // The backpack (about $12, used, at the Camp 4 board) is now required to eat anywhere but
-  // camp at all: away from camp, use_item on your own food is rejected (food_at_camp), and only
-  // packed snacks survive the trip (eat_carried, see below). Every style buys one early, cheap
-  // enough that it doesn't compete with the wool blanket or food money.
-  if (count(state, backpackItem) === 0) {
-    const offer = world.offerAnywhere(state, backpackItem);
-    if (offer && state.stats.money >= offer.price) {
-      if (state.location !== offer.store.locationId) return goTo(state, offer.store.locationId);
-      if (offer.store.hours.includes(state.phase)) return { action: { type: 'buy', store: offer.store.id, item: backpackItem }, why: 'buy_backpack' };
-    }
-  }
   // The wall stash (wall_food) is bought for the checklist, not for ordinary hunger: once a
   // climbsHigher style has a wall goal, everyday eating must leave it alone, or the checklist
   // never stays met (it keeps getting eaten and rebought, see wallPlan.ts's buy_wall_wall_food).
   const reserveWallStash = style.climbsHigher;
   const edibleFoodIds = world.foodItemIds().filter((id) => !reserveWallStash || id !== wallFoodItem);
   const atCamp = state.location === camp;
-  // Your own food (use_item) only works at camp now (src/sim/eating.ts's food_at_camp rule);
-  // away from it, only snacks packed ahead of time can be eaten, with eat_carried (see the
-  // packing step below). Warm food can't be packed at all (isSnack excludes anything with
-  // warmth), so eating for warmth only ever happens at camp too.
-  const warmFood = atCamp
-    ? edibleFoodIds.filter((id) => count(state, id) > 0 && world.warmthOf(id) > 0).sort((a, b) => world.warmthOf(b) - world.warmthOf(a))[0]
-    : undefined;
+  // use_item works anywhere again (food_at_camp was reverted), so eating no longer cares where
+  // you stand. Packing is now just optional raid insurance (packed food lives in state.packed,
+  // out of nightRaids' reach; see src/sim/camp.ts), not a requirement to eat on the road, so a
+  // packed snack is only a fallback once there's no loose food left to use_item.
+  const warmFood = edibleFoodIds.filter((id) => count(state, id) > 0 && world.warmthOf(id) > 0)
+    .sort((a, b) => world.warmthOf(b) - world.warmthOf(a))[0];
   if (style.eatsForWarmth && state.stats.warmth < coldAt && warmFood) return { action: { type: 'use_item', item: warmFood }, why: 'eat_warm' };
   if (state.stats.hunger >= style.eatAt) {
-    if (atCamp) {
-      // A fire-only player (no_gear) eats only cold food, so meals never warm it.
-      const food = edibleFoodIds.filter((id) => count(state, id) > 0 && (style.eatsWarmFood || world.warmthOf(id) === 0))
-        .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
-      if (food) return { action: { type: 'use_item', item: food }, why: 'eat' };
-    } else {
-      const snack = Object.keys(state.packed).filter((id) => (state.packed[id] ?? 0) > 0)
-        .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
-      if (snack) return { action: { type: 'eat_carried', item: snack }, why: 'eat_carried' };
-    }
-  }
-  // Stock the snack bag before leaving camp, so there's something to eat_carried on the road:
-  // up to packSnackSlots cold, light items (granola bars, a bagel, a cold slice, a sandwich).
-  if (atCamp && count(state, backpackItem) > 0) {
-    const packedCount = Object.values(state.packed).reduce((total, n) => total + n, 0);
-    const toPack = packedCount < tune(state).packSnackSlots
-      ? edibleFoodIds.find((id) => count(state, id) > 0 && isSnack(state, id))
-      : undefined;
-    if (toPack) return { action: { type: 'pack_snack', item: toPack }, why: `pack_${toPack}` };
+    // A fire-only player (no_gear) eats only cold food, so meals never warm it.
+    const food = edibleFoodIds.filter((id) => count(state, id) > 0 && (style.eatsWarmFood || world.warmthOf(id) === 0))
+      .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
+    if (food) return { action: { type: 'use_item', item: food }, why: 'eat' };
+    const snack = Object.keys(state.packed).filter((id) => (state.packed[id] ?? 0) > 0)
+      .sort((a, b) => world.caloriesOf(b) - world.caloriesOf(a))[0];
+    if (snack) return { action: { type: 'eat_carried', item: snack }, why: 'eat_carried' };
   }
   // Climbing gear for the next crag: once the blanket is bought (the cheap first rung), a
   // motivated player also picks up crag gear as it's affordable, not only after the full bag.
@@ -196,6 +172,25 @@ function freeErrands(state: GameState, style: Style, camp: string, wallKeepItems
   const rung = style.buysGear ? nextGear(state) : null;
   if (rung && rung.store.locationId === state.location && state.stats.money >= rung.price + foodMoneyReserve && rung.store.hours.includes(state.phase)) {
     return { action: { type: 'buy', store: rung.store.id, item: rung.itemId }, why: `buy_${rung.itemId}` };
+  }
+  // The backpack (about $12, used, at the Camp 4 board) is optional now: it only buys raid
+  // insurance (packed food is out of nightRaids' reach), not the ability to eat away from camp.
+  // So it's cheap discretionary spending, not a priority — bought only with money to spare beyond
+  // the usual food reserve, and never at the cost of a trip out of the way to fetch it.
+  if (count(state, backpackItem) === 0) {
+    const offer = world.offerHere(state.location, backpackItem);
+    if (offer && state.stats.money >= offer.price + foodMoneyReserve && offer.store.hours.includes(state.phase)) {
+      return { action: { type: 'buy', store: offer.store.id, item: backpackItem }, why: 'buy_backpack' };
+    }
+  }
+  // With a backpack in hand, top up the snack bag at camp when there's slack food to spare — cold,
+  // light items (granola bars, a bagel, a cold slice, a sandwich) that ride out a raid untouched.
+  if (atCamp && count(state, backpackItem) > 0) {
+    const packedCount = Object.values(state.packed).reduce((total, n) => total + n, 0);
+    const toPack = packedCount < tune(state).packSnackSlots
+      ? edibleFoodIds.find((id) => count(state, id) > 1 && isSnack(state, id))
+      : undefined;
+    if (toPack) return { action: { type: 'pack_snack', item: toPack }, why: `pack_${toPack}` };
   }
   return null;
 }
@@ -244,6 +239,14 @@ export function plan(state: GameState, style: Style, wallId: string): Choice {
   const crag = world.firstCrag();
   const fire = world.fireAction(camp, false);
 
+  // On a wall, every ground action (selling, deeds, tips, eating, buying — all of freeErrands)
+  // gets rejected outright by the sim ('on_wall', src/sim/actions.ts): only climb_pitch, bivy and
+  // bail are legal there. freeErrands doesn't know that, so left unguarded it would spend three
+  // ticks getting rejected before run.ts's generic "stuck" fallback force-bails the attempt —
+  // cutting almost every real attempt short after just a day or two on the wall, however well
+  // provisioned. wallStep's onWallChoice is the only thing that should ever run here.
+  if (state.wall !== null) return wallStep(state, wallId, goTo)!;
+
   // A wall goal already in progress (state.wall set) or within reach (skill-gated, see
   // pickGoalWall) claims its checklist's borrowed items so freeErrands' returnLoan doesn't hand
   // them back on schedule while the checklist still needs them.
@@ -252,11 +255,25 @@ export function plan(state: GameState, style: Style, wallId: string): Choice {
 
   const errand = freeErrands(state, style, camp, wallKeepItems);
   if (errand) return errand;
-  // The big-wall goal (M3): on a wall this is the only thing that isn't rejected; prepping for
-  // one (gear, a partner, travel to the trailhead) outranks the village and crag routine below.
+  // The big-wall goal (M3): prepping for one (gear, a partner, travel to the trailhead) outranks
+  // the village and crag routine below — but not when survival itself needs attention first.
+  // freeErrands only eats food already on hand; restocking before it runs out (villageDay, below)
+  // and the evening/night fire both live further down in the ordinary routine, so without this
+  // check wallStep's gear- and partner-hunting would keep pre-empting them every tick, all the way
+  // to a starved or frozen collapse (found via the elevated clinic rate in "M3 wave C, run 3").
   if (style.climbsHigher) {
-    const wall = wallStep(state, wallId, goTo);
-    if (wall) return wall;
+    // Deliberately a higher bar than villageDay's own "getting low" trigger below: completely out
+    // of food, or hungry enough that the next hunger tick or two risks a collapse before another
+    // errand phase comes around. A softer trigger (villageDay's own threshold) pre-empted wallStep
+    // so often it starved wall-prep of any progress instead of hunger.
+    const outOfFood = foodInPack(state, style) === 0;
+    const dangerouslyHungry = state.stats.hunger >= 85;
+    const coldTonight = state.stats.warmth < coldAt && (state.phase === 'evening' || state.phase === 'night');
+    const survivalFirst = outOfFood || dangerouslyHungry || coldTonight;
+    if (!survivalFirst) {
+      const wall = wallStep(state, wallId, goTo);
+      if (wall) return wall;
+    }
   }
   if (state.location === village) return inVillage(state, style, village, camp);
 

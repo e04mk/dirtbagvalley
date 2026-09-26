@@ -11,6 +11,7 @@ import type { GameState } from '../../src/sim/types';
 import { area, crags, npcs, walls } from '../../src/data';
 import type { Npc, Requirement, Wall } from '../../src/data';
 import { partnerBringsRack } from '../../src/sim/partners';
+import { canBivyHere } from '../../src/sim/wallRules';
 import { defaultTuning } from '../../src/sim/tuning';
 import type { Choice } from './planner';
 import * as world from './world';
@@ -158,6 +159,13 @@ function hasValidPartner(state: GameState, wall: Wall): boolean {
   return npcs.find((npc) => npc.id === state.partnerToday)?.partner?.tier === 'top';
 }
 
+// Read-only readiness check for a wall's checklist, exported for wallMetrics.ts's diagnostics
+// (which day the checklist first comes together, and which item was the last holdout) — mirrors
+// prepStep's own checks exactly, so the diagnosis can't drift from what the bot actually does.
+export function checklistStatus(state: GameState, wall: Wall): { partnerReady: boolean; missing: string[] } {
+  return { partnerReady: hasValidPartner(state, wall), missing: collectMissing(state, wall, partnerDef(state)) };
+}
+
 // Getting ready and getting there are two different problems: a partner and gear are found
 // wherever the bot already is (camp4, the village, the Mountain Shop; no wall trailhead has
 // either), so those checks run first, from wherever we stand. Only once both are set does this
@@ -237,7 +245,14 @@ function onWallChoice(state: GameState, targetWallId: string): Choice {
   if (training && (climb.pitch >= wall.pitches.length - 1 || !cruxesLeft)) {
     return { action: { type: 'bail' }, why: 'bail_training_done' };
   }
-  if (state.phase === 'night') return { action: { type: 'bivy' }, why: 'bivy' };
+  if (state.phase === 'night') {
+    // Without a portaledge, a pitch with no ledge below it (wallRules.ts's canBivyHere) leaves
+    // climb_pitch AND bivy both illegal at night — bailing is the only real option, so choose it
+    // straight away instead of retrying a bivy that keeps getting rejected until the generic
+    // "stuck" fallback (run.ts) bails anyway, several wasted steps later.
+    if (!canBivyHere(state, wall, climb.pitch)) return { action: { type: 'bail' }, why: 'bail_no_ledge' };
+    return { action: { type: 'bivy' }, why: 'bivy' };
+  }
   return { action: { type: 'climb_pitch' }, why: training ? 'climb_pitch_training' : 'climb_pitch' };
 }
 

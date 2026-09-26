@@ -1,39 +1,40 @@
 # QA status (2026-09-26)
 
-**State:** M3 wave C, run 2 done. tsc clean; `npm test` 254 passed, 1 todo; full Playwright suite 34
-passed. The wall-start deadlock (systems' morning-gate fix, plus four bot bugs found here) is resolved:
-Column and the Nose now really start and Column can summit. The current blocker is a balance one, not
-a correctness one — see below. Full detail in `docs/qa/balance.md` ("M3 wave C, run 2") and
-`docs/qa/CHANGELOG.md`.
+**State:** M3 wave C, run 5 done. tsc clean; `npm test` 255 passed, 1 todo. Full detail in
+`docs/qa/balance.md` ("M3 wave C, run 5") and `docs/qa/CHANGELOG.md`.
 
-**Bot fixes this run, all in `tools/sim/` (no `tuning.ts`/data changes)**
-1. `wall_food` excluded from ordinary hunger eating once a wall goal is active (the assigned bug).
-2. The reserved `wall_food` stash is now boxed (`stash`/`unstash`) while other checklist items are
-   still being gathered, or a routine bear raid at camp wipes it (raids take every carried food item
-   at once) — `wallPlan.ts`'s `prepStep`.
-3. `returnLoan` (`climbPlan.ts`) takes a keep-list (`wallPlan.ts`'s `wallChecklistItemIds`) so it stops
-   proactively handing back borrowed wall gear mid-checklist.
-4. Partner choice for a wall (`wallPlan.ts`'s `bestPartnerFor`) now scores candidates by how many open
-   checklist lines their `wallCovers` would close, instead of always landing on the first eligible NPC
-   (Skye, whose coverage is minimal) — this is what unblocked Column's ascenders requirement.
+**The big one this wave**: `planner.ts`'s `plan()` ran `freeErrands` before checking `state.wall` —
+every ground action is rejected `on_wall` once on a wall, so freeErrands kept offering one, getting
+rejected 3 times, and `run.ts`'s stuck-fallback force-bailed almost every real attempt after ~1 day.
+Fixed with one line (`if (state.wall !== null) return wallStep(...)` first in `plan()`). Column alone
+went from 0 summits in 500 runs to 27 (5.4%, 60% of real attempts). Also fixed: `onWallChoice` tried to
+bivy without checking `canBivyHere` first (bails immediately now instead of a wasted 3-rejection detour).
 
-**Mid-run: systems landed the snack-pack rule** (`food_at_camp`/`pack_snack`/`eat_carried`). Adapted
-the bot (buys a backpack early, packs up to 3 cold/light snacks at camp, eats via `eat_carried` away
-from camp, `use_item` only at camp) and fixed two casualties in `tests/e2e/m1-slice.spec.ts`: the
-ramen-eating step travels to camp first now (ramen has warmth, can't be a snack), and the Swan Slab
-climb step dismisses the send's own `'climb'` result modal (unrelated to the snack rule — `readDialogue`
-doesn't know about it, and it was silently blocking the next modal).
+**New diagnostic tooling**: `tools/sim/wallMetrics.ts` (read-only, no game code touched) — checklist-
+ready day and the item that held it up longest (`wallPlan.ts`'s new `checklistStatus` export), how real
+attempts end (summit / bail on a fall / forced-or-voluntary bail / which clinic / season end on the
+wall), and pitch/crux success rates. Wired into `run.ts` and printed by `wallTargets.ts`.
 
-**Open finding, not qa's to tune**: clinic (starvation) rates of 55–99% across all 5 walls with
-`--strategy payer`, up sharply from the ~0.8% background rate — a likely regression from the new
-mandatory ~$12 backpack plus the 3-slot cold-food-only snack cap. Flagged to systems/content with
-specific tuning knobs named in `docs/qa/balance.md`. Only `payer` was run (time budget); half_dome/
-zodiac/sea show 0% starts with it and are unconfirmed with other strategies.
+**500-run results, `--strategy payer`, after all fixes + content's sleeping-bag/portaledge changes**
+- Column: 9.0% start, **5.4% summit** (day 53–60), 60% of real attempts summit.
+- half_dome/zodiac: 9–21% start (up from 0%), still 0% summit — half_dome loses mostly to falls +
+  hunger; zodiac to falls (pitch/crux success both far below the other walls').
+- Nose: 20.2% start, 0% summit — 72.3% of real attempts end `clinic_hunger` on the 4-day route.
+- Sea: still 0% start — skill never reaches its 92 minimum, so its checklist is never even shopped for.
+
+**2–3 knobs named (not tuned)**: wall-day hunger vs. `wall_food`'s replenishment (biggest lever — hits
+nose hardest, half_dome second); zodiac's pitch/crux difficulty margin (success rates well below every
+other wall's); Sea's 92 minSkill vs. the crag ceiling. Details and exact numbers in balance.md.
 
 **Gotchas (carried over, still true)**
-- Dawn ranger sweeps and a pending crux block all actions until answered.
+- On a wall, only `climb_pitch`/`bivy`/`bail` are legal — anything else is rejected `on_wall`
+  (`src/sim/actions.ts`). Any new bot logic that might run while `state.wall !== null` needs to check
+  that first; this wave's big bug was exactly this.
+- Dawn resets `partnerToday` every calendar morning — a partner snapshot taken right after dawn will
+  always read `null` even when hiring succeeds fine later that same morning; don't mistake that for a bug.
+- When tuning a bot-priority threshold, check for overcorrection with a quick small-N run (300) before
+  committing to the real batch size.
 - Content and systems edit data/sim while tests run: rerun before calling a failure a bug.
 - Don't wipe `docs/qa/screens/`; specs overwrite only their own files.
-- `travel` costs a phase; `walk` (neighbours only) is free.
-- `tests/e2e/m3-walls.spec.ts` still reaches its wall base via a `__dv` teleport, not real travel —
-  still on the list, not done this wave (time went to the wall-start bugs and the snack rule instead).
+- `tests/e2e/m3-walls.spec.ts` still reaches its wall base via a `__dv` teleport, not real travel — still
+  on the list, not done yet.

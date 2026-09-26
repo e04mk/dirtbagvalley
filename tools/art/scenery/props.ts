@@ -104,6 +104,25 @@ export function picnicTable(target: Layer, left: number, groundY: number): void 
   });
 }
 
+/**
+ * A slackline strung between two trees, knee-to-hip height: 1-inch flat webbing sagging in a
+ * shallow parabola, tied off at both trunks with a bright loop of tree-protection padding.
+ */
+export function slackline(target: Layer, x0: number, x1: number, tieY: number, sag: number, colour: string, padColour: string): void {
+  const width = x1 - x0;
+  prop(target, x0, tieY - 1, width + 1, sag + 3, (part) => {
+    for (let x = 0; x <= width; x++) {
+      const t = x / width;
+      const y = 1 + Math.round(sag * 4 * t * (1 - t)); // 0 at both ends, deepest in the middle
+      part.px(x, y, colour);
+      part.px(x, y + 1, colour); // 2 px tall, so it reads as webbing rather than a thread
+    }
+  });
+  // The padding wrapped round each trunk where the webbing is tied off.
+  prop(target, x0 - 1, tieY - 2, 3, 5, (part) => part.rect(0, 0, 3, 5, padColour));
+  prop(target, x1 - 1, tieY - 2, 3, 5, (part) => part.rect(0, 0, 3, 5, padColour));
+}
+
 /** A ring of fire-ring stones with a charred log in the middle (the flames are a separate sprite). */
 export function fireRing(target: Layer, centreX: number, groundY: number): void {
   for (let i = 0; i < 7; i++) target.rect(centreX - 11 + i * 3, groundY - 2 + (i % 2), 3, 2, '#555555');

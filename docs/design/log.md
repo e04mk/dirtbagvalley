@@ -135,14 +135,14 @@ Borrowing (karma gated, must be returned), partners who bring a rack, and booty 
 
 ## End tips, more chatter, M4 lead-in
 - `src/data/endTips.ts` (new, type `EndTip` in `types/story.ts`): `{ cause?, when?, textId,
-  priority? }`. The sim never records *why* a clinic run ended (cold vs. hunger vs. a fall use
-  the same EndCause), so the clinic tips read `hasItem` on the final pack as a proxy: dying with
-  a sleeping bag or cheapo bag already on your back is read as a hunger death, not a cold one,
-  and the two `hasItem` tips outrank the plain cold-gear-ladder fallback by `priority`. Evicted,
-  season_end and summit tips use the same trick with minMoney/minDirtbag/minSkill/minKarma/
-  hasItem - the only Condition fields the sim has, so there is no way to ask "you never owned a
-  bag" directly. 17 tips total; strings live in the new `tipsText.ts` (merged into `strings.ts`
-  the same way `yosemiteText.ts` is).
+  priority? }`. Evicted, season_end and summit tips key off minMoney/minDirtbag/minSkill/
+  minKarma/hasItem against the final GameState (the only Condition fields the sim has, so there
+  is no way to ask "you never owned a bag" directly - only what you did end up with).
+  Clinic tips first guessed cold vs. hunger from the final pack (owning a bag read as a hunger
+  death); systems then added `clinic_cold`/`clinic_hunger`/`clinic_fall` flags set right before
+  `endRun(draft, 'clinic', ...)` (src/sim/time.ts, wallPitch.ts), so the clinic tips now match
+  those flags directly instead. 16 tips total; strings live in the new `tipsText.ts` (merged into
+  `strings.ts` the same way `yosemiteText.ts` is).
 - 15 new chatter lines (Lasse x2, Nigel x2, Dee x2, Big Walt x2, Skye x2, bartender x2, shop
   clerk x1, ranger x2) covering the Camp 4 fee, Sierra cement, a Stonemasters rumour (no real
   names), ranger sweeps, Degnan's dumpster, Nose-in-a-day talk, a haul bag horror story and a
@@ -151,3 +151,32 @@ Borrowing (karma gated, must be returned), partners who bring a rack, and booty 
   the Lodge, and the YOSAR captain and the ranger each with Skye at Camp 4.
 - Mountain Shop's `stuck_nut`/`lost_cam` buys and their `story_sold_*` strings were already in
   the tree from an earlier session; checked and left as is.
+
+## Three small Camp 4 story beats (economy-neutral)
+- `camp4_slackline` hotspot (new, between `camp4_board` and `camp4_fire`, an empty stretch of
+  ground): "Walk the line for laughs" (dirtbag, once a day, 25% chance of a comic tumble - a
+  hunger/warmth tweak only) vs "Cheer someone else on instead" (karma, safe). No sprite exists
+  for a line strung between two trees; it's an invisible hotspot on the existing background for
+  now - artist, feel free to add a prop when there's time, it's not blocking. Slacklining really
+  did start in Camp 4 in the 1980s.
+- Degnan's coffee refill trick: a new item `old_cup` (`gear.ts`, value 25c, not sold anywhere,
+  found once for free by fishing it out of the dumpster - `degnans_dumpster`'s new one-time
+  `found_old_cup` action). At the counter, with the cup: "free refill" (dirtbag + small heat) or
+  "pay for a refill" (karma, 95c, same as a fresh cup) - both `give: coffee`, gated on the same
+  `today_degnans_refill` flag so only one happens a day.
+- Columbia Boulder got a `night` + `hasItem: headlamp` bouldering action alongside the existing
+  daylight "Try Midnight Lightning" one: `skill: 1`, capped to once a day by its own flag (the
+  daylight version has no such cap - pre-existing, not touched).
+
+## M3 wave C, run 3 follow-up: three walls that could never start
+QA found half_dome/zodiac/sea all stuck at a 0% start rate on one un-lendable item each (balance.md,
+"M3 wave C, run 3"). Two small data fixes, no tuning numbers touched:
+- Big Walt's `wallCovers` gained `portaledge` - his own npc file already describes him as owning
+  "every piece of aid gear" and his `walt_chat_bivy` chat already talks about ledge straps, so this
+  was really just a missing line, not a new trait. Fixes zodiac and sea in one move (he already
+  covered every other item on both checklists; Sea's `topPartnerOnly` needs him anyway).
+- Camp 4 board now sells a used `sleeping_bag` for $30 (about a third of the Mountain Shop's $89.95,
+  same ratio as the board's other used gear), `limit: 1`, on the board's normal 4-day restock.
+  Doesn't touch the early-game ladder: a player who only needs warmth already has the cheaper
+  `cheapo_bag` ($18) long before they'd have a reason to buy a real bag, so this only helps once
+  Half Dome's checklist (which needs the item specifically) is in play.

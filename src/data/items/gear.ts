@@ -24,6 +24,8 @@ export const gearItems: Item[] = [
   gear('tent', 'Dome tent', 4500, 6, 15),
   // A Petzl Zoom-style headlamp on a flat 4.5 V battery. Lets you climb crags after dark.
   gear('headlamp', 'Headlamp', 1200, 0.4),
+  // Fished out of the recycling behind Degnan's. Worthless to sell, priceless for the refill trick.
+  gear('old_cup', 'Dented tin cup', 25, 0.1),
   // Booty: what careless parties leave on routes.
   gear('carabiner', 'Booty carabiner', 400, 0.1),
   gear('stopper', 'Booty stopper', 500, 0.1),

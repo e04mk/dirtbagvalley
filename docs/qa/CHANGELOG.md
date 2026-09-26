@@ -365,3 +365,57 @@ the other three walls never start at all with this strategy. The bigger finding:
 rates of 55–99% across every wall, up sharply from the ~0.8% background rate before the snack-pack
 rule — a likely balance regression from the new mandatory ~$12 backpack plus the 3-slot, cold-food-only
 snack cap, flagged to systems/content rather than tuned here.
+
+## M3 wave C, run 3 (2026-09-26)
+
+Systems reverted `food_at_camp` (commit `2486b2f`; packing is now optional raid insurance, not required
+to eat away from camp). Adapted `planner.ts` back to "eat whenever hungry/cold, anywhere" with a packed
+snack only as a fallback, and demoted the backpack purchase to low-priority spare-cash spending. `npm
+test` (255 passed, 1 todo) and the full Playwright suite (34 passed) stay green.
+
+Scanned 5 styles at 300 runs/wall to find the strongest per wall (`payer` won or tied everywhere;
+`climber` is identical to it — `gearBeforeBag` is dead code). Re-ran all 5 walls at 1000 runs with
+`payer` (full table in `docs/qa/balance.md`, "M3 wave C, run 3"). Column starts 22.6%/summits 0.5%
+(day 52, target 12–18); the Nose starts 32.8% but never summits (clinic 99.1%, collapses maxed every
+run); half_dome/zodiac/sea never start at all, but survive fine otherwise (clinic 0.3–23.7%) — traced to
+one expensive, un-lendable checklist item each (`sleeping_bag` $89.95 for half_dome, `portaledge`
+$379.95 for zodiac and Sea of Dreams, the latter compounded by Sea's top-partner-only requirement, since
+the only free source for a portaledge isn't a top-tier partner). Named as the single most likely knob
+per wall, not tuned here.
+
+## M3 wave C, run 4 (2026-09-26)
+
+Fixed the priority bug from run 3: `wallStep` ran before the food-restocking trip and the evening/night
+fire in `planner.ts`'s `plan()`, so it could pre-empt survival indefinitely once a wall goal was active —
+this, not the wall itself, was nose's 99.1% clinic rate. First fix attempt used the same "food's getting
+low" trigger the ordinary village-trip logic already uses, which overcorrected (starved wall-prep instead
+of hunger: column starts fell to 1%). Replaced with a genuinely urgent bar (out of food, hunger 85+, or
+cold at night). `npm test` (255 passed, 1 todo) stays green; bot-only, no data/tuning changed.
+
+500 runs each, `--strategy payer`: column's clinic rate goes from 86.4% to 0.2%, nose's from 99.1% to 0%
+— at the honest cost of fewer wall attempts (column starts 22.6%→9.0%, nose 32.8%→20.2%; column's rare
+summit didn't survive the trade). Full before/after table in `docs/qa/balance.md`, "M3 wave C, run 4".
+A fresh 5-wall pass is queued once content's sleeping-bag/portaledge changes land.
+
+## M3 wave C, run 5 (2026-09-26)
+
+Diagnosing why summits were 0 found a much bigger bot bug: `planner.ts`'s `plan()` ran `freeErrands`
+(selling, tips, eating, gear-buying) before checking whether the character was on a wall — but the sim
+rejects everything except `climb_pitch`/`bivy`/`bail` there (`on_wall`, `src/sim/actions.ts`). Every real
+attempt hit this after a day or two: freeErrands offers a ground action, it gets rejected 3 times, and
+`run.ts`'s generic "stuck" fallback force-bails the attempt. Fixed with one line (check `state.wall` first).
+Effect on column alone: 0 summits in 500 runs → 27 (5.4%, 60% of real attempts). Also fixed a smaller
+issue in the same area: `onWallChoice` tried to bivy without checking `canBivyHere` first.
+
+Added new diagnostics (`tools/sim/wallMetrics.ts`, read-only, no game code changed): when a wall's
+checklist first comes together and which item held it up longest, how each real attempt ends (summit,
+bail on a fall, a forced/voluntary bail, or which kind of clinic, or the season running out mid-climb),
+and pitch/crux success rates. `npm test` (255 passed, 1 todo) stays green.
+
+500 runs/wall, `--strategy payer`, after both fixes and content's sleeping-bag/portaledge changes: column
+now summits (5.4%, 60% of real attempts, still 5× too late vs. TASK.md 9); half_dome and zodiac now start
+regularly (9–21%, thanks to the used $30 sleeping bag and Big Walt now covering the portaledge) but never
+summit; the Nose starts often (20.2%) but 72.3% of real attempts end `clinic_hunger` — running out of food
+on a 4-day route; Sea never even gets its checklist started (skill never reaches its 92 minimum). Full
+table and the 2–3 named knobs (wall-day hunger vs. wall_food, zodiac's pitch/crux difficulty margin, and
+Sea's skill-vs-crag-cap gap) in `docs/qa/balance.md`, "M3 wave C, run 5". Not tuned here.

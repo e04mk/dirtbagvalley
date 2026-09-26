@@ -97,6 +97,21 @@ export const yosemiteVillage: Location = {
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_degnans_door' },
         { verb: 'buy', label: 'Order at the counter', store: 'degnans' },
+        {
+          // The old cup makes the counter staff assume you already paid once today.
+          verb: 'use', label: 'Refill your old cup for free',
+          when: { hasItem: 'old_cup', notFlag: 'today_degnans_refill' },
+          effect: {
+            dirtbag: 2, karma: 0, heat: 2, give: [{ item: 'coffee', n: 1 }],
+            setFlag: 'today_degnans_refill',
+          },
+        },
+        {
+          verb: 'buy', label: 'Pay for a coffee refill (95c)',
+          cost: { money: 95 },
+          when: { hasItem: 'old_cup', notFlag: 'today_degnans_refill' },
+          effect: { karma: 2, dirtbag: 0, give: [{ item: 'coffee', n: 1 }], setFlag: 'today_degnans_refill' },
+        },
       ],
     },
     {
@@ -146,6 +161,12 @@ export const yosemiteVillage: Location = {
             money: 200, karma: 3, dirtbag: 0, give: [{ item: 'degnans_sandwich', n: 1 }],
             setFlag: 'today_degnans_helped',
           },
+        },
+        {
+          // A keepsake, not a daily haul: once you have a cup, you have it for the season.
+          verb: 'take', label: 'Fish a dented cup out of the bin',
+          when: { notFlag: 'found_old_cup' },
+          effect: { dirtbag: 1, karma: 0, give: [{ item: 'old_cup', n: 1 }], setFlag: 'found_old_cup' },
         },
       ],
     },

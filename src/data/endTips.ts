@@ -4,19 +4,17 @@
 // whose `cause` (if given) matches and whose `when` (if given) matches the final state - the
 // same Condition fields a hotspot uses, just read once against the end of the run:
 // minSkill/minDirtbag/minKarma/minMoney against the final stat, hasItem against the final pack,
-// flag/notFlag against any flag ever set. There is no "not hasItem", so the more specific tips
-// below use ownership as a positive signal (a clinic death with a warm bag on your back was
-// probably hunger, not cold) rather than trying to prove an absence.
+// flag/notFlag against any flag ever set (including `clinic_cold`/`clinic_hunger`/`clinic_fall`,
+// which systems sets right before ending a 'clinic' run - see src/sim/time.ts and wallPitch.ts).
 
 import type { EndTip } from './schema';
 
 export const endTips: EndTip[] = [
-  // clinic: cold or hunger, and the sim does not record which - so read the final pack for a clue.
-  { cause: 'clinic', when: { hasItem: 'sleeping_bag' }, textId: 'tip_clinic_bag_hunger', priority: 4 },
-  { cause: 'clinic', when: { hasItem: 'cheapo_bag' }, textId: 'tip_clinic_cheapo_hunger', priority: 3 },
-  { cause: 'clinic', when: { hasItem: 'backpack' }, textId: 'tip_clinic_backpack', priority: 2 },
-  { cause: 'clinic', textId: 'tip_clinic_campfire', priority: 1 },
-  { cause: 'clinic', textId: 'tip_clinic_cold', priority: 0 },
+  // clinic: cold, hunger or a bad fall - systems tags the state with which one before ending.
+  { cause: 'clinic', when: { flag: 'clinic_cold' }, textId: 'tip_clinic_cold', priority: 2 },
+  { cause: 'clinic', when: { flag: 'clinic_hunger' }, textId: 'tip_clinic_hunger', priority: 2 },
+  { cause: 'clinic', when: { flag: 'clinic_fall' }, textId: 'tip_clinic_fall', priority: 2 },
+  { cause: 'clinic', textId: 'tip_clinic_general', priority: 0 },
 
   // evicted: ranger heat maxed out.
   { cause: 'evicted', when: { minMoney: 1000 }, textId: 'tip_evicted_had_money', priority: 3 },

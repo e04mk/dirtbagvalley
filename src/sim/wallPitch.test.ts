@@ -98,6 +98,7 @@ describe('crux_result', () => {
     const clinic = play(onWall({ ...sends, bigFallClinicChance: 1 }), [climb, climb, fall]);
     expect(clinic.events).toContainEqual({ type: 'crux_over', success: false, bigFall: true });
     expect(clinic.state.over).toBe('clinic');
+    expect(clinic.state.flags.clinic_fall).toBe(true);
     const bailed = play(onWall({ ...sends, bigFallClinicChance: 0 }), [climb, climb, fall]);
     expect(bailed.state.over).toBeNull();
     expect(bailed.state.wall).toBeNull();

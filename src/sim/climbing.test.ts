@@ -105,6 +105,7 @@ describe('climb_crag', () => {
     const { state, events } = apply(cold, { type: 'climb_crag', crag: 'swan_slab', inDark: true });
     expect(isOver(state)).toBe('clinic');
     expect(events).toContainEqual({ type: 'run_over', cause: 'clinic' });
+    expect(state.flags.clinic_cold).toBe(true);
   });
 
   it('refuses without the needed gear', () => {

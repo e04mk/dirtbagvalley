@@ -17,6 +17,10 @@
   `lootFixtures.ts`. `lootChanceFactor` in tuning scales all chances.
 - On a wall: no camp raids, dawn sweeps or location dangers; `availableActions` returns []
   (WallScene uses its own keys).
+- Clinic cause flags: `setFlag` (`time.ts`) sets one of `clinic_cold` (zero warmth, incl. a
+  benighted night bleeding out), `clinic_hunger` (too many collapses), `clinic_fall` (a bad wall
+  fall) right before the matching `endRun(draft, 'clinic', ...)`. Matchable by content's `flag`
+  condition on the final state. Tests: `index.test.ts`, `climbing.test.ts`, `wallPitch.test.ts`.
 
 ## Open items
 - qa: bot wall phase and the TASK.md 9 wall targets; retune tuning.ts wall numbers from that.

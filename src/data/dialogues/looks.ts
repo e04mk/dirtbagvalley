@@ -22,6 +22,8 @@ export const lookDialogues: Dialogue[] = [
     'An orange tent. The owners are on El Cap for a\nweek. The note says: WATCH FOR RAVENS. 60 CENTS.'),
   look('look_camp4_columbia',
     'Columbia Boulder. Midnight Lightning, with the\nchalk bolt. I will never climb it.\nMaybe tomorrow.'),
+  look('look_camp4_slackline',
+    'A slackline strung between two pines.\nEveryone falls at least once. It is oddly\nthe most honest thing in this whole camp.'),
   look('look_swan_slab_cans',
     'Beer cans in the bushes. Five cents each at\nthe Village Store. This is my retirement plan.'),
   look('look_swan_slab_rock',

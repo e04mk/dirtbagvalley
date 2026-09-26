@@ -21,6 +21,13 @@ export function endRun(draft: GameState, cause: EndCause, events: SimEvent[]): v
   events.push({ type: 'run_over', cause });
 }
 
+// Sets a plain flag on the final state, for content to match with a `flag` condition (for
+// example the end-screen tip picker telling apart why a clinic run ended).
+export function setFlag(draft: GameState, flag: string, events: SimEvent[]): void {
+  draft.flags[flag] = true;
+  events.push({ type: 'flag_set', flag });
+}
+
 // How much warmth a night costs: every piece of warm gear you own (beanie, tent, sleeping bag)
 // takes its warmth off the base loss. Each item counts once, however many you have.
 export function nightWarmthLoss(state: GameState): number {
@@ -120,6 +127,7 @@ function clearDailyFlags(draft: GameState, events: SimEvent[]): void {
 export function checkBody(draft: GameState, events: SimEvent[]): void {
   if (draft.over !== null) return;
   if (draft.stats.warmth <= 0) {
+    setFlag(draft, 'clinic_cold', events);
     endRun(draft, 'clinic', events);
     return;
   }
@@ -136,6 +144,7 @@ function collapse(draft: GameState, events: SimEvent[]): void {
   const tuning = tune(draft);
   events.push({ type: 'collapsed' });
   if (draft.collapses >= tuning.collapsesBeforeClinic) {
+    setFlag(draft, 'clinic_hunger', events);
     endRun(draft, 'clinic', events);
     return;
   }

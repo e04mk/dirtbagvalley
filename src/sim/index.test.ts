@@ -176,8 +176,20 @@ describe('the body', () => {
   });
 
   it('sends you to the clinic at zero warmth and evicts you at max heat', () => {
-    expect(isOver(apply(newRun(1), { type: 'effect', effect: { warmth: -100 } }).state)).toBe('clinic');
+    const cold = apply(newRun(1), { type: 'effect', effect: { warmth: -100 } }).state;
+    expect(isOver(cold)).toBe('clinic');
+    expect(cold.flags.clinic_cold).toBe(true);
     expect(isOver(apply(newRun(1), { type: 'effect', effect: { heat: 100 } }).state)).toBe('evicted');
+  });
+
+  it('marks a hunger-collapse clinic with clinic_hunger', () => {
+    let state = newRun(1);
+    for (let i = 0; i < tuning.collapsesBeforeClinic; i++) {
+      state = apply(state, { type: 'effect', effect: { hunger: 100 } }).state;
+    }
+    expect(isOver(state)).toBe('clinic');
+    expect(state.flags.clinic_hunger).toBe(true);
+    expect(state.flags.clinic_cold).toBeUndefined();
   });
 });
 

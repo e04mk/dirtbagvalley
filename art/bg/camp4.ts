@@ -6,7 +6,7 @@ import type { Layer } from '../../tools/art/layer';
 import { drawRock, drawRidge, drawTalus } from '../../tools/art/scenery/granite';
 import { drawPine, drawOak } from '../../tools/art/scenery/trees';
 import {
-  drawGround, drawTufts, drawPebbles, woodenSign, bulletinBoard, bearBox, picnicTable, fireRing, domeTent, boulder, prop,
+  drawGround, drawTufts, drawPebbles, woodenSign, bulletinBoard, bearBox, picnicTable, fireRing, domeTent, boulder, prop, slackline,
 } from '../../tools/art/scenery/props';
 import { cycleIndices } from '../../tools/art/palette';
 import { seededRandom } from '../../tools/art/random';
@@ -40,7 +40,8 @@ function west(scene: Scene): void {
   });
   drawTalus(scene.far, 0, 320, GROUND - 1, 43);
 
-  pines(scene.near, [[6, 88], [64, 74], [118, 66], [214, 92], [304, 80]], 44);
+  // The 172 pine is the slackline's east anchor (camp4_slackline hotspot, x 120-170).
+  pines(scene.near, [[6, 88], [64, 74], [118, 66], [172, 62], [214, 92], [304, 80]], 44);
   drawGround(scene.near, GROUND, DIRT, DIRT_SPECK, 45);
   drawPebbles(scene.near, GROUND, 18, 47);
   drawTufts(scene.near, GROUND, 40, 46);
@@ -51,6 +52,10 @@ function west(scene: Scene): void {
   // Log benches around the communal fire.
   prop(scene.near, 166, GROUND - 5, 12, 6, (part) => { part.rect(1, 1, 10, 4, '#996633'); part.px(2, 2, '#663300'); });
   prop(scene.near, 200, GROUND - 5, 12, 6, (part) => { part.rect(1, 1, 10, 4, '#996633'); part.px(9, 2, '#663300'); });
+  // The slackline (camp4_slackline hotspot): tied hip-height between the 118 and 172 pines, sagging
+  // just clear of the picnic table's top. Blue 1-inch webbing, red tree-protection pads (both
+  // colours have a night remap, unlike the fire's oranges, so the line darkens properly at night).
+  slackline(scene.near, 118, 172, 130, 6, '#3366CC', '#CC0000');
   fireRing(scene.near, 189, GROUND);
   bearBox(scene.near, 230, GROUND, 27, true);
   bearBox(scene.near, 258, GROUND, 27, false);

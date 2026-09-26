@@ -53,6 +53,7 @@ export const stores: Store[] = [
       { itemId: 'aiders', price: 2000, limit: 1 },        // one rung duct-taped back on
       { itemId: 'haul_bag', price: 4500, limit: 1 },      // a hauled-to-death pig, still holds air
       { itemId: 'hooks', price: 900, limit: 1 },          // a film canister of assorted talons
+      { itemId: 'sleeping_bag', price: 3000, limit: 1 },  // flat in a few spots, still keeps warm
     ],
     restockDays: 4,
     buys: [

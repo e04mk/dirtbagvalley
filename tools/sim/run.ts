@@ -8,6 +8,7 @@ import { walls } from '../../src/data';
 import { rollChase } from './chase-model';
 import { rollCrux } from './crux-model';
 import { newMetrics, recordChase, recordStep } from './metrics';
+import { newWallMetrics, recordChecklistDay, recordWallStep } from './wallMetrics';
 import { parseOptions, type BotOptions } from './options';
 import { strategies, type Strategy } from './strategies';
 import { printSummary, type DaySnapshot, type RunResult } from './summary';
@@ -28,8 +29,10 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
   let botRng = rngStateFromSeed(seed ^ 0x5eed);
   const days: DaySnapshot[] = [snapshot(state)];
   const metrics = newMetrics();
+  const wallMetrics = newWallMetrics();
   let rejectionsInARow = 0;
   let steps = 0;
+  recordChecklistDay(wallMetrics, state, options.wall);
 
   while (isOver(state) === null && steps < maxStepsPerRun) {
     steps++;
@@ -49,10 +52,15 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
       const crux = state.wall.pendingCrux;
       const roll = rollCrux(state, wall.pitches[crux.pitch], crux, botRng);
       botRng = roll.botRng;
-      const after = apply(state, { type: 'crux_result', success: roll.success, quality: roll.quality, placements: roll.placements }).state;
-      state = after;
+      const result = apply(state, { type: 'crux_result', success: roll.success, quality: roll.quality, placements: roll.placements });
+      recordWallStep(wallMetrics, state, result.state, result.events, options.wall);
+      state = result.state;
       continue;
     }
+    // Checked every tick, not just at the day boundary: the checklist can come together and the
+    // wall can be started within the same day (hire, gear up, travel, start), so a once-a-day
+    // sample can miss the "ready" moment entirely and undercount it.
+    if (state.wall === null) recordChecklistDay(wallMetrics, state, options.wall);
     // On a wall, only climb_pitch, bivy and bail are legal; after repeated rejections (for
     // example no ledge to bivy on) a bail gets unstuck instead of the usual wait, which the wall
     // would just reject too.
@@ -63,6 +71,7 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
     const rejected = step.events.some((event: SimEvent) => event.type === 'rejected');
     rejectionsInARow = rejected ? rejectionsInARow + 1 : 0;
     recordStep(metrics, state, step.state, choice.why, rejected);
+    recordWallStep(wallMetrics, state, step.state, step.events, options.wall);
     if (step.state.day !== state.day) days.push(snapshot(step.state));
     state = step.state;
   }
@@ -76,6 +85,7 @@ function playOneRun(seed: number, strategy: Strategy, options: BotOptions): RunR
     collapses: state.collapses,
     days,
     metrics,
+    wallMetrics,
     tally: state.tally,
   };
 }

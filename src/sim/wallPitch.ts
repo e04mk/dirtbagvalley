@@ -7,7 +7,7 @@ import { findItem, findWall } from './lookup';
 import { changeStat } from './stats';
 import { itemCount, takeItem } from './inventory';
 import { chance, pick } from './rng';
-import { endRun, passPhases } from './time';
+import { endRun, passPhases, setFlag } from './time';
 import { wallPartner } from './wallRules';
 import { bail } from './walls';
 import { addTally } from './tally';
@@ -104,6 +104,7 @@ export function cruxResult(draft: GameState, success: boolean, quality: number, 
   if (bigFall) {
     addTally(draft, 'big_falls', 1);
     if (chance(draft, tuning.bigFallClinicChance)) {
+      setFlag(draft, 'clinic_fall', events);
       endRun(draft, 'clinic', events);
       return;
     }

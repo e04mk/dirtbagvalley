@@ -4,13 +4,11 @@
 import type { Strings } from './schema';
 
 export const tipsText: Strings = {
-  // clinic: you ran out of warmth or ran out of food. hasItem-based tips assume a player who
-  // already owns a bag but still ended up here probably fell to hunger, not cold.
-  tip_clinic_bag_hunger: 'A warm bag was not the problem. Pack\nsnacks in a backpack and hit the\ndumpster before hunger maxes out.',
-  tip_clinic_cheapo_hunger: 'The cheapo bag kept you warm enough.\nWatch hunger too: eat before it\nhits 100, not after.',
-  tip_clinic_backpack: 'You had a backpack for food. Use\nthe bear box at night and eat\nearlier in the day, not later.',
-  tip_clinic_campfire: 'A campfire only warms you once a\nday. Pair it with a blanket or a\nbag, never instead of one.',
-  tip_clinic_cold: 'Get a wool blanket early, then\nthe cheapo bag at the Village\nStore. Hot ramen and coffee help.',
+  // clinic: cold, hunger or a bad fall (systems tags the state, see endTips.ts).
+  tip_clinic_cold: 'Cold got you. Get a wool blanket,\nthen the cheapo bag. A campfire\nhelps once a day; hot ramen and\nDegnan\'s coffee help too.',
+  tip_clinic_hunger: 'Hunger got you. Pack snacks in a\nbackpack, use the bear box at\nnight, and eat before it hits 100.',
+  tip_clinic_fall: 'A bad fall got you. Place more\ngear on cruxes, even if it slows\nyou down. A careful partner\nhelps too.',
+  tip_clinic_general: 'Watch both cold and hunger: warm\ngear, hot food, and snacks packed\nahead of time keep you off the\nclinic bed.',
   // evicted: ranger heat maxed out.
   tip_evicted_had_money: 'You had cash. Pay the fee and skip\nthe squatting after night 7. Save\nthe stunts for the boulders.',
   tip_evicted_dirtbag: 'Hiding past night 7 racks up heat\nfast. A karma deed now and then\nkeeps the rangers off your back.',

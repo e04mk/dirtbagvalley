@@ -81,6 +81,29 @@ export const camp4: Location = {
       ],
     },
     {
+      // Slacklining started in Camp 4 in the 1980s; between two trees is exactly where it lives.
+      id: 'camp4_slackline',
+      name: 'Slackline',
+      x: 120, y: 138, w: 50, h: 20,
+      actions: [
+        { verb: 'look', label: 'Look', dialogue: 'look_camp4_slackline' },
+        {
+          verb: 'use', label: 'Walk the line for laughs',
+          when: { phase: ['afternoon', 'evening'], notFlag: 'today_camp4_slackline' },
+          effect: {
+            dirtbag: 2, karma: 0, setFlag: 'today_camp4_slackline',
+            // A comic tumble now and then; never worse than a scrape and a chill.
+            chance: [{ p: 0.25, effect: { hunger: 8, warmth: -3 } }],
+          },
+        },
+        {
+          verb: 'use', label: 'Cheer someone else on instead',
+          when: { phase: ['afternoon', 'evening'], notFlag: 'today_camp4_slackline' },
+          effect: { karma: 2, dirtbag: 0, setFlag: 'today_camp4_slackline' },
+        },
+      ],
+    },
+    {
       id: 'camp4_fire',
       name: 'Fire ring',
       x: 178, y: 140, w: 23, h: 10,
@@ -186,6 +209,13 @@ export const camp4: Location = {
           verb: 'use', label: 'Spot a nervous tourist',
           when: { phase: ['morning', 'afternoon'], notFlag: 'today_camp4_spotted' },
           effect: { karma: 2, dirtbag: 0, setFlag: 'today_camp4_spotted' },
+        },
+        {
+          // A short session by headlamp; capped at a day, unlike the daylight problem above.
+          verb: 'climb', label: 'Boulder by headlamp',
+          cost: { phase: 1 },
+          when: { phase: ['night'], hasItem: 'headlamp', notFlag: 'today_camp4_columbia_night' },
+          effect: { skill: 1, hunger: 8, dirtbag: 0, karma: 0, setFlag: 'today_camp4_columbia_night' },
         },
       ],
     },

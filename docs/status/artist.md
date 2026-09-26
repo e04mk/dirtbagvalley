@@ -64,6 +64,14 @@ signs → font → sprites (`art/sprites/*.px`) → strip → chase → map → 
   distinct from the red shirt and blue jeans. Reran `npm run art` (also picked up content's 6 new
   Conversations' voiced line 0: 144 voice lines built) and the `m4-climber-gear` e2e spec —
   confirmed readable in `docs/qa/screens/m4-gear-pack-rope.png` and `m4-raven-fly.png`.
-- `npm test` has one unrelated failure (`tests/strings-used.test.ts`, `flash_${...}` template key
-  in `src/engine/eventRouter.ts` not in `templateValues`) — not touched by any art change, flagging
-  for engine/qa.
+- The `strings-used.test.ts` failure above is gone now (fixed elsewhere); `npm test` is clean again.
+- `camp4_slackline` hotspot (content, x 120-170 on Camp 4 screen 0) now has art: a new
+  `slackline()` helper in `tools/art/scenery/props.ts` (sagging 1-inch webbing between two trunks,
+  bright tree-protection pads at the ties). Added a second pine at x172 in `art/bg/camp4.ts` as the
+  east anchor (west anchor is the existing x118 pine); line tied hip-height (y130, sag 6) to clear
+  the picnic table's top. Blue `#3366CC` webbing, red `#CC0000` pads — both have a night remap in
+  `art/palette.json`, unlike the fire's oranges, so pick from already-mapped colours for any new
+  prop rather than introducing a fresh hex (checked with a python md5/pixel probe, not by eye alone
+  — an unmapped colour stayed full-bright at night and looked like a glow). Only `bg_camp4_0`
+  (day+night) changed (md5-checked). Checked day+night crops directly; not wired to a dedicated e2e
+  screenshot spec.

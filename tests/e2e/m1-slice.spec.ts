@@ -115,9 +115,6 @@ test('the M1 slice, keyboard first', async ({ page }) => {
   });
 
   await test.step('eat the ramen from the pack', async () => {
-    // Your own food only works at camp now (the snack-pack rule): ramen has warmth, so it can't
-    // be packed as a snack for eat_carried on the road either — it has to be eaten at camp.
-    await travelByMap(page, 'Camp 4', 'camp4');
     await page.evaluate(() => window.__dv!.setStat('hunger', 80));
     await tap(page, 'i');
     await waitForModal(page, 'pack');

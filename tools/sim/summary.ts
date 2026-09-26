@@ -2,6 +2,7 @@
 // and what the bot spent its time on.
 import type { BotOptions } from './options';
 import type { RunMetrics } from './metrics';
+import type { WallMetrics } from './wallMetrics';
 import { printTargets } from './targets';
 import { printWallTargets } from './wallTargets';
 import { dollars, mean, spread } from './numbers';
@@ -18,6 +19,7 @@ export type RunResult = {
   collapses: number;
   days: DaySnapshot[]; // one per day reached, taken at the start of the day
   metrics: RunMetrics;
+  wallMetrics: WallMetrics; // when the goal wall's checklist came together, and how attempts went
   tally: Record<string, number>; // the final state's story tally (summit_<wallId>, bails, ...)
 };
 
