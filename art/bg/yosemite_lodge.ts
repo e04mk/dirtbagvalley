@@ -40,9 +40,7 @@ function falls(layer: Layer, centreX: number): void {
       }
     }
   };
-  ribbon(centreX, 0, 62, 4); // the upper fall
-  ribbon(centreX + 6, 64, 80, 3); // the middle cascades, stepping right
-  ribbon(centreX + 2, 82, 118, 5); // the lower fall
+  ribbon(centreX, 0, 118, 4); // one straight trickle, top to bottom
 }
 
 function west(scene: Scene): void {

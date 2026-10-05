@@ -76,6 +76,19 @@ signs → font → sprites (`art/sprites/*.px`) → strip → chase → map → 
   (day+night) changed (md5-checked). Checked day+night crops directly; not wired to a dedicated e2e
   screenshot spec.
 
+**Yosemite Falls straight line (latest task)**
+- `art/bg/yosemite_lodge.ts` `falls()` used to draw 3 ribbon segments at different x's (upper at
+  centreX, middle stepped +6, lower at +2), which read as a jog/break partway down. Replaced with
+  one `ribbon(centreX, 0, 118, 4)` call — single x column top to bottom, same width/colour-cycling/
+  sin-wiggle trickle look, just no horizontal segment jumps.
+- Checked `art/bg/camp4.ts`'s `waterfall()` (the east-screen falls near Lost Arrow Spire, x154) for
+  the same issue: it already draws one continuous loop over `top..bottom` with width/left varying
+  smoothly (sin wiggle + gradual widening) — no jog, so left it as is.
+- Reran `npm run art` (bg_yosemite_lodge_0, bg_camp4_1 regenerated) + `npm test` (260 passed) +
+  `npx playwright test tests/e2e/m0-world.spec.ts tests/e2e/m2-wave1.spec.ts` (10 passed, refreshed
+  `m2-yosemite_lodge-0.png` and `m0-camp4-screen1.png`). Eyeballed both: falls are now one unbroken
+  faint trickle line, still a cycling-colour sprinkle, not a full column fill.
+
 **`icon_old_cup` (latest task)**
 - Added `art/sprites/icon_old_cup.px` (16×16 grey tin mug with a handle, a dent and a base scuff)
   and an `old_cup` entry in `tools/art/gen-icons.ts`'s `ICONS` table. Since rerunning
