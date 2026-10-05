@@ -43,7 +43,7 @@ src/data/               THE CONTENT. Plain objects, the easiest place to start c
   locations/, npcs/, dialogues/, items.ts, voices.ts
   strings.ts              every piece of interface text, by key (hint_walk, stat_food...)
 src/engine/             PLUMBING: things that aren't drawn themselves
-  layout.ts               screen sizes: world 320x168, status bar 320x16, camp strip 320x56
+  layout.ts               screen sizes: world 320x176, status bar 320x16, camp strip 320x48
   session.ts              holds the current GameState; the only file that calls apply()
   eventRouter.ts          turns sim events into messages, dialogues, chases, the end screen
   presentQueue.ts         overlays waiting their turn (a dialogue, then a chase...)
@@ -79,7 +79,7 @@ src/scenes/             PHASER SCENES, one per screen area or overlay
   BootScene.ts            loads the art, then starts the others
   LocationScene.ts        the world view (walked through below)
   StatusBarScene.ts       money, stat bars, dual score, and the key-hint line
-  CampStripScene.ts       your campsite at the bottom, and the hop down into it
+  CampStripScene.ts       your campsite at the bottom, and the rope down into it
   MenuScene.ts            the context menu (Look, Take, Use...)
   DialogueScene.ts        text box with speaker, 4 lines and numbered choices
   PackScene.ts, StoreScene.ts, MapScene.ts   the pack, a store counter, the Valley map
@@ -98,6 +98,7 @@ src/ui/                 SMALL DRAWING HELPERS used by scenes
   headlamp.ts             the headlamp worn on the climber after dark
   statusIcons.ts          stat bars and the devil and halo score icons
   campStripLayout.ts      the strip's layers and when each shows (tent, snack bag, gear pile)
+  stripRope.ts, ropeColors.ts   the fixed rope to the camp strip, and the rope's look (shared with the climb)
   initialsEntry.ts        three arcade letters for the high-score table
 art/                    the artist's sources; `npm run art` turns them into public/assets/
 public/assets/gfx/      generated PNGs + manifest.json + font. Never edit by hand.
@@ -291,7 +292,7 @@ This is the world view. Open it next to this text.
    is no `if (location.id === 'swan_slab')` anywhere: the exits come from the data, so a new
    location needs no scene changes.
 7. **`showScreen(screen, night)`** swaps the background only when you cross into another screen or
-   the phase turns to night. `textureFor(this, id, 320, 168)` returns the artist's image, or a pink
+   the phase turns to night. `textureFor(this, id, 320, 176)` returns the artist's image, or a pink
    placeholder box with the id written in it when that art doesn't exist yet.
 
 8. **`currentTarget()`** turns the location's hotspots and the people standing there into one list

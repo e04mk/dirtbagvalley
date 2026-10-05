@@ -1,4 +1,4 @@
-// The camp strip: your campsite in side cutaway (320×56). Each piece is a full-size 320×56 layer
+// The camp strip: your campsite in side cutaway (320×48). Each piece is a full-size 320×48 layer
 // already in its place, so the engine just stacks the ones the player owns.
 import { Layer } from './layer';
 import { saveGfx } from './output';
@@ -9,8 +9,8 @@ import { boulderCamp, yosarSite } from './strip-camps';
 import { gearPileStates, sleepingBag, cheapoBag, woolBlanket, snackBag, headlamp, backpack } from './strip-gear';
 
 export const STRIP_WIDTH = 320;
-export const STRIP_HEIGHT = 56;
-export const STRIP_GROUND = 46; // the green line; feet stand on the row above it
+export const STRIP_HEIGHT = 48;
+export const STRIP_GROUND = 40; // the green line; feet stand on the row above it
 
 function blank(): Layer {
   return new Layer(STRIP_WIDTH, STRIP_HEIGHT);

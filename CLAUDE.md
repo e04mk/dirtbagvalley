@@ -34,7 +34,7 @@ lead) with exactly what you need and why. The only exception is adding a depende
   the balance bot. All randomness goes through the seeded RNG in `src/sim/rng.ts`. No
   `Math.random()` anywhere in the game.
 - **Everything the player sees is 320×240 and palette-indexed.** The screen has three parts: the world
-  (320×168), the status bar (320×16) and the camp strip (320×56). Scale up by an integer factor. No
+  (320×176), the status bar (320×16) and the camp strip (320×48). Scale up by an integer factor. No
   smoothing, no sub-pixel positions, no colours outside `art/palette.json` (the Mac system palette).
   The style reference is the remake screenshots in `docs/reference/`.
 - **Keyboard only, side view.** You walk left and right along one ground line. Every screen must work

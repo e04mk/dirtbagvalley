@@ -8,30 +8,30 @@ import { drawPine, drawOak } from '../../tools/art/scenery/trees';
 import { drawGround, drawTufts, drawPebbles } from '../../tools/art/scenery/props';
 import { seededRandom } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 
 function screen(scene: Scene): void {
-  drawRidge(scene.far, [[-2, 152], [-2, 50], [40, 36], [80, 44], [80, 152]], '#CCCCFF', '#9999CC', 19);
-  drawRidge(scene.far, [[250, 152], [270, 40], [322, 30], [322, 152]], '#CCCCFF', '#9999CC', 20);
+  drawRidge(scene.far, [[-2, 160], [-2, 58], [40, 44], [80, 52], [80, 160]], '#CCCCFF', '#9999CC', 19);
+  drawRidge(scene.far, [[250, 160], [270, 48], [322, 38], [322, 160]], '#CCCCFF', '#9999CC', 20);
   // The buttress: a lumpy, stepped lower-angle face, lit from the left.
-  drawRock(scene.far, [[20, 152], [34, 100], [56, 60], [80, 30], [110, 16], [160, 10], [210, 14], [248, 30], [270, 70], [290, 152]], {
+  drawRock(scene.far, [[20, 160], [34, 108], [56, 68], [80, 38], [110, 24], [160, 18], [210, 22], [248, 38], [270, 78], [290, 160]], {
     seed: 131,
     cracks: 14,
-    lit: [[[20, 152], [34, 100], [56, 60], [80, 30], [110, 16], [150, 12], [140, 152]]],
-    shade: [{ shape: [[240, 26], [270, 70], [290, 152], [250, 152]] }],
-    ledges: [{ x: 60, y: 90, width: 20 }, { x: 150, y: 70, width: 24 }, { x: 230, y: 100, width: 16 }, { x: 130, y: 40, width: 14 }],
-    roofs: [{ x: 160, y: 104, width: 14 }],
-    streaks: [{ x: 132, y: 14, length: 90, width: 3 }, { x: 250, y: 40, length: 70, width: 3 }],
+    lit: [[[20, 160], [34, 108], [56, 68], [80, 38], [110, 24], [150, 20], [140, 160]]],
+    shade: [{ shape: [[240, 34], [270, 78], [290, 160], [250, 160]] }],
+    ledges: [{ x: 60, y: 98, width: 20 }, { x: 150, y: 78, width: 24 }, { x: 230, y: 108, width: 16 }, { x: 130, y: 48, width: 14 }],
+    roofs: [{ x: 160, y: 112, width: 14 }],
+    streaks: [{ x: 132, y: 22, length: 90, width: 3 }, { x: 250, y: 48, length: 70, width: 3 }],
   });
   // After Six: the easy crack up the left side of the buttress.
-  drawRouteLine(scene.far, [[104, 150], [103, 120], [105, 96], [104, 70], [106, 44], [105, 26]], 132);
+  drawRouteLine(scene.far, [[104, 158], [103, 128], [105, 104], [104, 78], [106, 52], [105, 34]], 132);
   // Nutcracker: the thinner, steeper line on the right.
-  drawRouteLine(scene.far, [[214, 150], [213, 118], [215, 92], [214, 64], [215, 40], [214, 22]], 133);
+  drawRouteLine(scene.far, [[214, 158], [213, 126], [215, 100], [214, 72], [215, 48], [214, 30]], 133);
   drawTalus(scene.far, 20, 300, GROUND - 1, 134);
 
   const random = seededRandom(135);
-  drawOak(scene.near, 76, 90, random); // oaks growing on the ledges
-  drawOak(scene.near, 170, 70, random);
+  drawOak(scene.near, 76, 98, random); // oaks growing on the ledges
+  drawOak(scene.near, 170, 78, random);
   for (const [x, height] of [[8, 90], [300, 84], [316, 70]] as [number, number][]) {
     drawPine(scene.near, x, GROUND, height, 12 + Math.floor(height / 9), random);
   }

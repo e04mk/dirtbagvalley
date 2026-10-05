@@ -176,7 +176,7 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
   layer `strip_<part>`; item icon `icon_<itemId>`. Missing art draws a labelled placeholder instead
   of crashing.
 - **Coordinates.** Hotspot/exit/prop `x` is location-wide (`0 … screens×320`); screen index is
-  `Math.floor(x / 320)`. `y` and `groundY` are world-view pixels (`0 … 168`, top is 0). Sprites
+  `Math.floor(x / 320)`. `y` and `groundY` are world-view pixels (`0 … 176`, top is 0). Sprites
   anchor at the bottom centre (foot); hotspot/prop `x, y` is the box's top-left corner.
 - **Money** is always cents (`350` = $3.50). Paid goes in `HotspotAction.cost.money`, received in
   `Effect.money`.
@@ -204,7 +204,8 @@ re-exported as a group from `src/data/schema.ts`. Field-by-field detail: read th
 - `public/assets/gfx/<id>.png` (indexed) + `manifest.json` (`{id, file, w, h, frames?, frameW?,
   anims?: {name: {frames: number[], fps}}}`). `font.png` + `font.json`
   (`{cellW, cellH, columns, chars}`), a fixed 6×8 grid.
-- World backgrounds: 320×168 per screen. Camp strip: layered 320×56 pieces (ground, tent, bear
+- World backgrounds: 320×176 per screen (5 Oct: 8 rows of sky/scenery added at the top, so every world
+  y and ground line moved down 8; Camp 4 ground is 158). Camp strip: layered 320×48 pieces, strip ground at y 40 (ground, tent, bear
   box, gear pile, raid animations). Status bar: 320×16, drawn by the engine with the font/icons.
   Night sprites are built by the engine at load time from the palette's `night` remap — the artist
   doesn't draw separate night art.

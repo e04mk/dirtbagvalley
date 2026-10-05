@@ -28,7 +28,7 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 1,
     hours: daylight,
-    route: { x: 128, topY: 24 },
+    route: { x: 128, topY: 32 },
   },
   {
     // The classic first Valley lead: a long, friendly 5.7 up the Manure Pile.
@@ -47,7 +47,7 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 1,
     hours: daylight,
-    route: { x: 104, topY: 26 },
+    route: { x: 104, topY: 34 },
   },
   {
     // Harder and famous: the first route in the Valley done on nuts alone.
@@ -62,7 +62,7 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 1,
     hours: daylight,
-    route: { x: 214, topY: 22 },
+    route: { x: 214, topY: 30 },
   },
   {
     // A steep, perfect hand crack at Cookie Cliff, down the Merced gorge.
@@ -77,7 +77,7 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 1,
     hours: daylight,
-    route: { x: 158, topY: 20 },
+    route: { x: 158, topY: 28 },
   },
   {
     // Sixteen pitches up the arches behind the Ahwahnee, with a pendulum. Long days end in the
@@ -93,7 +93,7 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 2,
     hours: daylight,
-    route: { x: 250, topY: 12 },
+    route: { x: 250, topY: 20 },
   },
   {
     // The Valley's great free climb up the Washington Column: steep cracks, all day, 5.11c.
@@ -108,6 +108,6 @@ export const crags: Crag[] = [
     booty: ['carabiner', 'stopper'],
     phaseCost: 2,
     hours: daylight,
-    route: { x: 160, topY: 10 },
+    route: { x: 160, topY: 18 },
   },
 ];

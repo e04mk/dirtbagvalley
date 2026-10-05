@@ -1,5 +1,5 @@
 // Your campsite in the camp strip under the world view (TASK 3.3b). Press down in Camp 4 to jump
-// in. Boxes are strip-local: x 0..320, y 0..56 from the top of the strip, ground at about y 50.
+// in. Boxes are strip-local: x 0..320, y 0..48 from the top of the strip, ground at about y 40.
 
 import type { CampStrip } from './schema';
 
@@ -9,7 +9,7 @@ export const campStrip: CampStrip = {
     {
       id: 'strip_tent',
       name: 'Your sleeping spot',
-      x: 16, y: 14, w: 64, h: 36,
+      x: 16, y: 8, w: 64, h: 36,
       actions: [
         { verb: 'sleep', label: 'Go to bed', simAction: 'sleep', when: { phase: ['evening', 'night'] } },
         { verb: 'look', label: 'Look', dialogue: 'look_strip_tent' },
@@ -18,7 +18,7 @@ export const campStrip: CampStrip = {
     {
       id: 'strip_fire',
       name: 'Your fire',
-      x: 104, y: 34, w: 28, h: 16,
+      x: 104, y: 28, w: 28, h: 16,
       actions: [
         {
           verb: 'use', label: 'Sit by the fire',
@@ -33,7 +33,7 @@ export const campStrip: CampStrip = {
     {
       id: 'strip_bearbox',
       name: 'Bear box',
-      x: 156, y: 30, w: 32, h: 20,
+      x: 156, y: 24, w: 32, h: 20,
       actions: [
         { verb: 'use', label: 'Put all food in', simAction: 'stash' },
         { verb: 'take', label: 'Take all food out', simAction: 'unstash' },
@@ -43,7 +43,7 @@ export const campStrip: CampStrip = {
     {
       id: 'strip_snacks',
       name: 'Snack bag',
-      x: 200, y: 34, w: 16, h: 12,
+      x: 200, y: 28, w: 16, h: 12,
       actions: [
         { verb: 'use', label: 'Eat something', opens: 'pack' },
         { verb: 'look', label: 'Look', dialogue: 'look_strip_snacks' },
@@ -52,7 +52,7 @@ export const campStrip: CampStrip = {
     {
       id: 'strip_gear',
       name: 'Gear pile',
-      x: 224, y: 20, w: 94, h: 30,
+      x: 224, y: 14, w: 94, h: 30,
       actions: [
         { verb: 'use', label: 'Go through gear', opens: 'pack' },
         { verb: 'look', label: 'Look', dialogue: 'look_strip_gear' },

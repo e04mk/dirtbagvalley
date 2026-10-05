@@ -24,24 +24,24 @@ export function composeMockup(screen: number, night: boolean): Layer {
   page.blit(image(`bg_camp4_${screen}${suffix}`), 0, 0);
   const sign = image('sign_camp4');
   page.blit(sign, 320 - sign.width - 6, 5);
-  if (screen === 0) page.blit(image('fx_campfire', 1), 189 - 6, 150 - 14 + 1);
-  // Climbers stand with their soles on the row above the ground line (y 149).
+  if (screen === 0) page.blit(image('fx_campfire', 1), 189 - 6, 158 - 14 + 1);
+  // Climbers stand with their soles on the row above the ground line (y 157).
   const man = image('climber_m', 3);
   const woman = image('climber_f', 0);
-  page.blit(night ? remapToNight(man) : man, 150 - 12, 150 - man.height);
-  page.blit(night ? remapToNight(woman) : woman, 236 - 12, 150 - woman.height, true);
+  page.blit(night ? remapToNight(man) : man, 150 - 12, 158 - man.height);
+  page.blit(night ? remapToNight(woman) : woman, 236 - 12, 158 - woman.height, true);
 
   // A stand-in status bar (the engine draws the real one).
-  page.rect(0, 168, 320, 16, '#DDDDDD');
-  page.rect(0, 168, 320, 1, '#000000');
-  drawText(page, '$3.50  SKILL 8  FOOD 45  WARMTH 40', 3, 169, '#000000');
-  drawText(page, '[<][>] WALK  [E] TALK', 3, 177, '#CC0000');
+  page.rect(0, 176, 320, 16, '#DDDDDD');
+  page.rect(0, 176, 320, 1, '#000000');
+  drawText(page, '$3.50  SKILL 8  FOOD 45  WARMTH 40', 3, 177, '#000000');
+  drawText(page, '[<][>] WALK  [E] TALK', 3, 185, '#CC0000');
 
-  const strip = new Layer(320, 56);
+  const strip = new Layer(320, 48);
   for (const id of ['strip_ground', 'strip_tent', 'strip_bearbox', 'strip_firepit']) strip.blit(image(id), 0, 0);
   strip.blit(image('strip_fire', 2), 0, 0);
-  strip.blit(image('climber_f', 0), 190, 46 - 42);
-  page.blit(night ? remapToNight(strip) : strip, 0, 184);
+  strip.blit(image('climber_f', 0), 190, 40 - 42);
+  page.blit(night ? remapToNight(strip) : strip, 0, 192);
   return page;
 }
 

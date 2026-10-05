@@ -16,7 +16,7 @@ import { setChaseFinisher } from '../engine/chaseControl';
 import { flash } from '../engine/flash';
 import { textureFor, hasGfx, loopingFrame, gfxEntry } from '../engine/gfx';
 import { COLORS } from '../engine/colors';
-import { SCREEN_WIDTH, WORLD_HEIGHT } from '../engine/layout';
+import { SCREEN_WIDTH, WORLD_HEIGHT, DEFAULT_GROUND_Y } from '../engine/layout';
 import { createClimberGear } from '../ui/climberGear';
 import type { ClimberGear } from '../ui/climberGear';
 import { addWalkerSprite, updateWalkerSprite, climberGfxId, WALKER_DEPTH } from '../ui/walkerSprite';
@@ -24,7 +24,7 @@ import { t } from '../ui/strings';
 
 export type ChaseData = { threat: string; difficulty: number; length: number };
 
-const GROUND_Y = 150;
+const GROUND_Y = DEFAULT_GROUND_Y;
 const FAR_SCROLL = 0.35;                   // the far layer moves slower: parallax
 const SLIDE_CROUCH: Jump = newJump(0);     // the crouch pose, reused for sliding
 // The forest look, unless the threat names its own (Threat.background and Threat.obstacles):

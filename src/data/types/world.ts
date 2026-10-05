@@ -9,12 +9,12 @@ export interface Location {
   screens: number;
   bg: GfxId[];      // one per screen
   bgNight: GfxId[]; // one per screen
-  groundY: number;  // world-view pixels from the top (0..168)
+  groundY: number;  // world-view pixels from the top (0..176)
   exits: Exit[];
   hotspots: Hotspot[];
   props?: Prop[]; // animated scenery drawn from data
   mapName: string; // label on the Valley map
-  mapX: number;    // position on the map drawing (world-view pixels, 320 × 168)
+  mapX: number;    // position on the map drawing (its own layout, not the world view; 320 × 176)
   mapY: number;
   // Run when you arrive in one of these phases, and when a phase passes while you are here
   // (coyotes in El Cap Meadow at dusk and night). Usually a chance of a 'chase_<threat>' event.
@@ -93,7 +93,7 @@ export interface Area {
   weather?: { clearChance: number; coldSnapChance: number; stormChance: number; maxStorms: number };
 }
 
-// The camp strip under the world view (TASK 3.3b). Strip-local x (0..320) and y (0..56).
+// The camp strip under the world view (TASK 3.3b). Strip-local x (0..320) and y (0..48).
 export interface CampStrip {
   id: string;
   hotspots: Hotspot[];

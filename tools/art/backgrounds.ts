@@ -1,5 +1,6 @@
-// Builds the world backgrounds: each art/bg/<location>.ts script draws its screens (320×168),
-// hand-pixelled .px overlays go on top, then the night version is made by palette remap plus stars.
+// Builds the world backgrounds: each art/bg/<location>.ts script draws its screens (320×176: 8
+// rows of sky/scenery above the ground, which sits at y 158), hand-pixelled .px overlays go on
+// top, then the night version is made by palette remap plus stars.
 import { readdirSync } from 'node:fs';
 import { Layer, EMPTY } from './layer';
 import { colourIndex, cycleIndices, nightIndex } from './palette';
@@ -8,7 +9,7 @@ import { seededRandom, randomInt } from './random';
 import { saveGfx, countColours } from './output';
 
 export const WORLD_WIDTH = 320;
-export const WORLD_HEIGHT = 168;
+export const WORLD_HEIGHT = 176;
 
 // Ordered dither thresholds: patterns look drawn rather than noisy.
 const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

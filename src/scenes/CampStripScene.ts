@@ -1,12 +1,12 @@
-// The camp strip (the bottom 320x56): a side cutaway of your campsite that you can hop down
+// The camp strip (the bottom 320x48): a side cutaway of your campsite that you can rope down
 // into from Camp 4. It shows what you own, lets you use the fire, bear box and bed, and draws
-// the hop itself, since it is on top of the other areas.
+// the rope climb itself, since it is on top of the other areas.
 
 import Phaser from 'phaser';
 import { currentState, onSimEvents } from '../engine/session';
 import { setNight } from '../engine/screenPalette';
 import { campLocation } from '../sim';
-import { climber, moveClimber, HOP_SECONDS } from '../engine/climber';
+import { climber, moveClimber } from '../engine/climber';
 import { wasPressed, isHeld, horizontalDirection } from '../engine/input';
 import { isModalOpen } from '../engine/modal';
 import { textureFor, hasGfx, loopingFrame } from '../engine/gfx';
@@ -28,13 +28,14 @@ import { createHighlight } from '../ui/hotspotHighlight';
 import { createStripRaids } from '../ui/stripRaids';
 import { createPartnerView } from '../ui/partnerView';
 import type { PartnerView } from '../ui/partnerView';
+import { createStripRope } from '../ui/stripRope';
+import type { StripRope } from '../ui/stripRope';
 import type { StripRaids } from '../ui/stripRaids';
 import { createClimberGear } from '../ui/climberGear';
 import type { ClimberGear } from '../ui/climberGear';
 import type { Highlight } from '../ui/hotspotHighlight';
 
 const STRIP_EDGE_MARGIN = 8;
-const HOP_ARC_HEIGHT = 16;   // how high the hop between the areas bulges
 
 export class CampStripScene extends Phaser.Scene {
   private layers: { layer: StripLayer; sprite: Phaser.GameObjects.Sprite }[] = [];
@@ -45,6 +46,7 @@ export class CampStripScene extends Phaser.Scene {
   private highlight!: Highlight;
   private raids!: StripRaids;
   private partner!: PartnerView;
+  private rope!: StripRope;
 
   constructor() {
     super('CampStrip');
@@ -64,6 +66,7 @@ export class CampStripScene extends Phaser.Scene {
     this.highlight = createHighlight(this);
     this.raids = createStripRaids(this);
     this.partner = createPartnerView(this);
+    this.rope = createStripRope(this);
     // Raids at camp (not the ones at a crag's base) are played out here.
     const stopListening = onSimEvents(events => {
       for (const event of events) {
@@ -94,7 +97,7 @@ export class CampStripScene extends Phaser.Scene {
       this.updateWalking(dt);
       handleOverlayKeys(false);
     }
-    if (climber.place === 'hop_down' || climber.place === 'hop_up') this.updateHop(dt);
+    this.rope.update(dt, this.climberSprite);
 
     const target = free ? this.currentTarget() : null;
     // No name tag down here: the strip is too low for one above the climber's head, and the
@@ -146,35 +149,11 @@ export class CampStripScene extends Phaser.Scene {
 
   private updateWalking(dt: number): void {
     if (wasPressed('up')) {
-      climber.place = 'hop_up';
-      climber.hopSeconds = 0;
+      climber.place = 'rope_up';
+      climber.ropeSeconds = 0;
       climber.jump = null;
       return;
     }
     moveClimber(horizontalDirection(), isHeld('run'), dt, STRIP_EDGE_MARGIN, SCREEN_WIDTH - STRIP_EDGE_MARGIN);
-  }
-
-  // A short arc from the world's ground line down into the strip, or back up.
-  private updateHop(dt: number): void {
-    climber.hopSeconds += dt;
-    const progress = Math.min(1, climber.hopSeconds / HOP_SECONDS);
-    const worldFeet = climber.worldGroundY;
-    const stripFeet = STRIP_Y + STRIP_GROUND_Y;
-    const down = climber.place === 'hop_down';
-    const from = down ? worldFeet : stripFeet;
-    const to = down ? stripFeet : worldFeet;
-    const feetY = from + (to - from) * progress - Math.sin(progress * Math.PI) * HOP_ARC_HEIGHT;
-    const screenX = down ? climber.x - climber.worldScreenX : climber.x;
-    updateWalkerSprite(this.climberSprite, climber, screenX, feetY);
-
-    if (progress < 1) return;
-    if (down) {
-      climber.place = 'strip';
-      climber.x = Math.max(STRIP_EDGE_MARGIN, Math.min(SCREEN_WIDTH - STRIP_EDGE_MARGIN, climber.x - climber.worldScreenX));
-    } else {
-      climber.place = 'world';
-      climber.x = climber.worldScreenX + climber.x;
-    }
-    climber.walkPhase = 0;
   }
 }

@@ -1,12 +1,12 @@
 // The parts of the camp strip that grow with what you own: the gear pile (strip_gear_0 to _4,
 // each state including everything before it), the sleeping bag and the snack bag.
-// All are full 320×56 layers already in their place, standing on the strip's ground line (row 46).
+// All are full 320×48 layers already in their place, standing on the strip's ground line (row 40).
 import { Layer } from './layer';
 import { prop } from './scenery/props';
 
 const WIDTH = 320;
-const HEIGHT = 56;
-const GROUND = 46;
+const HEIGHT = 48;
+const GROUND = 40;
 const PILE_LEFT = 224; // the gear pile's spot at the right end of the strip (x 224-318)
 
 /** Climbing shoes, chalk bag and beanie: the start kit, lying in a small heap. */

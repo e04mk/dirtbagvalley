@@ -8,23 +8,26 @@ import { drawGround, drawTufts, drawPebbles, prop, planks } from '../../tools/ar
 import { shingleRoof, boardWall, stoneWall, windowPane, door, signBoard, porch } from '../../tools/art/scenery/buildings';
 import { seededRandom } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 
-/** The Glacier Point apron: big clean slabs cut by long diagonal slab edges, cropped by the top. */
+/**
+ * The Glacier Point apron: big clean slabs cut by long diagonal slab edges, cropped by the top.
+ * The top edge (old -2) is extended to -10 so the new rows add more apron, not a flat sky band.
+ */
 function apron(scene: Scene, seed: number, shifted: number): void {
-  drawRock(scene.far, [[-2, 152], [-2, 20], [60, 8], [120, -2], [322, -2], [322, 152]], {
+  drawRock(scene.far, [[-2, 160], [-2, 28], [60, 16], [120, -10], [322, -10], [322, 160]], {
     seed,
     cracks: 20,
-    lit: [[[100 - shifted, 152], [180 - shifted, 60], [322, 30], [322, 152]]],
-    shade: [{ shape: [[-2, 20], [60, 8], [90, 4], [60, 152], [-2, 152]] }],
+    lit: [[[100 - shifted, 160], [180 - shifted, 68], [322, 38], [322, 160]]],
+    shade: [{ shape: [[-2, 28], [60, 16], [90, 12], [60, 160], [-2, 160]] }],
     // The apron's slab edges: long black lines running up to the right.
     lines: [
-      [[40 - shifted, 152], [120 - shifted, 90], [220 - shifted, 50], [322, 30]],
-      [[120 - shifted, 152], [190 - shifted, 110], [270 - shifted, 80], [322, 70]],
-      [[210 - shifted, 152], [260 - shifted, 124], [322, 106]],
+      [[40 - shifted, 160], [120 - shifted, 98], [220 - shifted, 58], [322, 38]],
+      [[120 - shifted, 160], [190 - shifted, 118], [270 - shifted, 88], [322, 78]],
+      [[210 - shifted, 160], [260 - shifted, 132], [322, 114]],
     ],
-    roofs: [{ x: 60, y: 30, width: 16 }, { x: 200, y: 20, width: 12 }],
-    streaks: [{ x: 150, y: -2, length: 90, width: 4 }, { x: 250, y: 0, length: 70, width: 3 }, { x: 30, y: 30, length: 80, width: 3 }],
+    roofs: [{ x: 60, y: 38, width: 16 }, { x: 200, y: 28, width: 12 }],
+    streaks: [{ x: 150, y: -10, length: 90, width: 4 }, { x: 250, y: -8, length: 70, width: 3 }, { x: 30, y: 38, length: 80, width: 3 }],
   });
   drawTalus(scene.far, 0, 320, GROUND - 1, seed + 1);
 }
@@ -123,7 +126,7 @@ function east(scene: Scene): void {
   door(scene.near, 214, GROUND - 26, 12, 26, '#336633', false);
   door(scene.near, 264, GROUND - 26, 12, 26, '#336633', false);
   windowPane(scene.near, 236, GROUND - 24, 18, 8, 3, 1);
-  for (const [x, y] of [[244, 112], [246, 108], [243, 105], [245, 101]]) scene.near.px(x, y, '#FFFFFF'); // steam
+  for (const [x, y] of [[244, 120], [246, 116], [243, 113], [245, 109]]) scene.near.px(x, y, '#FFFFFF'); // steam
 }
 
 export const background: BackgroundScript = {

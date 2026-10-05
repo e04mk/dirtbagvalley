@@ -27,6 +27,20 @@
 ## Earlier: 10 locations, 6 crags, 9 base NPCs, economy frozen ($4-5.50/day gross, karma ~75% of
 dirtbag). Types split by topic in `src/data/types/`.
 
+## Screen layout shift (5 Oct, world view 168->176, strip 56->48)
+- Moved every world-view y in `src/data/locations/*.ts` (incl. `intro.ts`) down 8: all hotspot/
+  prop/exit-marker `y`, every `groundY` 150->158, and `route.topY` in `src/data/crags.ts` (+8,
+  used for the climbing animation top). `src/data/types/world.ts` comments updated (0..168 ->
+  0..176; strip 0..56 -> 0..48).
+- Camp strip (`src/data/campStrip.ts`): all 5 hotspot `y` moved -6 (ground 46->40); checked none
+  go below 0 or past the new strip height 48 (max bottom is 44).
+- Left `mapX`/`mapY` (the Valley map screen) untouched: `MapScene.ts` (engine, no diff) draws its
+  own hardcoded backdrop, not resized with WORLD_HEIGHT, so those points aren't world-view pixels
+  despite the old comment; reworded that comment instead of shifting the values. Flag this to
+  engine/lead if the map backdrop ever gets taller.
+- `npm test`: 259 passed, 1 todo, 1 failed - `tests/data.test.ts` hard-codes
+  `camp4.groundY` to 150 (contracts section 7 wording); that's qa's file, needs updating to 158.
+
 ## Open items
 - systems: wire `HotspotAction.wall` in `sim/hotspots.ts` (sends `{type:'start_wall', wall}`).
 - engine: EndScene doesn't read `endTips` yet - needs the pick logic above.

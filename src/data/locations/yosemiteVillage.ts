@@ -13,13 +13,13 @@ export const yosemiteVillage: Location = {
   screens: 2,
   bg: ['bg_yosemite_village_0', 'bg_yosemite_village_1'],
   bgNight: ['bg_yosemite_village_0_night', 'bg_yosemite_village_1_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [],
   // The falls are toward Degnan's end of the developed area.
   ambience: [{ sound: 'falls', x: 450 }],
   props: [
     {
-      gfx: 'npc_tourist_cart', x: 248, y: 108, anim: 'idle',
+      gfx: 'npc_tourist_cart', x: 248, y: 116, anim: 'idle',
       when: { phase: ['morning', 'afternoon', 'evening'] },
     },
   ],
@@ -28,7 +28,7 @@ export const yosemiteVillage: Location = {
     {
       id: 'village_store_door',
       name: 'Village Store',
-      x: 40, y: 90, w: 120, h: 60,
+      x: 40, y: 98, w: 120, h: 60,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_village_store_door' },
         { verb: 'buy', label: 'Go shopping', store: 'village_store' },
@@ -53,7 +53,7 @@ export const yosemiteVillage: Location = {
     {
       id: 'village_recycling',
       name: 'Recycling bins',
-      x: 188, y: 122, w: 44, h: 28,
+      x: 188, y: 130, w: 44, h: 28,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_village_recycling' },
         { verb: 'give', label: 'Return cans for 5 cents each', store: 'village_store' },
@@ -63,7 +63,7 @@ export const yosemiteVillage: Location = {
       // Tourists with full shopping carts and no idea where their car is.
       id: 'village_tourists',
       name: 'Tourists with shopping carts',
-      x: 248, y: 110, w: 56, h: 40,
+      x: 248, y: 118, w: 56, h: 40,
       when: { phase: ['morning', 'afternoon', 'evening'] },
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_village_tourists' },
@@ -83,7 +83,7 @@ export const yosemiteVillage: Location = {
       // The Visitor Center and ranger station: tomorrow's forecast on the board outside.
       id: 'village_visitor_center',
       name: 'Visitor Center',
-      x: 4, y: 96, w: 30, h: 54,
+      x: 4, y: 104, w: 30, h: 54,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_village_visitor_center' },
         { verb: 'use', label: "Read tomorrow's forecast", opens: 'forecast' },
@@ -93,7 +93,7 @@ export const yosemiteVillage: Location = {
     {
       id: 'degnans_door',
       name: "Degnan's Deli",
-      x: 350, y: 96, w: 110, h: 54,
+      x: 350, y: 104, w: 110, h: 54,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_degnans_door' },
         { verb: 'buy', label: 'Order at the counter', store: 'degnans' },
@@ -117,7 +117,7 @@ export const yosemiteVillage: Location = {
     {
       id: 'degnans_dumpster',
       name: 'Dumpster behind Degnan\'s',
-      x: 516, y: 118, w: 48, h: 32,
+      x: 516, y: 126, w: 48, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_degnans_dumpster' },
         {

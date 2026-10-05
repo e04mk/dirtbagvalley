@@ -40,8 +40,8 @@ export function walkInWorld(location: Location, dt: number, screenLeft: number):
     return;
   }
   if (wasPressed('down') && !climber.jump && hasCampBelow(currentState())) {
-    climber.place = 'hop_down';
-    climber.hopSeconds = 0;
+    climber.place = 'rope_down';
+    climber.ropeSeconds = 0;
     climber.worldScreenX = screenLeft;
     return;
   }

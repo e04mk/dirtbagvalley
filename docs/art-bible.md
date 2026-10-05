@@ -32,9 +32,9 @@ chunkiness, but with a DOS palette and mood, so don't match its colours).
 
 ## Dirtbag Valley version
 - **Canvas 320×240** (integer-scaled, usually 3× to 960×720):
-  - World view 320×168, which can be wider than the screen for scrolling locations.
+  - World view 320×176, which can be wider than the screen for scrolling locations.
   - Status bar 320×16: two lines of pixel text (stats, money, day and phase, dual score; key hints).
-  - Camp strip 320×56: a side cutaway of your campsite (see `TASK.md` 3.3b).
+  - Camp strip 320×48: a side cutaway of your campsite (see `TASK.md` 3.3b).
 - **Palette file** `art/palette.json`: the Mac system palette as the base, in its
   original order, plus named ranges for night remapping and colour cycling. Don't invent colours
   outside it.

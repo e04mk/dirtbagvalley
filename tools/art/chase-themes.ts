@@ -19,12 +19,12 @@ function withSky(layer: Layer): Layer {
 
 function camp4Far(): Layer {
   return withSky(tile((layer) => {
-    drawRock(layer, [[-4, 152], [-4, 30], [0, 30], [60, 16], [120, 24], [180, 10], [250, 20], [320, 30], [324, 30], [324, 152]], {
+    drawRock(layer, [[-4, 160], [-4, 38], [0, 38], [60, 24], [120, 32], [180, 18], [250, 28], [320, 38], [324, 38], [324, 160]], {
       seed: 231, cracks: 24,
-      shade: [{ shape: [[100, 20], [140, 20], [150, 152], [110, 152]] }],
-      streaks: [{ x: 40, y: 30, length: 90, width: 4 }, { x: 200, y: 20, length: 100, width: 5 }],
-      roofs: [{ x: 60, y: 60, width: 12 }, { x: 230, y: 80, width: 12 }],
-      ledges: [{ x: 160, y: 50, width: 14 }],
+      shade: [{ shape: [[100, 28], [140, 28], [150, 160], [110, 160]] }],
+      streaks: [{ x: 40, y: 38, length: 90, width: 4 }, { x: 200, y: 28, length: 100, width: 5 }],
+      roofs: [{ x: 60, y: 68, width: 12 }, { x: 230, y: 88, width: 12 }],
+      ledges: [{ x: 160, y: 58, width: 14 }],
     });
   }, (layer, offset) => drawTalus(layer, offset, offset + WIDTH, GROUND - 1, 232)));
 }
@@ -47,12 +47,12 @@ function camp4Near(): Layer {
 function meadowFar(): Layer {
   return withSky(tile((layer) => {
     // El Cap across the meadow: big, grey, its prow a dark edge, seen from further off.
-    drawRock(layer, [[-4, 152], [-4, 40], [0, 40], [80, 8], [150, 4], [200, 30], [260, 60], [320, 40], [324, 40], [324, 152]], {
+    drawRock(layer, [[-4, 160], [-4, 48], [0, 48], [80, 16], [150, 12], [200, 38], [260, 68], [320, 48], [324, 48], [324, 160]], {
       seed: 237, cracks: 16,
-      lit: [[[-4, 40], [0, 40], [80, 8], [120, 6], [124, 152], [-4, 152]]],
-      shade: [{ shape: [[120, 6], [150, 4], [200, 30], [260, 60], [320, 40], [324, 152], [124, 152]], solid: true }],
-      lines: [[[120, 6], [122, 60], [124, 152]]],
-      streaks: [{ x: 60, y: 30, length: 90, width: 4 }],
+      lit: [[[-4, 48], [0, 48], [80, 16], [120, 14], [124, 160], [-4, 160]]],
+      shade: [{ shape: [[120, 14], [150, 12], [200, 38], [260, 68], [320, 48], [324, 160], [124, 160]], solid: true }],
+      lines: [[[120, 14], [122, 68], [124, 160]]],
+      streaks: [{ x: 60, y: 38, length: 90, width: 4 }],
     });
   }, (layer, offset) => drawTalus(layer, offset, offset + WIDTH, GROUND - 1, 238)));
 }

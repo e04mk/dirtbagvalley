@@ -10,8 +10,8 @@ import { drawGround, drawTufts, drawPebbles, prop } from './scenery/props';
 import { seededRandom } from './random';
 
 export const WIDTH = 320;
-export const HEIGHT = 168;
-export const GROUND = 150;
+export const HEIGHT = 176;
+export const GROUND = 158;
 export const SKY = '#CCFFFF';
 
 /**
@@ -42,12 +42,12 @@ function cropMiddle(wide: Layer): Layer {
 function farLayer(): Layer {
   const far = tile((layer) => {
     // Both outlines run 4 px past the tile edges, at the same height on each side, so they join up.
-    drawRidge(layer, [[-4, 152], [-4, 60], [0, 60], [40, 44], [90, 70], [150, 36], [210, 58], [280, 40], [320, 60], [324, 60], [324, 152]], '#CCCCFF', '#9999CC', 91);
-    drawRock(layer, [[-4, 152], [-4, 96], [0, 96], [40, 80], [100, 92], [150, 70], [200, 84], [260, 76], [320, 96], [324, 96], [324, 152]], {
+    drawRidge(layer, [[-4, 160], [-4, 68], [0, 68], [40, 52], [90, 78], [150, 44], [210, 66], [280, 48], [320, 68], [324, 68], [324, 160]], '#CCCCFF', '#9999CC', 91);
+    drawRock(layer, [[-4, 160], [-4, 104], [0, 104], [40, 88], [100, 100], [150, 78], [200, 92], [260, 84], [320, 104], [324, 104], [324, 160]], {
       seed: 92, cracks: 16,
-      shade: [{ shape: [[140, 70], [170, 70], [190, 152], [150, 152]] }],
-      streaks: [{ x: 60, y: 86, length: 50, width: 3 }, { x: 230, y: 80, length: 60, width: 4 }],
-      ledges: [{ x: 100, y: 104, width: 12 }],
+      shade: [{ shape: [[140, 78], [170, 78], [190, 160], [150, 160]] }],
+      streaks: [{ x: 60, y: 94, length: 50, width: 3 }, { x: 230, y: 88, length: 60, width: 4 }],
+      ledges: [{ x: 100, y: 112, width: 12 }],
     });
   }, (layer, offset) => drawTalus(layer, offset, offset + WIDTH, GROUND - 1, 93));
   const image = new Layer(WIDTH, HEIGHT);

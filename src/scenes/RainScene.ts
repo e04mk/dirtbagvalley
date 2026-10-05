@@ -1,4 +1,4 @@
-// Weather in the world view: on a storm day, rain falls over the world (only the top 168
+// Weather in the world view: on a storm day, rain falls over the world (only the top 176
 // rows), using the artist's tiling fx_rain, or drawn streaks if it's missing. The palette
 // darkens the scene for storms and cold snaps.
 

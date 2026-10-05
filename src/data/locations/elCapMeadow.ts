@@ -13,7 +13,7 @@ export const elCapMeadow: Location = {
   screens: 2,
   bg: ['bg_el_cap_meadow_0', 'bg_el_cap_meadow_1'],
   bgNight: ['bg_el_cap_meadow_0_night', 'bg_el_cap_meadow_1_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [
     { side: 'up', to: 'cookie_cliff', x: 36 },
     { side: 'up', to: 'manure_pile', x: 480 },
@@ -27,7 +27,7 @@ export const elCapMeadow: Location = {
   ambience: [{ sound: 'cars', x: 150 }, { sound: 'river', x: 600 }],
   props: [
     {
-      gfx: 'npc_tourist_binoculars', x: 120, y: 108, anim: 'idle',
+      gfx: 'npc_tourist_binoculars', x: 120, y: 116, anim: 'idle',
       when: { phase: ['morning', 'afternoon'] }, // same hours as their hotspot
     },
   ],
@@ -36,7 +36,7 @@ export const elCapMeadow: Location = {
     {
       id: 'meadow_el_cap',
       name: 'El Capitan',
-      x: 186, y: 4, w: 134, h: 146, // starts right of the tourists' box so the two never overlap
+      x: 186, y: 12, w: 134, h: 146, // starts right of the tourists' box so the two never overlap
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_meadow_el_cap' },
         // Big walls (M3): each route starts here. `wall` sends start_wall (contracts M3);
@@ -52,7 +52,7 @@ export const elCapMeadow: Location = {
     {
       id: 'meadow_tourists',
       name: 'Tourists with binoculars',
-      x: 120, y: 110, w: 64, h: 40,
+      x: 120, y: 118, w: 64, h: 40,
       when: { phase: ['morning', 'afternoon'] },
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_meadow_tourists' },
@@ -72,7 +72,7 @@ export const elCapMeadow: Location = {
     {
       id: 'meadow_bridge',
       name: 'El Cap Bridge',
-      x: 568, y: 118, w: 72, h: 32,
+      x: 568, y: 126, w: 72, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_meadow_bridge' },
         {

@@ -1,5 +1,5 @@
 // Camp 4, the hub: two screens from the walk-in sign (west) to the YOSAR site (east).
-// Hotspot boxes are location-wide, top-left based, and sit on the artist's landmarks (groundY 150).
+// Hotspot boxes are location-wide, top-left based, and sit on the artist's landmarks (groundY 158).
 
 import type { Location } from '../schema';
 import { strings } from '../strings';
@@ -14,16 +14,16 @@ export const camp4: Location = {
   screens: 2,
   bg: ['bg_camp4_0', 'bg_camp4_1'],
   bgNight: ['bg_camp4_0_night', 'bg_camp4_1_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [{ side: 'right', to: 'swan_slab', toScreen: 0 }],
   // Northside Drive runs right past the walk-in sign on the front screen.
   ambience: [{ sound: 'cars', x: 40 }],
   props: [
-    { gfx: 'fx_campfire', x: 183, y: 137, anim: 'burn' },
+    { gfx: 'fx_campfire', x: 183, y: 145, anim: 'burn' },
     // The intro raven: first on the picnic table, then on the far bear box (see intro.ts).
-    { gfx: 'animal_raven', x: 136, y: 125, anim: 'peck', when: { notFlag: 'intro_raven_fled' } },
+    { gfx: 'animal_raven', x: 136, y: 133, anim: 'peck', when: { notFlag: 'intro_raven_fled' } },
     {
-      gfx: 'animal_raven', x: 586, y: 121, anim: 'peck',
+      gfx: 'animal_raven', x: 586, y: 129, anim: 'peck',
       when: { flag: 'intro_raven_fled', notFlag: 'intro_done' },
     },
   ],
@@ -34,7 +34,7 @@ export const camp4: Location = {
       // The fee is paid here too: the rules and the fee slot are posted on the sign.
       id: 'camp4_sign',
       name: 'Sunnyside Walk-In sign',
-      x: 4, y: 118, w: 64, h: 32,
+      x: 4, y: 126, w: 64, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_sign' },
         {
@@ -58,7 +58,7 @@ export const camp4: Location = {
     {
       id: 'camp4_board',
       name: 'Bulletin board',
-      x: 80, y: 120, w: 34, h: 30,
+      x: 80, y: 128, w: 34, h: 30,
       actions: [
         { verb: 'look', label: 'Read the notes', dialogue: 'look_camp4_board' },
         // Big walls (M3): the goal board. Picks which wall's checklist and multiplier count.
@@ -84,7 +84,7 @@ export const camp4: Location = {
       // Slacklining started in Camp 4 in the 1980s; between two trees is exactly where it lives.
       id: 'camp4_slackline',
       name: 'Slackline',
-      x: 120, y: 138, w: 50, h: 20,
+      x: 120, y: 146, w: 50, h: 20,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_slackline' },
         {
@@ -106,7 +106,7 @@ export const camp4: Location = {
     {
       id: 'camp4_fire',
       name: 'Fire ring',
-      x: 178, y: 140, w: 23, h: 10,
+      x: 178, y: 148, w: 23, h: 10,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_fire' },
         {
@@ -136,7 +136,7 @@ export const camp4: Location = {
       // The box labelled BEAR in the art.
       id: 'camp4_bearbox',
       name: 'Bear box',
-      x: 230, y: 133, w: 28, h: 17,
+      x: 230, y: 141, w: 28, h: 17,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_bearbox' },
         {
@@ -158,7 +158,7 @@ export const camp4: Location = {
       // The orange dome tent: a party off on a wall pays someone to keep the ravens out.
       id: 'camp4_site_sitting',
       name: 'Orange dome tent',
-      x: 284, y: 129, w: 34, h: 21,
+      x: 284, y: 137, w: 34, h: 21,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_site_sitting' },
         {
@@ -179,7 +179,7 @@ export const camp4: Location = {
     {
       id: 'camp4_columbia',
       name: 'Columbia Boulder',
-      x: 342, y: 110, w: 77, h: 40,
+      x: 342, y: 118, w: 77, h: 40,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_columbia' },
         {
@@ -223,7 +223,7 @@ export const camp4: Location = {
       // The YOSAR site: Search and Rescue volunteers camp here legally, on call day and night.
       id: 'camp4_yosar',
       name: 'YOSAR site',
-      x: 546, y: 118, w: 38, h: 32,
+      x: 546, y: 126, w: 38, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_camp4_yosar' },
         {

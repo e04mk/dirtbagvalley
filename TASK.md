@@ -16,7 +16,7 @@ has the interfaces between agents, and `docs/art-bible.md` has the look.
 |---|---|
 | Look | Early-90s Mac colour pixel art, like the Dubbelmoral remake (screenshots in `docs/reference/`). The classic Mac 8-bit system palette, 1px black outlines on light fills, stippled foliage, script location signs. A 320×240 canvas, integer-scaled (usually 3×), no smoothing. Plus two 90s tricks: palette-remapped night versions of scenes and palette-cycled effects (campfire, water, stars). Details in `docs/art-bible.md`. |
 | Screens | **Fixed screens, no scrolling.** The world view never pans: each area is one or more 320-wide screens, and walking off the left or right edge cuts to the next screen, like the remake. Consecutive screens run along the Valley (in the demo: El Cap Meadow, Camp 4, Camp 4 boulders, Yosemite Village, Curry Village). |
-| Screen layout | Pure side view, like the remake. Top: the world (320×168). Middle: a status bar (320×16). Bottom: the **camp strip** (320×56), a cutaway that always shows your Camp 4 site and stash. |
+| Screen layout | Pure side view, like the remake. Top: the world (320×176). Middle: a status bar (320×16). Bottom: the **camp strip** (320×48), a cutaway that always shows your Camp 4 site and stash. |
 | Engine | Phaser 3 + TypeScript + Vite. Runs in the browser. |
 | Controls | Keyboard only, no point-and-click. Walking is left and right along one ground line. It must be learnable without reading a manual (section 4). |
 | Voices | Only **short outbursts** (1–5 words, under about 2 s) from people you walk past, voiced with a **heavy accent from where they come from**. Longer conversations are text, opening with one voiced exclamation. See 3.13. |

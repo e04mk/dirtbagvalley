@@ -13,14 +13,14 @@ export const curryVillage: Location = {
   screens: 2,
   bg: ['bg_curry_village_0', 'bg_curry_village_1'],
   bgNight: ['bg_curry_village_0_night', 'bg_curry_village_1_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [],
   hotspots: [
     // Screen 0: the Mountain Shop and the school.
     {
       id: 'curry_mountain_shop',
       name: 'Mountain Shop',
-      x: 8, y: 96, w: 130, h: 54,
+      x: 8, y: 104, w: 130, h: 54,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_curry_mountain_shop' },
         { verb: 'buy', label: 'Browse the gear', store: 'mountain_shop' },
@@ -29,7 +29,7 @@ export const curryVillage: Location = {
     {
       id: 'curry_school',
       name: 'Mountaineering School',
-      x: 144, y: 102, w: 58, h: 48,
+      x: 144, y: 110, w: 58, h: 48,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_curry_school' },
         {
@@ -46,7 +46,7 @@ export const curryVillage: Location = {
       // but the wall's approach begins from here for the game.
       id: 'curry_half_dome_trail',
       name: 'Half Dome trailhead',
-      x: 210, y: 96, w: 100, h: 54,
+      x: 210, y: 104, w: 100, h: 54,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_half_dome_wall' },
         { verb: 'climb', label: 'Start up Half Dome', wall: 'half_dome' },
@@ -56,7 +56,7 @@ export const curryVillage: Location = {
     {
       id: 'curry_pizza_deck',
       name: 'Pizza Deck',
-      x: 340, y: 100, w: 120, h: 50,
+      x: 340, y: 108, w: 120, h: 50,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_curry_pizza_deck' },
         { verb: 'buy', label: 'Buy a slice', store: 'pizza_deck' },
@@ -83,7 +83,7 @@ export const curryVillage: Location = {
     {
       id: 'curry_showers',
       name: 'Showers',
-      x: 520, y: 106, w: 90, h: 44,
+      x: 520, y: 114, w: 90, h: 44,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_curry_showers' },
         {

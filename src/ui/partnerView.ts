@@ -4,13 +4,13 @@
 import Phaser from 'phaser';
 import { npcs } from '../data';
 import type { GameState } from '../sim';
-import { STRIP_Y } from '../engine/layout';
+import { STRIP_Y, STRIP_GROUND_Y } from '../engine/layout';
 import { gfxEntry, hasGfx } from '../engine/gfx';
 import { addWalkerSprite, updateWalkerSprite } from './walkerSprite';
 
-// On the log bench left of the fire (artist): frame's left edge at x 78, feet on row 45.
+// On the log bench left of the fire (artist): frame's left edge at x 78, feet one row above the strip ground.
 const PARTNER_LEFT = 78;
-const PARTNER_FEET = 45;
+const PARTNER_FEET = STRIP_GROUND_Y - 1;
 
 export type PartnerView = { update(state: GameState): void };
 

@@ -13,7 +13,7 @@ export const yosemiteLodge: Location = {
   screens: 2,
   bg: ['bg_yosemite_lodge_0', 'bg_yosemite_lodge_1'],
   bgNight: ['bg_yosemite_lodge_0_night', 'bg_yosemite_lodge_1_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [{ side: 'left', to: 'swan_slab', toScreen: 0 }],
   // Northside Drive fronts the whole Lodge; the falls are the far side, past the cafeteria.
   ambience: [{ sound: 'cars' }, { sound: 'falls', x: 560 }],
@@ -22,7 +22,7 @@ export const yosemiteLodge: Location = {
     {
       id: 'lodge_bar',
       name: 'Mountain Room Bar',
-      x: 30, y: 104, w: 120, h: 46,
+      x: 30, y: 112, w: 120, h: 46,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_lodge_bar' },
         { verb: 'buy', label: 'Order a beer', store: 'mountain_room_bar' },
@@ -49,7 +49,7 @@ export const yosemiteLodge: Location = {
     {
       id: 'lodge_cafeteria',
       name: 'Cafeteria back door',
-      x: 350, y: 100, w: 100, h: 50,
+      x: 350, y: 108, w: 100, h: 50,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_lodge_cafeteria' },
         {
@@ -73,7 +73,7 @@ export const yosemiteLodge: Location = {
     {
       id: 'lodge_dumpster',
       name: 'Lodge dumpsters',
-      x: 534, y: 118, w: 78, h: 32,
+      x: 534, y: 126, w: 78, h: 32,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_lodge_dumpster' },
         {

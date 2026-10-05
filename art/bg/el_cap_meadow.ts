@@ -11,11 +11,12 @@ import { stoneWall } from '../../tools/art/scenery/buildings';
 import { drawText } from '../../tools/art/fonts';
 import { seededRandom, randomInt } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 const MEADOW = '#99CC66';
 const MEADOW_SPECK = '#669933';
 // The Nose prow runs from the top edge down to the toe: the line between light and shade.
-const PROW: Point[] = [[150, -2], [154, 30], [160, 70], [164, 110], [168, 152]];
+// Extended 8px further up (to -10) so the extra rows show more of El Cap, not flat sky.
+const PROW: Point[] = [[150, -10], [154, 38], [160, 78], [164, 118], [168, 160]];
 
 /** Tall meadow grass: blades of green poking up over the ground line. */
 function meadowGrass(layer: Layer, left: number, right: number, seed: number): void {
@@ -48,8 +49,8 @@ function fence(layer: Layer, left: number, right: number): void {
  * prow, with a band of dithered shadow under it.
  */
 function greatRoof(far: Layer): void {
-  const from: Point = [172, 58];
-  const to: Point = [214, 40];
+  const from: Point = [172, 66];
+  const to: Point = [214, 48];
   const steps = to[0] - from[0];
   for (let i = 0; i <= steps; i++) {
     const x = from[0] + i;
@@ -68,8 +69,8 @@ function greatRoof(far: Layer): void {
  */
 function northAmericaWall(far: Layer, seed: number): void {
   const continent: Point[] = [
-    [206, 70], [226, 60], [252, 58], [276, 62], [296, 70], [302, 84], [292, 96], [290, 108], [296, 118], // the east coast and Florida
-    [286, 116], [272, 112], [262, 120], [250, 128], [240, 138], [232, 140], [236, 128], [228, 118], [214, 104], [208, 88],
+    [206, 78], [226, 68], [252, 66], [276, 70], [296, 78], [302, 92], [292, 104], [290, 116], [296, 126], // the east coast and Florida
+    [286, 124], [272, 120], [262, 128], [250, 136], [240, 146], [232, 148], [236, 136], [228, 126], [214, 112], [208, 96],
   ];
   const mask = new Layer(far.width, far.height);
   mask.poly(continent, '#000000');
@@ -86,20 +87,22 @@ function northAmericaWall(far: Layer, seed: number): void {
 
 function west(scene: Scene): void {
   // El Cap fills the screen; only the top-right corner shows sky, where the summit rolls away east.
-  drawRock(scene.far, [[-2, 152], [-2, -2], [322, -2], [322, 24], [300, 12], [270, 4], [240, -2], [322, -2], [322, 152]], {
+  // Its top edge (the old -2 points) is extended to -10, so the new rows add 8px more of El Cap's
+  // summit rather than a flat strip of sky above the landmark.
+  drawRock(scene.far, [[-2, 160], [-2, -10], [322, -10], [322, 32], [300, 20], [270, 12], [240, -10], [322, -10], [322, 160]], {
     seed: 111,
     cracks: 30,
     // The southwest face in full sun; the southeast face in deep shade, darkest right by the prow.
-    lit: [[[-2, -2], [150, -2], [154, 30], [160, 70], [164, 110], [168, 152], [-2, 152]]],
+    lit: [[[-2, -10], [150, -10], [154, 38], [160, 78], [164, 118], [168, 160], [-2, 160]]],
     shade: [
-      { shape: [[150, -2], [322, -2], [322, 152], [168, 152], [164, 110], [160, 70], [154, 30]], solid: true },
-      { shape: [[150, -2], [186, -2], [196, 152], [168, 152], [164, 110], [160, 70], [154, 30]], solid: true, colour: '#999999' },
+      { shape: [[150, -10], [322, -10], [322, 160], [168, 160], [164, 118], [160, 78], [154, 38]], solid: true },
+      { shape: [[150, -10], [186, -10], [196, 160], [168, 160], [164, 118], [160, 78], [154, 38]], solid: true, colour: '#999999' },
     ],
     lines: [PROW],
-    roofs: [{ x: 60, y: 46, width: 14 }, { x: 110, y: 90, width: 10 }, { x: 250, y: 30, width: 12 }],
-    ledges: [{ x: 120, y: 60, width: 14 }, { x: 30, y: 104, width: 14 }, { x: 180, y: 110, width: 10 }],
-    streaks: [{ x: 90, y: -2, length: 130, width: 5 }, { x: 40, y: 10, length: 110, width: 3 }, { x: 130, y: 0, length: 120, width: 3 }],
-    longCracks: [{ x: 70, y: 0, length: 150 }, { x: 118, y: 0, length: 150 }, { x: 26, y: 20, length: 120 }],
+    roofs: [{ x: 60, y: 54, width: 14 }, { x: 110, y: 98, width: 10 }, { x: 250, y: 38, width: 12 }],
+    ledges: [{ x: 120, y: 68, width: 14 }, { x: 30, y: 112, width: 14 }, { x: 180, y: 118, width: 10 }],
+    streaks: [{ x: 90, y: -10, length: 130, width: 5 }, { x: 40, y: 18, length: 110, width: 3 }, { x: 130, y: -8, length: 120, width: 3 }],
+    longCracks: [{ x: 70, y: -8, length: 150 }, { x: 118, y: -8, length: 150 }, { x: 26, y: 28, length: 120 }],
   });
   // Draw the prow again, 2 px wide, so the silhouette edge is the strongest line on screen.
   for (let i = 0; i + 1 < PROW.length; i++) {
@@ -122,7 +125,7 @@ function west(scene: Scene): void {
 /** El Cap Bridge: a stone-faced deck over the Merced, which runs through the ground band below. */
 function bridge(scene: Scene, left: number, right: number): void {
   const layer = scene.near;
-  layer.rect(left, GROUND + 2, right - left, 168 - GROUND - 2, '#3399FF');
+  layer.rect(left, GROUND + 2, right - left, 176 - GROUND - 2, '#3399FF');
   const random = seededRandom(117);
   for (let i = 0; i < 70; i++) layer.rect(left + randomInt(random, right - left - 3), GROUND + 3 + randomInt(random, 14), 3, 1, random() < 0.5 ? '#66CCFF' : '#FFFFFF');
   prop(layer, left - 1, GROUND - 1, 14, 20, (part) => stoneWall(part, 1, 1, 12, 18, 118));
@@ -135,16 +138,16 @@ function bridge(scene: Scene, left: number, right: number): void {
 }
 
 function east(scene: Scene): void {
-  drawRidge(scene.far, [[150, 152], [200, 70], [250, 56], [322, 64], [322, 152]], '#CCCCFF', '#9999CC', 17);
+  drawRidge(scene.far, [[150, 160], [200, 78], [250, 64], [322, 72], [322, 160]], '#CCCCFF', '#9999CC', 17);
   // The rest of the southeast face, stepping down to the East Buttress.
-  drawRock(scene.far, [[-2, 152], [-2, 24], [30, 30], [80, 44], [120, 64], [150, 92], [176, 124], [190, 152]], {
+  drawRock(scene.far, [[-2, 160], [-2, 32], [30, 38], [80, 52], [120, 72], [150, 100], [176, 132], [190, 160]], {
     seed: 121,
     cracks: 16,
-    shade: [{ shape: [[-2, 24], [30, 30], [80, 44], [120, 64], [150, 92], [176, 124], [190, 152], [-2, 152]], solid: true }],
-    lines: [[[150, 92], [120, 110], [96, 152]]], // the East Buttress edge
-    roofs: [{ x: 40, y: 70, width: 12 }],
-    ledges: [{ x: 60, y: 100, width: 12 }, { x: 110, y: 80, width: 10 }],
-    streaks: [{ x: 30, y: 30, length: 110, width: 4 }, { x: 90, y: 50, length: 90, width: 3 }],
+    shade: [{ shape: [[-2, 32], [30, 38], [80, 52], [120, 72], [150, 100], [176, 132], [190, 160], [-2, 160]], solid: true }],
+    lines: [[[150, 100], [120, 118], [96, 160]]], // the East Buttress edge
+    roofs: [{ x: 40, y: 78, width: 12 }],
+    ledges: [{ x: 60, y: 108, width: 12 }, { x: 110, y: 88, width: 10 }],
+    streaks: [{ x: 30, y: 38, length: 110, width: 4 }, { x: 90, y: 58, length: 90, width: 3 }],
   });
   drawTalus(scene.far, 0, 200, GROUND - 1, 122);
   const random = seededRandom(123);

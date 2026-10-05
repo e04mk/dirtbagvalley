@@ -90,10 +90,10 @@ describe.skipIf(data.locations.length === 0)('locations', () => {
     expect(problems).toEqual([]);
   });
 
-  it('Camp 4 stands on groundY 150 (contracts section 7)', () => {
+  it('Camp 4 stands on groundY 158 (contracts section 7)', () => {
     const camp4 = data.locations.find((location) => location.id === 'camp4');
     expect(camp4, 'no location with id camp4').toBeDefined();
-    expect(camp4?.groundY).toBe(150);
+    expect(camp4?.groundY).toBe(158);
   });
 
   it('has exits that lead to real locations and screens', () => {

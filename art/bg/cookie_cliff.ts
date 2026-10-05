@@ -7,27 +7,28 @@ import { drawPine } from '../../tools/art/scenery/trees';
 import { drawGround, drawTufts, drawPebbles } from '../../tools/art/scenery/props';
 import { seededRandom } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 
 function screen(scene: Scene): void {
   // Steep and tall: the wall fills the screen, cropped by the top, a strip of sky on the right.
-  drawRock(scene.far, [[-2, 152], [-2, -2], [260, -2], [276, 30], [290, 90], [300, 152]], {
+  // Extended to -10 so the new rows add more wall instead of a flat sky band.
+  drawRock(scene.far, [[-2, 160], [-2, -10], [260, -10], [276, 38], [290, 98], [300, 160]], {
     seed: 141,
     cracks: 20,
     shade: [
       // The right wall of the Outer Limits corner is in shade; its left wall catches the light.
-      { shape: [[160, -2], [260, -2], [276, 30], [290, 90], [300, 152], [160, 152]] },
-      { shape: [[160, -2], [176, -2], [178, 152], [160, 152]], solid: true },
+      { shape: [[160, -10], [260, -10], [276, 38], [290, 98], [300, 160], [160, 160]] },
+      { shape: [[160, -10], [176, -10], [178, 160], [160, 160]], solid: true },
     ],
-    lit: [[[40, -2], [158, -2], [158, 152], [60, 152]]],
-    lines: [[[160, -2], [160, 152]], [[60, -2], [66, 152]]], // the corner edges
-    roofs: [{ x: 90, y: 60, width: 18 }, { x: 200, y: 36, width: 16 }],
-    ledges: [{ x: 20, y: 110, width: 16 }, { x: 220, y: 120, width: 18 }],
-    streaks: [{ x: 110, y: -2, length: 130, width: 4 }, { x: 230, y: 0, length: 110, width: 5 }, { x: 30, y: 10, length: 90, width: 3 }],
-    longCracks: [{ x: 240, y: 0, length: 140 }, { x: 36, y: 20, length: 110 }],
+    lit: [[[40, -10], [158, -10], [158, 160], [60, 160]]],
+    lines: [[[160, -10], [160, 160]], [[60, -10], [66, 160]]], // the corner edges
+    roofs: [{ x: 90, y: 68, width: 18 }, { x: 200, y: 44, width: 16 }],
+    ledges: [{ x: 20, y: 118, width: 16 }, { x: 220, y: 128, width: 18 }],
+    streaks: [{ x: 110, y: -10, length: 130, width: 4 }, { x: 230, y: -8, length: 110, width: 5 }, { x: 30, y: 18, length: 90, width: 3 }],
+    longCracks: [{ x: 240, y: -8, length: 140 }, { x: 36, y: 28, length: 110 }],
   });
   // Outer Limits: the hand crack in the back of the corner.
-  drawRouteLine(scene.far, [[158, 150], [158, 110], [157, 70], [158, 40], [158, 20]], 142);
+  drawRouteLine(scene.far, [[158, 158], [158, 118], [157, 78], [158, 48], [158, 28]], 142);
   drawTalus(scene.far, 0, 300, GROUND - 1, 143);
 
   const random = seededRandom(144);

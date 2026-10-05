@@ -9,7 +9,7 @@ import { drawGround, drawTufts, prop } from '../../tools/art/scenery/props';
 import { stoneWall, boardWall, windowPane, door, signBoard } from '../../tools/art/scenery/buildings';
 import { seededRandom } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 const TIMBER = '#663300';
 const TIMBER_DARK = '#330000';
 
@@ -30,7 +30,7 @@ function loungeWindow(layer: Layer, left: number, top: number, width: number, he
 function hotel(scene: Scene): void {
   // The main block: x 24-214, stone piers at the ends and between the bays, timber above.
   // (It stops at 214 so the Royal Arches route, x 250, climbs clear of it.)
-  prop(scene.near, 24, 70, 191, 81, (part) => {
+  prop(scene.near, 24, 78, 191, 81, (part) => {
     part.poly([[0, 14], [20, 0], [170, 0], [190, 14]], TIMBER_DARK); // the low, wide roof
     for (let x = 4; x < 186; x += 4) part.rect(x, 14, 1, 2, TIMBER); // rafter tails under the eave
     boardWall(part, 6, 16, 178, 40, TIMBER, TIMBER_DARK, 5);
@@ -38,21 +38,21 @@ function hotel(scene: Scene): void {
     for (const x of [6, 82, 150, 172]) stoneWall(part, x, 16, 12, 64, 192 + x); // massive stone piers
   });
   // The Great Lounge: three tall windows across the middle bays (x 106-170).
-  loungeWindow(scene.near, 110, 88, 16, 44);
-  loungeWindow(scene.near, 131, 88, 16, 44);
-  loungeWindow(scene.near, 152, 88, 16, 44);
+  loungeWindow(scene.near, 110, 96, 16, 44);
+  loungeWindow(scene.near, 131, 96, 16, 44);
+  loungeWindow(scene.near, 152, 96, 16, 44);
   // Upper-floor guest windows in the timber.
-  for (const x of [40, 60]) windowPane(scene.near, x, 92, 12, 14, 2, 2);
+  for (const x of [40, 60]) windowPane(scene.near, x, 100, 12, 14, 2, 2);
   // The entrance: a heavy door under a timber porte-cochere, a fancy sign.
-  door(scene.near, 60, 128, 18, 22, TIMBER, true);
-  prop(scene.near, 46, 118, 46, 33, (part) => {
+  door(scene.near, 60, 136, 18, 22, TIMBER, true);
+  prop(scene.near, 46, 126, 46, 33, (part) => {
     part.rect(1, 1, 44, 5, TIMBER_DARK);
     part.rect(2, 6, 4, 26, TIMBER);
     part.rect(40, 6, 4, 26, TIMBER);
   });
-  signBoard(scene.near, 119, 74, 'THE AHWAHNEE', '#000000', '#FFCC00');
+  signBoard(scene.near, 119, 82, 'THE AHWAHNEE', '#000000', '#FFCC00');
   // A doorman's brass luggage cart, just for class.
-  prop(scene.near, 200, 136, 16, 15, (part) => {
+  prop(scene.near, 200, 144, 16, 15, (part) => {
     part.rect(1, 1, 14, 2, '#FFCC00');
     part.rect(2, 3, 1, 10, '#FFCC00');
     part.rect(13, 3, 1, 10, '#FFCC00');
@@ -62,19 +62,20 @@ function hotel(scene: Scene): void {
 }
 
 function screen(scene: Scene): void {
-  // The Royal Arches above, cropped by the top.
-  drawRock(scene.far, [[-2, 152], [-2, -2], [322, -2], [322, 152]], {
+  // The Royal Arches above, cropped by the top. Extended to -10 so the new rows add more arch
+  // and sky-band, not a flat strip.
+  drawRock(scene.far, [[-2, 160], [-2, -10], [322, -10], [322, 160]], {
     seed: 193,
     cracks: 14,
     arches: [
-      { centreX: 160, centreY: 150, radiusX: 150, radiusY: 140, from: 0.3, to: 2.85, shadow: true },
-      { centreX: 160, centreY: 150, radiusX: 128, radiusY: 118, from: 0.35, to: 2.8, shadow: true },
-      { centreX: 160, centreY: 150, radiusX: 106, radiusY: 96, from: 0.4, to: 2.75, shadow: true },
+      { centreX: 160, centreY: 158, radiusX: 150, radiusY: 140, from: 0.3, to: 2.85, shadow: true },
+      { centreX: 160, centreY: 158, radiusX: 128, radiusY: 118, from: 0.35, to: 2.8, shadow: true },
+      { centreX: 160, centreY: 158, radiusX: 106, radiusY: 96, from: 0.4, to: 2.75, shadow: true },
     ],
-    streaks: [{ x: 30, y: 0, length: 80, width: 4 }, { x: 280, y: 0, length: 70, width: 3 }],
+    streaks: [{ x: 30, y: -8, length: 80, width: 4 }, { x: 280, y: -8, length: 70, width: 3 }],
   });
   // The Royal Arches route: up the chalked cracks beside the arches, right of the hotel.
-  drawRouteLine(scene.far, [[250, 150], [249, 116], [251, 80], [250, 44], [251, 12]], 198);
+  drawRouteLine(scene.far, [[250, 158], [249, 124], [251, 88], [250, 52], [251, 20]], 198);
   drawTalus(scene.far, 214, 320, GROUND - 1, 194);
   const random = seededRandom(195);
   for (const [x, height] of [[8, 100], [228, 70], [310, 110]] as [number, number][]) {

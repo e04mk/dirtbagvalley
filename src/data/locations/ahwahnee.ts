@@ -13,11 +13,11 @@ export const ahwahnee: Location = {
   screens: 1,
   bg: ['bg_ahwahnee_0'],
   bgNight: ['bg_ahwahnee_0_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [],
   props: [
     {
-      gfx: 'npc_ahwahnee_guests', x: 150, y: 108, anim: 'idle',
+      gfx: 'npc_ahwahnee_guests', x: 150, y: 116, anim: 'idle',
       when: { phase: ['morning', 'afternoon', 'evening'] }, // same hours as their hotspot
     },
   ],
@@ -25,7 +25,7 @@ export const ahwahnee: Location = {
     {
       id: 'ahwahnee_lounge',
       name: 'The Great Lounge',
-      x: 16, y: 90, w: 120, h: 60,
+      x: 16, y: 98, w: 120, h: 60,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_ahwahnee_lounge' },
         {
@@ -51,7 +51,7 @@ export const ahwahnee: Location = {
     {
       id: 'ahwahnee_guests',
       name: 'Guests with luggage',
-      x: 150, y: 108, w: 60, h: 42,
+      x: 150, y: 116, w: 60, h: 42,
       when: { phase: ['morning', 'afternoon', 'evening'] },
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_ahwahnee_guests' },
@@ -71,7 +71,7 @@ export const ahwahnee: Location = {
     {
       id: 'ahwahnee_royal_arches',
       name: 'Royal Arches (5.7 A0)',
-      x: 228, y: 4, w: 92, h: 146,
+      x: 228, y: 12, w: 92, h: 146,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_ahwahnee_royal_arches' },
         { verb: 'climb', label: 'Climb Royal Arches', crag: 'royal_arches' },
@@ -90,13 +90,13 @@ export const washingtonColumn: Location = {
   screens: 1,
   bg: ['bg_washington_column_0'],
   bgNight: ['bg_washington_column_0_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [],
   hotspots: [
     {
       id: 'column_astroman',
       name: 'Astroman (5.11c)',
-      x: 110, y: 4, w: 100, h: 146,
+      x: 110, y: 12, w: 100, h: 146,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_column_astroman' },
         { verb: 'climb', label: 'Climb Astroman', crag: 'astroman' },
@@ -106,7 +106,7 @@ export const washingtonColumn: Location = {
       // The South Face wall (M3), left of Astroman on the same formation.
       id: 'column_south_face',
       name: 'South Face (5.8 C1)',
-      x: 6, y: 12, w: 96, h: 138,
+      x: 6, y: 20, w: 96, h: 138,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_column_south_face' },
         { verb: 'climb', label: 'Start up the South Face', wall: 'column' },

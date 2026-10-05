@@ -10,7 +10,7 @@ import { boardWall, stoneWall, windowPane, door, signBoard } from '../../tools/a
 import { cycleIndices } from '../../tools/art/palette';
 import { seededRandom } from '../../tools/art/random';
 
-const GROUND = 150;
+const GROUND = 158;
 
 /** A low 1950s lodge building: flat roof with a deep brown fascia, cedar siding, a stone chimney. */
 function lodgeBuilding(scene: Scene, left: number, width: number, height: number, seed: number): number {
@@ -40,22 +40,23 @@ function falls(layer: Layer, centreX: number): void {
       }
     }
   };
-  ribbon(centreX, 0, 118, 4); // one straight trickle, top to bottom
+  ribbon(centreX, -8, 126, 4); // one straight trickle, top to bottom, starting 8px higher now
 }
 
 function west(scene: Scene): void {
-  drawRock(scene.far, [[-2, 152], [-2, 10], [60, 2], [150, -2], [322, -2], [322, 152]], {
+  // Top edge (old -2) extended to -10 so the new rows add more wall around the falls' alcove.
+  drawRock(scene.far, [[-2, 160], [-2, 18], [60, 10], [150, -10], [322, -10], [322, 160]], {
     seed: 151,
     cracks: 26,
     shade: [
-      { shape: [[176, -2], [226, -2], [232, 60], [230, 120], [184, 124], [172, 60]] }, // the falls' alcove
-      { shape: [[188, -2], [214, -2], [218, 50], [214, 112], [196, 112], [190, 50]], solid: true, colour: '#999999' },
+      { shape: [[176, -10], [226, -10], [232, 68], [230, 128], [184, 132], [172, 68]] }, // the falls' alcove
+      { shape: [[188, -10], [214, -10], [218, 58], [214, 120], [196, 120], [190, 58]], solid: true, colour: '#999999' },
     ],
-    lit: [[[-2, 10], [60, 2], [110, -2], [80, 152], [-2, 152]]],
-    roofs: [{ x: 60, y: 40, width: 14 }, { x: 260, y: 60, width: 12 }],
-    ledges: [{ x: 110, y: 70, width: 12 }, { x: 250, y: 30, width: 16 }, { x: 30, y: 90, width: 10 }],
-    streaks: [{ x: 40, y: 10, length: 100, width: 4 }, { x: 130, y: 0, length: 110, width: 5 }, { x: 280, y: 0, length: 120, width: 4 }],
-    longCracks: [{ x: 150, y: 0, length: 120 }, { x: 250, y: 10, length: 110 }],
+    lit: [[[-2, 18], [60, 10], [110, -10], [80, 160], [-2, 160]]],
+    roofs: [{ x: 60, y: 48, width: 14 }, { x: 260, y: 68, width: 12 }],
+    ledges: [{ x: 110, y: 78, width: 12 }, { x: 250, y: 38, width: 16 }, { x: 30, y: 98, width: 10 }],
+    streaks: [{ x: 40, y: 18, length: 100, width: 4 }, { x: 130, y: -8, length: 110, width: 5 }, { x: 280, y: -8, length: 120, width: 4 }],
+    longCracks: [{ x: 150, y: -8, length: 120 }, { x: 250, y: 18, length: 110 }],
   });
   falls(scene.far, 200);
   drawTalus(scene.far, 0, 320, GROUND - 1, 152);
@@ -104,14 +105,15 @@ function dumpsters(scene: Scene, left: number): void {
 }
 
 function east(scene: Scene): void {
-  drawRock(scene.far, [[-2, 152], [-2, -2], [200, -2], [240, 30], [280, 50], [322, 56], [322, 152]], {
+  // Top edge (old -2) extended to -10 so the new rows add more rock, not a flat sky band.
+  drawRock(scene.far, [[-2, 160], [-2, -10], [200, -10], [240, 38], [280, 58], [322, 64], [322, 160]], {
     seed: 161,
     cracks: 24,
-    shade: [{ shape: [[-2, -2], [40, -2], [30, 152], [-2, 152]] }],
-    roofs: [{ x: 100, y: 50, width: 14 }, { x: 250, y: 80, width: 10 }],
-    ledges: [{ x: 60, y: 30, width: 14 }, { x: 200, y: 60, width: 12 }],
-    streaks: [{ x: 80, y: 0, length: 110, width: 4 }, { x: 160, y: 0, length: 100, width: 3 }],
-    longCracks: [{ x: 120, y: 0, length: 130 }],
+    shade: [{ shape: [[-2, -10], [40, -10], [30, 160], [-2, 160]] }],
+    roofs: [{ x: 100, y: 58, width: 14 }, { x: 250, y: 88, width: 10 }],
+    ledges: [{ x: 60, y: 38, width: 14 }, { x: 200, y: 68, width: 12 }],
+    streaks: [{ x: 80, y: -8, length: 110, width: 4 }, { x: 160, y: -8, length: 100, width: 3 }],
+    longCracks: [{ x: 120, y: -8, length: 130 }],
   });
   drawTalus(scene.far, 0, 320, GROUND - 1, 162);
   const random = seededRandom(163);

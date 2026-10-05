@@ -13,7 +13,7 @@ export const swanSlab: Location = {
   screens: 1,
   bg: ['bg_swan_slab_0'],
   bgNight: ['bg_swan_slab_0_night'],
-  groundY: 150,
+  groundY: 158,
   exits: [
     { side: 'left', to: 'camp4', toScreen: 1 },
     { side: 'right', to: 'yosemite_lodge', toScreen: 0 },
@@ -22,7 +22,7 @@ export const swanSlab: Location = {
     {
       id: 'swan_slab_cans',
       name: 'Cans in the bushes',
-      x: 16, y: 136, w: 32, h: 14,
+      x: 16, y: 144, w: 32, h: 14,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_swan_slab_cans' },
         {
@@ -46,7 +46,7 @@ export const swanSlab: Location = {
     {
       id: 'swan_slab_rock',
       name: 'Swan Slab',
-      x: 64, y: 16, w: 160, h: 134,
+      x: 64, y: 24, w: 160, h: 134,
       actions: [
         { verb: 'look', label: 'Look', dialogue: 'look_swan_slab_rock' },
         { verb: 'climb', label: 'Toprope the slab', crag: 'swan_slab' },
