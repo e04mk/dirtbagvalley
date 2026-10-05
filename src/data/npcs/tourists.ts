@@ -17,7 +17,7 @@ export const touristUs: Npc = {
     { id: 'tiny', text: 'Honey! Tiny climbers!', say: 'Honey! Tiny climbers!' },
     { id: 'guy', text: 'Is that a guy up there?', say: 'Is that a guy up there?', when: { gender: 'm' } },
     { id: 'lady', text: 'Is that a lady up there?', say: 'Is that a lady up there?', when: { gender: 'f' } },
-    { id: 'potty', text: 'How do they go potty?', say: 'How do they go potty?' },
+    { id: 'potty', text: 'How do they go potty?', say: 'Jeepers, how do they go potty?' },
   ],
   dialogue: 'tourist_us_talk',
 };
@@ -30,9 +30,9 @@ export const touristDe: Npc = {
   voice: 'tourist_de',
   places: [{ location: 'swan_slab', x: 292, when: daytime }],
   barks: [
-    { id: 'dome', text: 'Is zis ze Half Dome?', say: 'Iss siss se Hahf Dohm?' },
-    { id: 'stone', text: 'Wery big stone, ja?', say: 'Wörri bick stohn, ja?' },
-    { id: 'toilet', text: 'Vere is ze toilet?', say: 'Wär iss se Toilett?' },
+    { id: 'dome', text: 'Is zis ze Half Dome?', say: 'Is zis ze Half Dome?' },
+    { id: 'stone', text: 'Wery big stone, ja?', say: 'Wery big stone, ja?' },
+    { id: 'toilet', text: 'Vere is ze toilet?', say: 'Vere is ze toilet?' },
   ],
   dialogue: 'tourist_de_talk',
 };
@@ -76,7 +76,7 @@ export const touristDialogues: Dialogue[] = [
     nodes: {
       start: {
         speaker: 'tourist_de',
-        say: 'Exkjuus mi! Iss siss se Hahf Dohm?',
+        say: 'Excuse me! Is zis ze Half Dome?',
         text: 'Excuse me. Is zis ze Half Dome? In ze book\nit looks more... half.',
         choices: [
           {

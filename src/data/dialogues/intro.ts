@@ -9,7 +9,7 @@ export const introDialogues: Dialogue[] = [
     nodes: {
       start: {
         speaker: 'player',
-        say: 'Jeesus, så kåld.',
+        say: 'Yesus, it is cold.',
         text: 'Camp 4. Three dollars fifty, old shoes, and one\ngranola bar. Yesus, it is cold.\nAnd... where is my granola?',
       },
     },
@@ -19,7 +19,7 @@ export const introDialogues: Dialogue[] = [
     nodes: {
       start: {
         speaker: 'player',
-        say: 'Hej! Gåå vej!',
+        say: 'Hey! Give it back!',
         text: 'Hey! That is my breakfast, you black devil!\nIt flies off to the east with it. Of course.',
       },
     },

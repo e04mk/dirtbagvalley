@@ -30,8 +30,58 @@ type ManifestEntry = {
 };
 
 function lineHash(line: VoiceLine): string {
-  const key = `${line.voice.piper}|${line.voice.lengthScale}|${line.voice.pitch}|${line.say}`;
+  const key = `v4|${line.voice.piper}|${line.voice.lengthScale}|${line.voice.pitch}|${line.say}`;
   return createHash('sha1').update(key).digest('hex').slice(0, 12);
+}
+
+function phonemizeEnglish(text: string): string {
+  // Split into sentences so punctuation and pauses between sentences are preserved
+  const sentenceMatches = text.match(/[^.!?]+(?:[.!?]+|$)/g) || [text];
+  const outLines: string[] = [];
+
+  for (const rawSentence of sentenceMatches) {
+    const trimmed = rawSentence.trim();
+    if (!trimmed) continue;
+    const punctMatch = trimmed.match(/([.!?]+)$/);
+    const punct = punctMatch ? punctMatch[1] : '';
+    const textWithoutPunct = punctMatch ? trimmed.slice(0, -punct.length).trim() : trimmed;
+
+    // Handle commas inside the sentence: split clauses by comma to preserve comma pauses
+    const clauseParts = textWithoutPunct.split(/(,)/);
+    const clauseIpaParts: string[] = [];
+
+    for (const part of clauseParts) {
+      if (part === ',') {
+        clauseIpaParts.push(',');
+      } else if (part.trim()) {
+        try {
+          const ipa = execFileSync('espeak-ng', ['-q', '--ipa=3', '-v', 'en-us', part.trim()])
+            .toString()
+            .replace(/\u200d/g, '')
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (ipa) clauseIpaParts.push(ipa);
+        } catch {
+          clauseIpaParts.push(part.trim());
+        }
+      }
+    }
+
+    if (clauseIpaParts.length > 0) {
+      let sentenceIpa = '';
+      for (const piece of clauseIpaParts) {
+        if (piece === ',') {
+          sentenceIpa = sentenceIpa.trimEnd() + ', ';
+        } else {
+          sentenceIpa += piece + ' ';
+        }
+      }
+      outLines.push(`[[${sentenceIpa.trim()}${punct}]]`);
+    }
+  }
+
+  return outLines.join('\n');
 }
 
 function loadPreviousManifest(): Map<string, ManifestEntry> {
@@ -62,10 +112,18 @@ function synthesizeOne(line: VoiceLine, scratchDir: string): { file: string; dur
   const model = modelPaths(line.voice);
   if (!model) throw new Error(`missing Piper model for voice '${line.voice.id}' (${line.voice.piper})`);
   const rawFile = join(scratchDir, 'raw.wav');
+
+  // For foreign voice models (sv_SE, de_DE, fr_FR), pass English text through espeak-ng to get
+  // natural English rhythm and stress with sentence pauses and punctuation preserved.
+  let input = line.say;
+  if (!input.startsWith('[[') && (line.voice.piper.startsWith('sv_') || line.voice.piper.startsWith('de_') || line.voice.piper.startsWith('fr_'))) {
+    input = phonemizeEnglish(input);
+  }
+
   execFileSync(PYTHON, [
     '-m', 'piper', '-m', model.onnx, '-c', model.config,
     '--length-scale', String(line.voice.lengthScale), '-f', rawFile,
-  ], { input: line.say });
+  ], { input });
 
   const finalFile = join(VOICE_DIR, line.file);
   execFileSync('ffmpeg', [

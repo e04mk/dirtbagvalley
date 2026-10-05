@@ -32,6 +32,13 @@ Swedish word stress and melody, so the sentence is neither English nor Swedish. 
 3. A native English voice with only a few accent respellings, if 1 and 2 still sound off.
 Compare per character, keep the best, and give the human 2–3 candidates to choose from.
 
+## State (5 Oct 2026)
+Accepted as "good enough for now"; the human will circle back. What is actually in the build: for the
+sv_/de_/fr_ Piper voices, `tools/audio/build-voices.ts` turns the English `say` text into IPA with
+espeak-ng (en-us) first, so the rhythm is English with the foreign voice's timbre; `say` lines were
+re-tuned. An unfinished "signature outbursts" idea (`tools/audio/outbursts.ts`, `public/voice-preview.html`
+and the test folders in `public/assets/`) is local only, not wired in and not committed.
+
 ## Rules
 Read `CLAUDE.md` first. Voice ids and the manifest format are in `docs/contracts.md` (keep them).
 Changes go through `src/data` (`say`, `voices.ts`) and `tools/audio`; `npm test` must stay green.

@@ -14,11 +14,11 @@ export const skye: Npc = {
   // (490-578), so her own box (and roam) never sits inside either and loses the tie in hotspots.ts.
   places: [{ location: 'camp4', x: 455, when: { phase: ['morning', 'afternoon', 'evening'] } }],
   barks: [
-    { id: 'gnarly', text: 'Duuude... so gnarly.', say: "Duuude... that's, like, so gnarly." },
-    { id: 'chipmunks', text: 'Whoa. Chipmunks, man.', say: 'Whoaaa. Chipmunks, man? Radical.' },
-    { id: 'sending', text: 'Totally sending it.', say: "Bro, I'm totally sending it? So stoked!" },
-    { id: 'radical_m', text: 'Radical, bro.', say: 'Radical, brooo.', when: { gender: 'm' } },
-    { id: 'radical_f', text: 'Radical, sister.', say: 'Radical, sisterrr.', when: { gender: 'f' } },
+    { id: 'gnarly', text: 'Duuude... so gnarly.', say: 'Duuuude! That is, like, so gnarly!' },
+    { id: 'chipmunks', text: 'Whoa. Chipmunks, man.', say: 'Whoaaa! Chipmunks, man! Radicaaal!' },
+    { id: 'sending', text: 'Totally sending it.', say: 'Duuuude! Totally sending it, bro!' },
+    { id: 'radical_m', text: 'Radical, bro.', say: 'Radicaaal, bro!' },
+    { id: 'radical_f', text: 'Radical, sister.', say: 'Radicaaal, sister!' },
   ],
   dialogue: 'skye_talk',
   dialogueWhen: { notFlag: 'met_skye' },
@@ -48,7 +48,7 @@ const skyeTalk: Dialogue = {
   nodes: {
     start: {
       speaker: 'skye',
-      say: 'Whoaaa. Hey.',
+      say: 'Whoaaa, dude! Hey, man!',
       text: "Whoa. Hey. I'm Skye. I live here. Like, on\nthis boulder. Spiritually. Want some trail mix?\nIt's mostly raisins now.",
       choices: [
         {
@@ -70,19 +70,19 @@ const skyeTalk: Dialogue = {
 };
 
 const skyeChats: Dialogue[] = [
-  chat('skye_chat_boulder', 'Duuude.',
+  chat('skye_chat_boulder', 'Time is, like, a construct, man.',
     "I've been on this one problem for, like, three\nweeks? Or days. Time is kind of a construct here."),
-  chat('skye_chat_ledge', 'Whoaaa.',
+  chat('skye_chat_ledge', 'Hammock for the sky, duuude.',
     "I've got a portaledge, man. It's like a hammock\nbut for the sky. Mostly it lives in my van."),
-  chat('skye_chat_chipmunk', 'Ha, radical.',
+  chat('skye_chat_chipmunk', 'Chipmunks have tiny hands, brooo.',
     "The chipmunks took my trail mix. It's cool.\nThey need it more. They have, like, tiny hands."),
-  chat('skye_chat_forgot', 'Oh, dude.',
+  chat('skye_chat_forgot', 'Lost my shoes again, maaan.',
     'I left my shoes at the base of the Column. Or\nmy other shoes. I have a lot of left shoes.'),
-  chat('skye_chat_ikea', 'Sweden, right?',
+  chat('skye_chat_ikea', 'Flat-pack portaledge, duuuude!',
     "Sweden, right? Where IKEA lives? Could you build\nme a portaledge with one of those little keys?"),
-  chat('skye_chat_sweep', 'Whoa. Rangers, man.',
+  chat('skye_chat_sweep', 'Heavy baaad vibes tonight, man.',
     'Heard the rangers are sweeping tonight.\nBad vibes. Very bad vibes, man.'),
-  chat('skye_chat_degnans', "Degnan's dumpster, dude.",
+  chat('skye_chat_degnans', 'Recycled dumpster buffet, duuude.',
     "It's like a whole buffet after close.\nKarma points if you, like, ask first,\nthough. Good karma, man."),
 ];
 

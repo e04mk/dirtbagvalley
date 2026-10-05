@@ -9,7 +9,7 @@ export const conversations: Conversation[] = [
     locationId: 'swan_slab', a: 'tourist_us', b: 'tourist_de',
     lines: [
       { by: 'a', text: 'Say, is that Half Dome?', say: 'Say, is that Half Dome?' },
-      { by: 'b', text: 'No. Zis is a slab.', say: 'Noh. Siss iss a slabb.' },
+      { by: 'b', text: 'No. Zis is a slab.', say: 'No. Zis is a slab.' },
       { by: 'a', text: "Well, it's half of something.", say: "Well, it's half of something." },
     ],
   },
@@ -18,7 +18,7 @@ export const conversations: Conversation[] = [
     locationId: 'swan_slab', a: 'tourist_us', b: 'tourist_de',
     lines: [
       { by: 'a', text: 'Seen any bears?', say: 'Seen any bears?' },
-      { by: 'b', text: 'Only ze Americans.', say: 'Ohnli se Amerikans.' },
+      { by: 'b', text: 'Only ze Americans.', say: 'Only ze Americans.' },
       { by: 'a', text: 'Ha! ...Hey, wait.', say: 'Ha! ...Hey, wait.' },
     ],
   },
@@ -27,7 +27,7 @@ export const conversations: Conversation[] = [
     locationId: 'camp4', a: 'lasse', b: 'nigel',
     lines: [
       { by: 'b', text: 'Fancy a brew, Lasse?', say: 'Fancy a brew, Lasse?' },
-      { by: 'a', text: 'Coffee. Always coffee.', say: 'Kåffi. Ållvejs kåffi.' },
+      { by: 'a', text: 'Coffee. Always coffee.', say: 'Coffee. Always coffee.' },
       { by: 'b', text: 'Heathen.', say: 'Heathen.' },
     ],
   },
@@ -35,27 +35,27 @@ export const conversations: Conversation[] = [
     id: 'conv_lasse_nigel_cold',
     locationId: 'camp4', a: 'lasse', b: 'nigel',
     lines: [
-      { by: 'a', text: 'Yesus, it is cold.', say: 'Jeesus, itt is kåld.' },
+      { by: 'a', text: 'Yesus, it is cold.', say: 'Yesus, it is cold.' },
       { by: 'b', text: 'Call this cold? Try Wales.', say: 'Call this cold? Try Wales.' },
-      { by: 'a', text: 'Try Kiruna.', say: 'Traj Kiruna.' },
+      { by: 'a', text: 'Try Kiruna.', say: 'Try Kiruna.' },
     ],
   },
   {
     id: 'conv_lasse_skye_ikea',
     locationId: 'camp4', a: 'lasse', b: 'skye',
     lines: [
-      { by: 'b', text: 'Lasse, is IKEA, like, a vibe?', say: 'Lasse, is IKEA, like, a vibe?' },
-      { by: 'a', text: 'It is a store.', say: 'Itt is a ståår.' },
-      { by: 'b', text: 'Whoa. Deep.', say: 'Whoaaa. Deep.' },
+      { by: 'b', text: 'Lasse, is IKEA, like, a vibe?', say: 'Lasse, is IKEA, like, a total vibe, dude?' },
+      { by: 'a', text: 'It is a store.', say: 'It is a store.' },
+      { by: 'b', text: 'Whoa. Deep.', say: 'Whoa. Deep.' },
     ],
   },
   {
     id: 'conv_lasse_skye_fika',
     locationId: 'camp4', a: 'lasse', b: 'skye',
     lines: [
-      { by: 'a', text: 'Skye. Fika?', say: 'Skaj. Fiika?' },
+      { by: 'a', text: 'Skye. Fika?', say: 'Skye. Fika?' },
       { by: 'b', text: 'Is that, like, legal?', say: 'Is that, like, legal?' },
-      { by: 'a', text: 'In Sweden it is the law.', say: 'Inn Sveden itt is de lå.' },
+      { by: 'a', text: 'In Sweden it is the law.', say: 'In Sweden it is the law.' },
     ],
   },
   {
@@ -82,9 +82,9 @@ export const conversations: Conversation[] = [
     locationId: 'camp4', a: 'ranger', b: 'lasse',
     lines: [
       { by: 'a', text: 'Receipt, sir?', say: 'Receipt, sir?' },
-      { by: 'b', text: 'It is in my other tent.', say: 'Itt is inn maj adder tent.' },
+      { by: 'b', text: 'It is in my other tent.', say: 'It is in my other tent.' },
       { by: 'a', text: 'You have one tent.', say: 'You have one tent.' },
-      { by: 'b', text: 'Yes. It is very sad.', say: 'Jes. Itt is verri sadd.' },
+      { by: 'b', text: 'Yes. It is very sad.', say: 'Yes. It is very sad.' },
     ],
   },
   {

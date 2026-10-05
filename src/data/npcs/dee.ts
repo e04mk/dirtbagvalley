@@ -70,19 +70,19 @@ function chat(id: string, say: string, text: string): Dialogue {
 }
 
 const deeChats: Dialogue[] = [
-  chat('dee_chat_nose', 'One day. Watch.',
+  chat('dee_chat_nose', 'Nose in a day. Watch me.',
     "Somebody's going to free the Nose in a day.\nMight be me. Might be someone better.\nProbably me."),
-  chat('dee_chat_weight', 'Ounces, man.',
+  chat('dee_chat_weight', 'Cut the tags off your shirt!',
     'Every ounce on your harness is a minute on the\nwall. I cut the tags off my shirts. I am not\njoking.'),
   chat('dee_chat_haul', 'Hauling is for suckers.',
     'I climb light and fast so I never touch a haul\nbag. Big Walt loves that bag. We do not agree\non much.'),
-  chat('dee_chat_topo', 'Memorize the topo.',
+  chat('dee_chat_topo', 'Memorize every single pitch.',
     'I know every ledge on five routes by heart.\nYou should too. Guessing wastes daylight.'),
-  chat('dee_chat_walt', 'Respect, though.',
+  chat('dee_chat_walt', 'Walt is slow as a glacier.',
     'Big Walt is slow as a glacier and twice as\nstubborn. Forty trips up El Cap. I will never\nbet against that guy.'),
-  chat('dee_chat_naday', 'Nose in a day. Someday.',
+  chat('dee_chat_naday', 'Someday I free the Nose.',
     'Someday, for real. Not this season.\nMaybe not this life. But someday,\nI free the Nose in a day.'),
-  chat('dee_chat_loot', 'Found a stuck cam once.',
+  chat('dee_chat_loot', 'Booty cam! My rack now.',
     "Wedged tight in a crack, sling still\ntied on. Somebody's whole rack, one\npiece at a time. My rack now."),
 ];
 

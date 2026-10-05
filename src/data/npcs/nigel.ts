@@ -18,7 +18,7 @@ export const nigel: Npc = {
     { id: 'brew_m', text: "Brew's on, mate!", say: "Brew's on, mate!", when: { gender: 'm' } },
     { id: 'brew_f', text: "Brew's on, love!", say: "Brew's on, love!", when: { gender: 'f' } },
     { id: 'freezing', text: 'Bloody freezing, innit?', say: 'Bloody freezing, innit?' },
-    { id: 'pint', text: 'Pint later?', say: 'Pint later?', when: { phase: ['afternoon', 'evening'] } },
+    { id: 'pint', text: 'Pint later?', say: 'Pint later, mate?', when: { phase: ['afternoon', 'evening'] } },
     { id: 'cheers_m', text: 'Cheers, mate.', say: 'Cheers, mate.', when: { gender: 'm' } },
     { id: 'cheers_f', text: 'Cheers, love.', say: 'Cheers, love.', when: { gender: 'f' } },
   ],
@@ -49,7 +49,7 @@ const nigelTalk: Dialogue = {
   nodes: {
     start: {
       speaker: 'nigel',
-      say: 'Ey up!',
+      say: 'Ey up, lad!',
       text: "Ey up. Nigel, Sheffield. You're the Swede?\nGrand. Rule one of the Valley: the new lot buys\nthe first round.",
       choices: [
         {
@@ -77,19 +77,19 @@ const nigelTalk: Dialogue = {
 };
 
 const nigelChats: Dialogue[] = [
-  chat('nigel_chat_nose', 'Right.',
+  chat('nigel_chat_nose', 'Nose in a day? Reet mad!',
     "They reckon some lass'll free the Nose in a day.\nIn a DAY. I can't free my car from the car park."),
-  chat('nigel_chat_tea', 'Tea!',
+  chat('nigel_chat_tea', 'Need a proper brew, lad.',
     "Proper tea, that's what this valley's missing.\nYanks put the milk in first. Or worse, ice."),
-  chat('nigel_chat_runout', 'Bloody hell.',
+  chat('nigel_chat_runout', 'Bloody hell, placed one nut!',
     'Placed one nut in forty metres on Nutcracker\ntoday. Well, one and a half. Lost the half.'),
-  chat('nigel_chat_pint', 'Cheers.',
+  chat('nigel_chat_pint', 'Mine is a pint, mate.',
     "Buy us a pint and I'll tell you where the good\nbooty is. Or don't, and I'll tell you anyway.\nI'm too honest. Wait, no I'm not."),
-  chat('nigel_chat_weather', 'Sunshine. Again.',
+  chat('nigel_chat_weather', 'Where is the bloody drizzle?',
     "Sunshine every bloody day. Where's the drizzle?\nA man can't climb without drizzle. It's not\nnatural."),
   chat('nigel_chat_naday', 'Nose in a day? Ha!',
     "Some Yanks did the Nose in under a day.\nIn a DAY. Takes me a day just to find\nmy shoes in this tent."),
-  chat('nigel_chat_sweep', 'Rangers are sweeping.',
+  chat('nigel_chat_sweep', 'Coppers are sweeping tonight!',
     "Rangers sweep the boulders tonight, so I\nhear. Best hide the tent, mate. Or don't.\nGreat view from the drunk tank."),
 ];
 

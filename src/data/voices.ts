@@ -14,7 +14,7 @@ export const voices: Voice[] = [
   { id: 'tourist_de', piper: 'de_DE-thorsten-medium', lengthScale: 1.05, pitch: 1.0 },
   // Camp 4 and Valley regulars (casting from style-demo-voices.py where it exists).
   { id: 'nigel', piper: 'en_GB-northern_english_male-medium', lengthScale: 0.95, pitch: 1.0 },
-  { id: 'skye', piper: 'en_US-danny-low', lengthScale: 1.15, pitch: 1.0 },
+  { id: 'skye', piper: 'en_US-bryce-medium', lengthScale: 0.88, pitch: 1.04 },
   { id: 'bartender', piper: 'en_US-kristin-medium', lengthScale: 1.0, pitch: 0.97 },
   { id: 'shop_clerk', piper: 'fr_FR-tom-medium', lengthScale: 1.0, pitch: 1.0 },
   // Uniforms: the ranger is low and gruff (as in the style demo), security clipped, YOSAR calm.

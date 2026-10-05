@@ -12,24 +12,24 @@ export const lasse: Npc = {
   voice: 'lasse',
   places: [{ location: 'camp4', x: 470 }],
   barks: [
-    { id: 'fika', text: 'Hey! Fika?', say: 'Hej! Fiika?' },
-    { id: 'cold', text: 'Yesus, it is cold.', say: 'Jeesus, itt is kåld.' },
-    { id: 'camalot', text: 'Have you seen my Camalot?', say: 'Hävv ju siin maj kamalått?' },
-    { id: 'bun', text: 'Have a cinnamon bun.', say: 'Hävv a sinnamon bann.' },
+    { id: 'fika', text: 'Hey! Fika?', say: 'Hey! Fika?' },
+    { id: 'cold', text: 'Yesus, it is cold.', say: 'Yesus, it is cold.' },
+    { id: 'camalot', text: 'Have you seen my Camalot?', say: 'Have you seen my Camalot?' },
+    { id: 'bun', text: 'Have a cinnamon bun.', say: 'Have a cinnamon bun.' },
     // Context: the intro raven, the gender of the player, the evening fire, your beer.
     {
-      id: 'raven', text: 'Your granola! It flies!', say: 'Jor granola! Itt flajs!',
+      id: 'raven', text: 'Your granola! It flies!', say: 'Your granola! It flies!',
       when: { flag: 'intro_raven_fled', notFlag: 'intro_done' },
     },
-    { id: 'brother', text: 'Hey, brother! Fika?', say: 'Hej, broder! Fiika?', when: { gender: 'm' } },
-    { id: 'sister', text: 'Hey, sister! Fika?', say: 'Hej, sister! Fiika?', when: { gender: 'f' } },
+    { id: 'brother', text: 'Hey, brother! Fika?', say: 'Hey, brother! Fika?', when: { gender: 'm' } },
+    { id: 'sister', text: 'Hey, sister! Fika?', say: 'Hey, sister! Fika?', when: { gender: 'f' } },
     {
-      id: 'fire', text: 'Fire tonight. Sit!', say: 'Fajer tunajt. Sitt!',
+      id: 'fire', text: 'Fire tonight. Sit!', say: 'Fire tonight. Sit!',
       when: { phase: ['evening', 'night'] },
     },
-    { id: 'beer', text: 'Is that beer? Cheers!', say: 'Is datt bir? Tjiers!', when: { hasItem: 'beer' } },
+    { id: 'beer', text: 'Is that beer? Cheers!', say: 'Is that beer? Cheers!', when: { hasItem: 'beer' } },
     {
-      id: 'bun_gone', text: 'My bun... gone.', say: 'Maj bann... gånn.',
+      id: 'bun_gone', text: 'My bun... gone.', say: 'My bun... gone.',
       when: { flag: 'lasse_fika_done' },
     },
   ],
@@ -57,7 +57,7 @@ export const lasseTalk: Dialogue = {
   nodes: {
     start: {
       speaker: 'lasse',
-      say: 'Hej! Svedd?',
+      say: 'Hey, Swede! Fika?',
       text: 'Hey, a Swede! Finally someone who knows fika.\nI have coffee and one cinnamon bun. Mamma sent\nit from Göteborg. By mail. It is a little hard.',
       choices: [
         {
@@ -108,19 +108,19 @@ function chat(id: string, say: string, text: string): Dialogue {
 
 // Random chats once the fika question is settled (Npc.chatter), each ending in his menu.
 const lasseChats: Dialogue[] = [
-  chat('lasse_chat_fika', 'Åh, fiika.',
+  chat('lasse_chat_fika', 'Ah, fika time.',
     'In Sweden we have fika at ten and at three.\nHere we have Top Ramen at whenever.\nIt is not the same.'),
-  chat('lasse_chat_mamma', 'Hej, hej.',
+  chat('lasse_chat_mamma', 'Mamma asks if I am eating.',
     "My mamma writes: 'Are you eating?' I write:\n'Yes.' It is not a lie. Ramen is eating."),
-  chat('lasse_chat_el_cap', 'Jeesus.',
+  chat('lasse_chat_el_cap', 'Yesus, maybe next year.',
     'Every night I look at El Cap and think: next\nyear. I have thought this for four years.'),
-  chat('lasse_chat_camalot', 'Hej.',
+  chat('lasse_chat_camalot', 'Raven stole my blue Camalot.',
     'Still no blue Camalot. I think the raven has it.\nHe has a nest full of gear up there.'),
-  chat('lasse_chat_rain', 'Åh, hej.',
+  chat('lasse_chat_rain', 'In Göteborg it always rains.',
     'In Göteborg it rains three hundred days a year.\nHere it never rains. I do not trust it.'),
-  chat('lasse_chat_fee', 'Öh, tre dollar.',
+  chat('lasse_chat_fee', 'Three dollars for dirt!',
     'Three dollars a night, for dirt.\nIn Sweden this would be a small\nscandal. Here it is only Tuesday.'),
-  chat('lasse_chat_stonemasters', 'Jaha, sådär.',
+  chat('lasse_chat_stonemasters', 'Crazy men in leather boots.',
     'They say the old climbers here soloed\nwalls in leather boots. Crazy men.\nI wear a helmet to get coffee.'),
 ];
 

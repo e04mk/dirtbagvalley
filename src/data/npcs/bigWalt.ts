@@ -70,19 +70,19 @@ function chat(id: string, say: string, text: string): Dialogue {
 }
 
 const bigWaltChats: Dialogue[] = [
-  chat('walt_chat_pig', "That's my pig.",
+  chat('walt_chat_pig', 'Forty pounds of iron in that pig.',
     "Forty pounds of gear and a stove that barely\nworks. I've hauled it up El Cap more times\nthan I can count. It's basically family."),
-  chat('walt_chat_storms', 'Weather turns fast.',
+  chat('walt_chat_storms', 'Three days in a frozen fly.',
     "I got caught in a storm on Zodiac in '81.\nThree days in a portaledge eating cold beans.\nNever again without a storm fly."),
-  chat('walt_chat_dee', 'That Dee kid.',
+  chat('walt_chat_dee', 'That Dee kid has no grit.',
     'Fast as anything, light as nothing. No haul bag,\nno peaches, no fun. Someday she will slow down\nand thank a pig like mine.'),
-  chat('walt_chat_peaches', 'One can of peaches.',
+  chat('walt_chat_peaches', 'Forty summits, forty cans.',
     'I carry one can of peaches up every wall.\nEat it on the summit. Forty ascents, forty cans.\nDo not ask about the empties.'),
-  chat('walt_chat_bivy', 'Ledge or no ledge.',
+  chat('walt_chat_bivy', 'Ledge straps and granite, kid.',
     'A good ledge is a luxury up there. Most nights\nit is you, the ledge straps, and whatever you\ndid not drop that day.'),
-  chat('walt_chat_cement', 'Sierra cement, kid.',
+  chat('walt_chat_cement', 'Sierra cement eats boots.',
     "Wet, heavy, boot-eating snow, that's Sierra\ncement. Got turned back twice by it before\nI learned to read the sky."),
-  chat('walt_chat_horror', 'Lost a haul bag once.',
+  chat('walt_chat_horror', 'Heard the pig hit three times.',
     'Dropped it off Camp Six. Heard it hit\nthree times on the way down. Never\ndid find the peaches.'),
 ];
 
