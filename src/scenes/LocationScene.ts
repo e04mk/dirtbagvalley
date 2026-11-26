@@ -87,7 +87,11 @@ export class LocationScene extends Phaser.Scene {
     const dt = Math.min(0.05, deltaMs / 1000);
     const seconds = time / 1000;
     const state = currentState();
-    this.showScreen(screenIndexAt(this.location, climber.x), state.phase === 'night');
+    // In the strip (and climbing up from it) climber.x is a strip position, so keep showing the
+    // world screen the rope hangs from.
+    const onWorldGround = climber.place === 'world' || climber.place === 'rope_down';
+    const worldX = onWorldGround ? climber.x : climber.worldScreenX;
+    this.showScreen(screenIndexAt(this.location, worldX), state.phase === 'night');
     const screenLeft = this.shownScreen * SCREEN_WIDTH;
 
     const inWorld = climber.place === 'world';
@@ -97,7 +101,7 @@ export class LocationScene extends Phaser.Scene {
       handleOverlayKeys(true);
     }
 
-    this.props.update(state, seconds, dt, screenLeft, this.nightSprites, climber.x);
+    this.props.update(state, seconds, dt, screenLeft, this.nightSprites, worldX);
     this.people.update(state, dt, screenLeft, free ? climber.x : null, this.nightSprites, this.location.id);
     updateAmbience(this.location, state, inWorld ? climber.x : null, dt);
     const target = free ? this.currentTarget(screenLeft) : null;
