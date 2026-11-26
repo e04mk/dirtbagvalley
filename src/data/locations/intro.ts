@@ -7,7 +7,7 @@ export const introHotspots: Hotspot[] = [
   {
     id: 'intro_raven_table',
     name: 'Raven with your granola',
-    x: 126, y: 126, w: 38, h: 32,
+    x: 106, y: 126, w: 38, h: 32,
     when: { notFlag: 'intro_raven_fled' },
     actions: [
       {

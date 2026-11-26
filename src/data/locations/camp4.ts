@@ -21,7 +21,7 @@ export const camp4: Location = {
   props: [
     { gfx: 'fx_campfire', x: 183, y: 145, anim: 'burn' },
     // The intro raven: first on the picnic table, then on the far bear box (see intro.ts).
-    { gfx: 'animal_raven', x: 136, y: 133, anim: 'peck', when: { notFlag: 'intro_raven_fled' } },
+    { gfx: 'animal_raven', x: 116, y: 133, anim: 'peck', when: { notFlag: 'intro_raven_fled' } },
     {
       gfx: 'animal_raven', x: 586, y: 129, anim: 'peck',
       when: { flag: 'intro_raven_fled', notFlag: 'intro_done' },
@@ -58,7 +58,7 @@ export const camp4: Location = {
     {
       id: 'camp4_board',
       name: 'Bulletin board',
-      x: 80, y: 128, w: 34, h: 30,
+      x: 70, y: 128, w: 34, h: 30,
       actions: [
         { verb: 'look', label: 'Read the notes', dialogue: 'look_camp4_board' },
         // Big walls (M3): the goal board. Picks which wall's checklist and multiplier count.

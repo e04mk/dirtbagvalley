@@ -48,8 +48,9 @@ function west(scene: Scene): void {
   drawTufts(scene.near, GROUND, 40, 46);
 
   woodenSign(scene.near, 36, GROUND, ['SUNNYSIDE', 'WALK-IN'], 8);
-  bulletinBoard(scene.near, 80, GROUND);
-  picnicTable(scene.near, 126, GROUND);
+  bulletinBoard(scene.near, 70, GROUND);
+  // The table stands left of the slackline's middle so the two do not sit stacked on top of each other.
+  picnicTable(scene.near, 106, GROUND);
   // Log benches around the communal fire.
   prop(scene.near, 166, GROUND - 5, 12, 6, (part) => { part.rect(1, 1, 10, 4, '#996633'); part.px(2, 2, '#663300'); });
   prop(scene.near, 200, GROUND - 5, 12, 6, (part) => { part.rect(1, 1, 10, 4, '#996633'); part.px(9, 2, '#663300'); });
