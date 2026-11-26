@@ -18,8 +18,9 @@ export function watchForErrors(page: Page): string[] {
 
 // Opens the game and waits for the debug hook (contracts section 5) to say the frame is drawn.
 // A new run opens with the intro monologue; `skipIntro` reads it away with E so the world is free.
-export async function openGame(page: Page, options: { skipIntro?: boolean } = {}): Promise<void> {
-  await page.goto('/');
+// path lets a test add a query, e.g. '/?touch=1' for the phone controls.
+export async function openGame(page: Page, options: { skipIntro?: boolean; path?: string } = {}): Promise<void> {
+  await page.goto(options.path ?? '/');
   await page.waitForFunction(() => '__dv' in window, undefined, { timeout: 15_000 });
   await screenshotReady(page);
   if (options.skipIntro) {

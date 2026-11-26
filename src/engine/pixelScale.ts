@@ -10,12 +10,14 @@ export function largestIntegerScale(windowWidth: number, windowHeight: number): 
 
 // The canvas keeps its 320x240 resolution; only its CSS size changes, with no smoothing.
 export function fitCanvasToWindow(canvas: HTMLCanvasElement): void {
-  const apply = () => {
-    const scale = largestIntegerScale(window.innerWidth, window.innerHeight);
-    canvas.style.width = `${SCREEN_WIDTH * scale}px`;
-    canvas.style.height = `${SCREEN_HEIGHT * scale}px`;
-    canvas.style.imageRendering = 'pixelated';
-  };
+  const apply = () => setCanvasScale(canvas, largestIntegerScale(window.innerWidth, window.innerHeight));
   apply();
   window.addEventListener('resize', apply);
+}
+
+// Also used by the phone touch controls, which pick their own scale (ui/touchLayout.ts).
+export function setCanvasScale(canvas: HTMLCanvasElement, scale: number): void {
+  canvas.style.width = `${SCREEN_WIDTH * scale}px`;
+  canvas.style.height = `${SCREEN_HEIGHT * scale}px`;
+  canvas.style.imageRendering = 'pixelated';
 }

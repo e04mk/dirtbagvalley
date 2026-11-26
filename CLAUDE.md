@@ -37,8 +37,10 @@ lead) with exactly what you need and why. The only exception is adding a depende
   (320×176), the status bar (320×16) and the camp strip (320×48). Scale up by an integer factor. No
   smoothing, no sub-pixel positions, no colours outside `art/palette.json` (the Mac system palette).
   The style reference is the remake screenshots in `docs/reference/`.
-- **Keyboard only, side view.** You walk left and right along one ground line. Every screen must work
+- **Keyboard first, side view.** You walk left and right along one ground line. Every screen must work
   with arrows + E/Enter + Esc (Space is jump), and it must show its key hints in the status bar.
+  On phones, on-screen touch controls (`src/ui/touchControls.ts`) press the same game keys; no scene
+  reads touch or the mouse directly. Keep new keys in `engine/input.ts` so the touch bar can get them.
 - **No saving.** The only thing stored is the high-score table (`localStorage`, wrapped in
   try/catch, and it must also work when storage is unavailable).
 - **All player-facing text lives in `src/data/`**, never hard-coded in scenes. The pixel font has

@@ -22,6 +22,10 @@
   stage = how many gear kinds you own (rope, rack, haul, portaledge), any order.
 - Palette: night remap, colour cycling and weather remaps (`storm`, `coldSnap` in palette.json) run per
   screen area in `engine/screenPalette.ts`. Rain is drawn by `scenes/RainScene.ts` (fx_rain tiles).
+- Phone touch controls (26 Nov): `ui/touchControls.ts` (buttons, layout), `ui/touchPad.ts` (slide pad),
+  `ui/touchLayout.ts` (pure layout, scale in whole *device* pixels), `engine/touchPadKeys.ts` (slide -> keys),
+  `engine/touchMode.ts` (coarse pointer, or `?touch=1`/`?touch=0`). They only call pressKey/releaseKey;
+  CSS is in index.html. SHIFT shows only in the crux; the pad never holds Run there. e2e: m5-touch.spec.ts.
 - `window.__dv` (`engine/debugHook.ts`): the contract fields, plus view(){list, endStep, hint, focus,
   focusId, flash, climbAnim, bubbles, conversation, wall, audio}, skipCrux, clearFlash,
   playConversation, previewWeather, showEvents.

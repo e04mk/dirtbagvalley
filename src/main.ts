@@ -1,10 +1,13 @@
 // The game's entry point: creates the 320x240 Phaser canvas, scales it up by a whole number,
-// hooks up the keyboard and the palette effects, and starts the Boot scene.
+// hooks up the keyboard (and the touch controls on phones), the palette effects, and starts the Boot scene.
 
 import Phaser from 'phaser';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from './engine/layout';
 import { fitCanvasToWindow } from './engine/pixelScale';
 import { installKeyboard, startInputFrame } from './engine/input';
+import { isTouchMode } from './engine/touchMode';
+import { unlockAudio } from './engine/audio/audioCore';
+import { installTouchControls } from './ui/touchControls';
 import { applyScreenPalette } from './engine/screenPalette';
 import { installDebugHook } from './engine/debugHook';
 import { whenBooted } from './engine/ready';
@@ -59,10 +62,15 @@ const game = new Phaser.Game({
   ],
 });
 
-fitCanvasToWindow(canvas);
+// On phones the touch controls place and scale the canvas themselves, to leave room for the buttons.
+const touchControls = isTouchMode()
+  ? installTouchControls(canvas, { cruxOpen: () => game.scene.isActive('Crux'), onTouchEnd: unlockAudio })
+  : null;
+if (!touchControls) fitCanvasToWindow(canvas);
 installKeyboard(window);
 game.events.on(Phaser.Core.Events.PRE_STEP, () => {
   startInputFrame();
+  if (touchControls) touchControls.update();
   handleMuteKey();
   startNextPresentation();
 });

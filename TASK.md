@@ -18,7 +18,7 @@ has the interfaces between agents, and `docs/art-bible.md` has the look.
 | Screens | **Fixed screens, no scrolling.** The world view never pans: each area is one or more 320-wide screens, and walking off the left or right edge cuts to the next screen, like the remake. Consecutive screens run along the Valley (in the demo: El Cap Meadow, Camp 4, Camp 4 boulders, Yosemite Village, Curry Village). |
 | Screen layout | Pure side view, like the remake. Top: the world (320×176). Middle: a status bar (320×16). Bottom: the **camp strip** (320×48), a cutaway that always shows your Camp 4 site and stash. |
 | Engine | Phaser 3 + TypeScript + Vite. Runs in the browser. |
-| Controls | Keyboard only, no point-and-click. Walking is left and right along one ground line. It must be learnable without reading a manual (section 4). |
+| Controls | Keyboard first, no point-and-click (phones get on-screen buttons for the same keys, see section 4). Walking is left and right along one ground line. It must be learnable without reading a manual (section 4). |
 | Voices | Only **short outbursts** (1–5 words, under about 2 s) from people you walk past, voiced with a **heavy accent from where they come from**. Longer conversations are text, opening with one voiced exclamation. See 3.13. |
 | Animal sounds | Every animal makes its typical noise when it is close to you, louder and panned by distance. See 3.13. |
 | Style sample | `docs/reference/style-demo.html` is the agreed look, sound and feel. Match it. |
@@ -229,7 +229,7 @@ screen shows a breakdown ("Pizza slices eaten: 41") so every run feels like a st
 - **Audio format:** voices are 16-bit, 22 kHz mono WAV (clean, not crunchy). SFX may be lo-fi, in an early-Mac spirit. Voices and SFX are files; animal calls and
   ambience may be synthesised live with WebAudio (see the demo). Sound starts at the first key press.
 
-## 4. Controls (keyboard only, discoverable)
+## 4. Controls (keyboard first, discoverable)
 
 Design rule: **one key does the obvious thing**. The status bar always shows the 2–3 keys that
 matter right now, as in `[E] Dumpster dive  [I] Pack`.
@@ -250,6 +250,11 @@ matter right now, as in `[E] Dumpster dive  [I] Pack`.
 | 1–4 | Dialogue choices, which can also be picked with arrows and Enter. |
 
 Every menu works with arrows + Enter + Esc.
+
+**On phones** (touch screens, or `?touch=1`) on-screen controls press the same keys: a slide pad
+(a short slide walks or moves up/down, a long sideways slide also runs), big E and SPACE buttons, a row
+of I M L F B H N ESC labelled like the hints, and a SHIFT button shown only in the crux (where Shift
+alone means rest). The picture is scaled by whole device pixels, so it stays sharp.
 
 **NPCs aren't statues.** Most of them shuffle a few steps back and forth now and then (using the same
 walk cycle as the player) and then turn back to their usual facing; rangers patrol further. They stop
